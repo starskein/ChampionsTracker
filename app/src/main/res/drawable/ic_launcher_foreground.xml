@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 단순한 몬스터볼 형태의 임시 런처 아이콘 (108dp adaptive icon, 안전 영역 66dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 위쪽 반원 (빨강) -->
+    <path
+        android:fillColor="#E3350D"
+        android:pathData="M30,54 A24,24 0 0,1 78,54 Z" />
+    <!-- 아래쪽 반원 (흰색) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,54 A24,24 0 0,0 78,54 Z" />
+    <!-- 가운데 띠 -->
+    <path
+        android:fillColor="#222222"
+        android:pathData="M30,52h48v4h-48z" />
+    <!-- 가운데 버튼 -->
+    <path
+        android:fillColor="#222222"
+        android:pathData="M54,54m-8,0a8,8 0 1,1 16,0a8,8 0 1,1 -16,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-5,0a5,5 0 1,1 10,0a5,5 0 1,1 -10,0" />
+</vector>

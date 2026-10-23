@@ -1,0 +1,55 @@
+# ===== Gradle =====
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ===== Local configuration (SDK 경로 등 기기별 설정) =====
+local.properties
+
+# ===== Android Studio / IntelliJ =====
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# ===== Build outputs =====
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output.json
+output-metadata.json
+release/
+
+# ===== Signing (절대 커밋 금지) =====
+*.jks
+*.keystore
+keystore.properties
+
+# ===== Secrets / Firebase =====
+google-services.json
+secrets.properties
+
+# ===== Logs / Profiling =====
+*.log
+*.hprof
+
+# ===== Lint =====
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== Editors =====
+.vscode/
+*.swp
+*~

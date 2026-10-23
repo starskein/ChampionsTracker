@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose가 실제 테마를 담당하므로 플랫폼 테마는 최소 구성 -->
+    <style name="Theme.PokeChampionsTracker" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
