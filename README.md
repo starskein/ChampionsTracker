@@ -12,8 +12,9 @@
 | 처리 방식 | **100% 온디바이스** (네트워크 전송 없음) |
 
 > [!IMPORTANT]
-> 본 문서는 **설계 스펙**입니다. 게임 UI 좌표·문구 등 화면 의존 값은 실제 게임 화면 캡처를 수집한 뒤
-> 확정해야 하며, 문서 내 수치는 **가정값(placeholder)** 입니다.
+> 본 문서는 **설계 스펙**입니다. **Phase 0 실기기 PoC(Galaxy S21+, Android 15, `2400×1080` 20:9)** 를 통해
+> 게임 화면 정상 캡처(`FLAG_SECURE` 미적용)를 확인하고 1차 UI 구조·ROI 전략을 반영했습니다.
+> 타 종횡비(`16:9` 등)·패배 화면·타 언어 샘플을 추가 수집해 최종 좌표를 확정할 예정입니다.
 
 ---
 
@@ -290,17 +291,18 @@ composeView.setViewTreeViewModelStoreOwner(owner)
 flowchart LR
     F["Frame (RGBA)"] --> N["정규화<br/>해상도/종횡비 보정"]
     N --> C{"Screen Classifier<br/>(OpenCV 템플릿/색상 히스토그램)"}
-    C -->|TEAM_PREVIEW| TP["상대 파티 슬롯 ROI 6개 추출"]
-    C -->|BATTLE| BT["경량 모니터링<br/>(선출/HP 바 등)"]
-    C -->|RESULT| RS["결과 배너 ROI"]
+    C -->|TEAM_PREVIEW| TP["상대 파티 슬롯 ROI 6개 추출<br/>(우측 패널)"]
+    C -->|BATTLE| BT["경량 모니터링<br/>(우상단 출전 포켓몬 이름 OCR)"]
+    C -->|RESULT| RS["결과 배너 ROI<br/>(좌측 내 영역만 판정)"]
     C -->|UNKNOWN| X["스킵"]
 
+    TP --> TYPE["타입 아이콘 인식<br/>(후보군 필터링)"]
     TP --> ICON["아이콘 매칭<br/>pHash + matchTemplate"]
-    TP --> OCR1["ML Kit OCR<br/>(이름 텍스트가 있을 경우)"]
-    ICON --> FUSE["결과 융합 + 신뢰도"]
-    OCR1 --> FUSE
+    TYPE --> FUSE["결과 융합 + 신뢰도"]
+    ICON --> FUSE
+    BT -->|"출전 시 교차 검증"| FUSE
 
-    RS --> OCR2["ML Kit OCR<br/>WIN / LOSE / 승리 / 패배"]
+    RS --> OCR2["ML Kit OCR<br/>영문 WIN / LOSE"]
     RS --> TM["배너 템플릿 매칭"]
     OCR2 --> VOTE["다중 프레임 투표"]
     TM --> VOTE
@@ -320,14 +322,28 @@ data class Roi(val left: Float, val top: Float, val right: Float, val bottom: Fl
                                       (right * w).toInt(), (bottom * h).toInt())
 }
 
-// ⚠️ 가정값: 실제 게임 화면 수집 후 확정
-object RoiProfile16x9 {
-    val resultBanner = Roi(0.30f, 0.35f, 0.70f, 0.55f)
-    val opponentSlots = List(6) { i -> Roi(0.62f, 0.15f + i * 0.12f, 0.95f, 0.25f + i * 0.12f) }
+// Phase 0 실기기 샘플(Galaxy S21+, 2400×1080, 20:9 가로) 기준 1차 실측 근사치
+object RoiProfile20x9 {
+    /** 팀 프리뷰 상단 포맷 헤더 ("랭크배틀 싱글배틀") */
+    val matchFormatHeader = Roi(0.40f, 0.01f, 0.60f, 0.07f)
+
+    /** 팀 프리뷰 우측 상대 파티 6슬롯 (아이콘 + 타입 아이콘 영역) */
+    val opponentSlots = List(6) { i ->
+        Roi(0.745f, 0.14f + i * 0.116f, 0.875f, 0.24f + i * 0.116f)
+    }
+
+    /** 배틀 커맨드 화면 우상단 상대 출전 포켓몬 이름 */
+    val battleOpponentName = Roi(0.81f, 0.03f, 0.94f, 0.09f)
+
+    /**
+     * 결과 화면 승패 배너 — 좌/우에 WIN과 LOSE가 동시에 표시되므로
+     * 반드시 화면 좌측(내 트레이너 쪽, x < 0.5) 영역만 판정
+     */
+    val myResultBanner = Roi(0.14f, 0.48f, 0.38f, 0.82f)
 }
 ```
 
-- 게임 영역 검출: 레터박스(검은 띠) 자동 감지 → 실제 게임 렌더 영역을 기준 좌표계로 사용
+- 게임 영역 검출: 레터박스(검은 띠) 자동 감지 → 실제 게임 렌더 영역을 기준 좌표계로 사용 (`20:9` 실기기에서는 레터박스 없이 풀스크린 렌더 확인)
 - 종횡비별 프로필(`16:9`, `19.5:9`, `20:9`, 태블릿 `4:3`) + **설정 화면의 ROI 캘리브레이션 도구**(디버그 모드)
 
 ### 4.3 화면 분류기 (Screen Classifier)
@@ -343,19 +359,23 @@ object RoiProfile16x9 {
 
 ### 4.4 포켓몬 식별 (상대 파티)
 
-**① 아이콘 매칭 (주력)**
-1. 각 슬롯 ROI 크롭 → 배경 제거(알파/색상 마스크) → 64×64 리사이즈
-2. **Perceptual Hash(pHash / dHash)** 로 후보 Top-K 선별 (해시 DB: `recognition-assets`)
-3. Top-K 후보에 대해 `matchTemplate` 또는 ORB 특징점 매칭으로 정밀 비교
-4. 신뢰도 = 1위 점수 & (1위 − 2위) 마진
+> Phase 0 실제 화면 확인 결과, 팀 프리뷰 우측 상대 파티 슬롯에는 **포켓몬 이름 텍스트가 없고 `아이콘 + 타입 아이콘(1~2개) + 성별`만 표시**됩니다. (좌측 내 파티에는 이름·지닌물건·선출 순서 `1~3`까지 표시)
 
-**② OCR (보조)**
-- 슬롯에 포켓몬 이름 텍스트가 표시될 경우 ML Kit으로 인식
-- 다국어 이름 사전(ko/en/ja) + **Levenshtein 거리 기반 퍼지 매칭**으로 오타 보정
+**① 타입 아이콘 필터링 + 아이콘 매칭 (주력)**
+1. 각 슬롯 우측의 **타입 아이콘(1~2개)** 을 인식해 `POKEMON_SPECIES`에서 후보군을 1차 필터링
+2. 슬롯 아이콘 ROI 크롭 → 배경 제거(알파/색상 마스크) → 64×64 리사이즈
+   - `준비완료` 화면에서는 슬롯 좌상단에 노란 `!`(불리한 상대) 배지가 겹칠 수 있으므로, **`준비단계` 프레임을 우선 활용**하고 배지 영역을 마스킹
+3. **Perceptual Hash(pHash / dHash)** 로 필터링된 후보 중 Top-K 선별 (해시 DB: `recognition-assets`)
+4. Top-K 후보에 대해 `matchTemplate` 또는 ORB 특징점 매칭으로 정밀 비교
+5. 신뢰도 = 1위 점수 & (1위 − 2위) 마진
+
+**② 배틀 중 OCR 교차 검증 (보조)**
+- 배틀 커맨드 화면 우상단에 **상대 출전 포켓몬 이름 텍스트**가 표시됨
+- ML Kit OCR + 다국어 이름 사전(ko/en/ja) **Levenshtein 거리 기반 퍼지 매칭**으로 저신뢰도 슬롯을 교차 검증하고, 상대 선출 포켓몬 기록으로 활용
 
 **③ 융합**
 ```
-finalScore = w1 * iconScore + w2 * ocrScore   (기본 w1=0.7, w2=0.3)
+finalScore = w1 * iconScore + w2 * ocrScore   (팀 프리뷰 단독 시 iconScore + 타입 일치 보너스, 출전 시 OCR 교차 검증 반영)
 confidence < THRESHOLD → 오버레이에 "확인 필요" 표시 + 수동 보정 유도
 ```
 
@@ -392,6 +412,8 @@ stateDiagram-v2
 
 - **디바운싱**: 상태 전이는 동일 분류가 **연속 N 프레임(기본 3)** 이상일 때만 확정
 - **다중 프레임 투표**: 팀 프리뷰 동안 슬롯별 인식 결과를 누적 → 최빈값 채택
+- **결과 화면 좌측 전용 판정**: 결과 화면에 좌(내 쪽)·우(상대 쪽) `WIN`/`LOSE`가 동시에 표시되므로 **좌측(`x < 0.5`) ROI만** 투표에 사용 (한국어 클라이언트에서도 영문 `WIN`/`LOSE` 표시 확인)
+- **배틀 컷신 허용**: 공격 연출 중 HUD가 일시적으로 사라지므로 `BATTLE → IDLE` 타임아웃을 충분히 여유 있게 설정
 - **중복 저장 방지**: 매치 세션 ID(UUID)로 1회만 커밋, RESULT 진입 후 쿨다운
 - 미완료 매치(중단)는 `result = UNKNOWN`으로 저장하고 사용자가 사후 수정 가능
 
@@ -594,7 +616,7 @@ interface MatchDao {
 
 | 리스크 | 영향 | 대응 |
 |---|---|---|
-| 게임이 `FLAG_SECURE` 적용 | 캡처 화면이 검게 나와 **인식 불가** | 초기 PoC에서 최우선 검증. 불가 시 수동 기록 모드로 피벗 |
+| 게임이 `FLAG_SECURE` 적용 | 캡처 화면이 검게 나와 **인식 불가** | ✅ **Phase 0 해소**: Galaxy S21+ (Android 15) 실기기에서 `FLAG_SECURE` 미적용·정상 캡처 확인 |
 | 게임 이용약관(ToS) | 서드파티 도구 사용 제한 가능성 | **읽기 전용**(입력 자동화·메모리 접근·패킷 분석 없음) 원칙 유지, 약관 검토 후 배포 |
 | Google Play 정책 | MediaProjection/오버레이 사용 심사 | 사용 목적 명시, 개인정보처리방침 제공, 데이터 외부 전송 없음 명시 |
 | 게임 UI 업데이트 | ROI/템플릿 무효화 | ROI·템플릿을 버전별 에셋으로 분리, 캘리브레이션 도구 제공 |
@@ -642,10 +664,10 @@ gantt
 ```
 
 ### Phase 0 — PoC & 리스크 검증 (1~2주)
-- [ ] 최소 앱으로 MediaProjection 캡처 → 게임 화면이 정상 캡처되는지 확인 (`FLAG_SECURE` 여부)
-- [ ] 다양한 기기/종횡비에서 팀 프리뷰·배틀·결과 화면 샘플 수집 (언어별 포함)
+- [x] 최소 앱으로 MediaProjection 캡처 → 게임 화면 정상 캡처 확인 (`FLAG_SECURE` 미적용, Galaxy S21+ / Android 15 / `2400×1080`)
+- [x] 게임 화면 1차 샘플 수집 — 한국어 `2400×1080 (20:9)` 팀 프리뷰·배틀·승리 결과 화면 (`samples/`, 패배 화면 및 타 종횡비·언어는 추가 수집 예정)
 - [ ] 게임 이용약관 및 Play 정책 검토
-- **Go/No-Go 판단**: 캡처 불가 시 "수동 기록 + 빠른 입력 오버레이" 앱으로 범위 조정
+- **Go/No-Go 판단**: **✅ Go** — 자동 인식 트래커로 진행 확정 (Phase 1 착수 가능)
 
 ### Phase 1 — 프로젝트 기반 (2주)
 - [ ] 멀티모듈 + Version Catalog + Convention Plugin 구성
