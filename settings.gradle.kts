@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -21,4 +22,16 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PokeChampionsTracker"
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(":app")
+include(":core:model")
+include(":core:common")
+include(":core:database")
+include(":core:datastore")
+include(":core:data")
+include(":core:designsystem")
+include(":feature:history")
+include(":feature:stats")
+include(":feature:settings")

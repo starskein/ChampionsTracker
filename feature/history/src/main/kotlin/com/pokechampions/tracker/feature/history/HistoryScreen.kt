@@ -1,0 +1,137 @@
+package com.pokechampions.tracker.feature.history
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pokechampions.tracker.core.designsystem.component.EmptyStateBox
+import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
+import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
+import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
+import com.pokechampions.tracker.core.model.BattleResult
+import com.pokechampions.tracker.core.model.Match
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun HistoryRoute(
+    modifier: Modifier = Modifier,
+    viewModel: HistoryViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    HistoryScreen(
+        uiState = uiState,
+        onRecordManual = viewModel::recordManualResult,
+        onDeleteMatch = viewModel::deleteMatch,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun HistoryScreen(
+    uiState: HistoryUiState,
+    onRecordManual: (BattleResult) -> Unit,
+    onDeleteMatch: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = { onRecordManual(BattleResult.WIN) },
+                modifier = Modifier.weight(1f),
+            ) {
+                Text("수동 승리 +1")
+            }
+            OutlinedButton(
+                onClick = { onRecordManual(BattleResult.LOSE) },
+                modifier = Modifier.weight(1f),
+            ) {
+                Text("수동 패배 +1")
+            }
+        }
+
+        if (uiState.matches.isEmpty()) {
+            EmptyStateBox(
+                title = "기록된 전적이 없습니다",
+                description = "트래킹을 시작하거나 상단 버튼으로 수동 기록을 추가해 보세요.",
+            )
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(uiState.matches, key = { it.id }) { match ->
+                    MatchHistoryCard(match = match, onDelete = { onDeleteMatch(match.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchHistoryCard(
+    match: Match,
+    onDelete: () -> Unit,
+) {
+    val resultColor = when (match.result) {
+        BattleResult.WIN -> StatusWinGreen
+        BattleResult.LOSE -> StatusLoseRed
+        BattleResult.DRAW, BattleResult.UNKNOWN -> StatusNeutralGray
+    }
+    val dateFormat = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault())
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                Text(
+                    text = match.result.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = resultColor,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${match.format.name} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = onDelete) {
+                Text("삭제")
+            }
+        }
+    }
+}

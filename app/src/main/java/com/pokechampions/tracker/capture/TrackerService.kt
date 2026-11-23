@@ -169,7 +169,9 @@ class TrackerService : Service() {
 
     private fun resizeCapture(width: Int, height: Int) {
         val display = virtualDisplay ?: return
-        if (width <= 0 || height <= 0 || (width == captureWidth && height == captureHeight)) return
+        val isInvalidSize = width <= 0 || height <= 0
+        val isUnchanged = width == captureWidth && height == captureHeight
+        if (isInvalidSize || isUnchanged) return
 
         val oldReader = imageReader
         val newReader = createImageReader(width, height)

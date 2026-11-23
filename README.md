@@ -670,10 +670,10 @@ gantt
 - **Go/No-Go 판단**: **✅ Go** — 자동 인식 트래커로 진행 확정 (Phase 1 착수 가능)
 
 ### Phase 1 — 프로젝트 기반 (2주)
-- [ ] 멀티모듈 + Version Catalog + Convention Plugin 구성
-- [ ] Hilt, Compose, Navigation 세팅
-- [ ] Room 스키마 v1, DAO, Repository, 마스터 데이터(species.db) 프리패키징
-- [ ] GitHub Actions: lint, detekt, unit test, assembleDebug
+- [x] 멀티모듈 + Version Catalog + Convention Plugin 구성 (`build-logic`, `core:*`, `feature:*`)
+- [x] Hilt, Compose, Navigation 세팅 (`@HiltAndroidApp`, `NavigationBar` + `NavHost`)
+- [x] Room 스키마 v1 (`exportSchema = true`), DAO, Repository, 마스터 데이터(`species_seed.csv`) 시딩
+- [x] GitHub Actions: lint, detekt, unit test, assembleDebug (`.github/workflows/android-ci.yml`)
 
 ### Phase 2 — 캡처 & 오버레이 (2주)
 - [ ] 온보딩: 오버레이/알림 권한 안내 플로우

@@ -1,0 +1,21 @@
+speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
+1018,0,브리두라스,Archaludon,ブリジュラス,STEEL,DRAGON,species_1018_0.png,1
+186,0,왕구리,Politoed,ニョロトノ,WATER,,species_186_0.png,1
+260,0,대짱이,Swampert,ラグラージ,WATER,GROUND,species_260_0.png,1
+815,0,에이스번,Cinderace,エースバーン,FIRE,,species_815_0.png,1
+445,0,한카리아스,Garchomp,ガブリアス,DRAGON,GROUND,species_445_0.png,1
+212,0,핫삼,Scizor,ハッサム,BUG,STEEL,species_212_0.png,1
+373,0,보만다,Salamence,ボーマンダ,DRAGON,FLYING,species_373_0.png,1
+1000,0,타부자고,Gholdengo,サーフゴー,STEEL,GHOST,species_1000_0.png,1
+428,0,이어롭,Lopunny,ミミロップ,NORMAL,,species_428_0.png,1
+450,0,하마돈,Hippowdon,カバルドン,GROUND,,species_450_0.png,1
+748,0,더시마사리,Toxapex,ドヒドイデ,POISON,WATER,species_748_0.png,1
+983,0,대도각참,Kingambit,ドドゲザン,DARK,STEEL,species_983_0.png,1
+149,0,망나뇽,Dragonite,カイリュー,DRAGON,FLYING,species_149_0.png,1
+987,0,날개치는머리,Flutter Mane,ハバタクカミ,GHOST,FAIRY,species_987_0.png,1
+727,0,어흥염,Incineroar,ガオガエン,FIRE,DARK,species_727_0.png,1
+812,0,고릴타,Rillaboom,ゴリランダー,GRASS,,species_812_0.png,1
+892,0,우라오스,Urshifu,ウーラオス,FIGHTING,DARK,species_892_0.png,1
+892,1,우라오스(연격),Urshifu Rapid Strike,ウーラオス(れんげき),FIGHTING,WATER,species_892_1.png,1
+1021,0,날뛰는우레,Raging Bolt,タケルライコ,ELECTRIC,DRAGON,species_1021_0.png,1
+901,1,다투곰(붉은달),Ursaluna Bloodmoon,ガチグマ(アカツキ),GROUND,NORMAL,species_901_1.png,1

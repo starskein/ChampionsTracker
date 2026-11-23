@@ -1,4 +1,4 @@
-package com.pokechampions.tracker.ui.theme
+package com.pokechampions.tracker.core.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,16 +11,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+val PokeYellow = Color(0xFFFFCB05)
+val PokeBlue = Color(0xFF3D7DCA)
+val PokeRed = Color(0xFFE3350D)
+val StatusWinGreen = Color(0xFF34C759)
+val StatusLoseRed = Color(0xFFFF3B30)
+val StatusNeutralGray = Color(0xFF8E8E93)
+
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFFCB05),   // Poké yellow
-    secondary = Color(0xFF3D7DCA), // Poké blue
-    tertiary = Color(0xFFE3350D),  // Poké red
+    primary = PokeYellow,
+    secondary = PokeBlue,
+    tertiary = PokeRed,
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF3D7DCA),
-    secondary = Color(0xFFFFCB05),
-    tertiary = Color(0xFFE3350D),
+    primary = PokeBlue,
+    secondary = PokeYellow,
+    tertiary = PokeRed,
 )
 
 @Composable

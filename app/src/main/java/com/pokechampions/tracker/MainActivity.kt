@@ -31,7 +31,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -50,13 +53,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.pokechampions.tracker.capture.CaptureSession
 import com.pokechampions.tracker.capture.CaptureStats
 import com.pokechampions.tracker.capture.FrameStore
 import com.pokechampions.tracker.capture.TrackerService
+import com.pokechampions.tracker.core.designsystem.theme.PokeChampionsTrackerTheme
+import com.pokechampions.tracker.feature.history.HistoryRoute
+import com.pokechampions.tracker.feature.settings.SettingsRoute
+import com.pokechampions.tracker.feature.stats.StatsRoute
+import com.pokechampions.tracker.navigation.AppDestination
 import com.pokechampions.tracker.overlay.OverlayService
-import com.pokechampions.tracker.ui.theme.PokeChampionsTrackerTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     /** '다른 앱 위에 표시' 설정 화면에서 돌아오면 권한을 다시 확인 (resultCode는 항상 CANCELED라 신뢰 불가) */
@@ -102,16 +116,52 @@ class MainActivity : ComponentActivity() {
             PokeChampionsTrackerTheme {
                 val isRunning by OverlayService.isRunning.collectAsState()
                 val captureStats by CaptureSession.stats.collectAsState()
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    HomeScreen(
-                        isOverlayRunning = isRunning,
-                        onStartOverlay = ::onStartOverlayClicked,
-                        onStopOverlay = ::stopOverlayService,
-                        captureStats = captureStats,
-                        onStartCapture = ::onStartCaptureClicked,
-                        onStopCapture = ::stopCapture,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = navBackStackEntry?.destination?.route
+
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        NavigationBar {
+                            AppDestination.entries.forEach { destination ->
+                                NavigationBarItem(
+                                    selected = currentRoute == destination.route,
+                                    onClick = {
+                                        navController.navigate(destination.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(destination.icon, contentDescription = destination.label) },
+                                    label = { Text(destination.label) },
+                                )
+                            }
+                        }
+                    },
+                ) { innerPadding ->
+                    NavHost(
+                        navController = navController,
+                        startDestination = AppDestination.TRACKER.route,
+                        modifier = Modifier.padding(innerPadding),
+                    ) {
+                        composable(AppDestination.TRACKER.route) {
+                            HomeScreen(
+                                isOverlayRunning = isRunning,
+                                onStartOverlay = ::onStartOverlayClicked,
+                                onStopOverlay = ::stopOverlayService,
+                                captureStats = captureStats,
+                                onStartCapture = ::onStartCaptureClicked,
+                                onStopCapture = ::stopCapture,
+                            )
+                        }
+                        composable(AppDestination.HISTORY.route) { HistoryRoute() }
+                        composable(AppDestination.STATS.route) { StatsRoute() }
+                        composable(AppDestination.SETTINGS.route) { SettingsRoute() }
+                    }
                 }
             }
         }
