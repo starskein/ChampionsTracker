@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    플로팅 위젯 레이아웃.
+    WindowManager.addView()로 붙일 때는 부모가 없어 루트의 layout_* 속성이 무시되므로,
+    실제 크기는 자식 ImageView(56dp)가 결정하고 루트 FrameLayout은 그림자 여백만 담당합니다.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlay_root"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/overlay_bubble"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_overlay_bubble"
+        android:clickable="true"
+        android:contentDescription="@string/overlay_bubble_description"
+        android:elevation="6dp"
+        android:focusable="false"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_overlay_pokeball" />
+
+</FrameLayout>
