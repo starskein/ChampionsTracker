@@ -24,32 +24,49 @@ object IconPartyRecognizer {
     private const val DHASH_WEIGHT = 0.28f
     private const val MIN_SLOT_CONFIDENCE = 0.45f
 
+    private val wideLeftCardProbe = NormalizedRoi(0.14f, 0.20f, 0.175f, 0.78f)
+
+    /**
+     * 팀 프리뷰가 '준비단계'(좌측 넓은 이름 카드)인지 '준비완료'(좌측 좁은 아이콘+타입 카드)인지 판별합니다.
+     */
+    fun isReadyPreviewLayout(image: RgbImage, bounds: PixelRect): Boolean {
+        val ratios = ScreenClassifier.measureColorRatios(image, wideLeftCardProbe.toPixelRect(bounds))
+        return ratios.blueRatio < 0.35f
+    }
+
     fun identifyOpponentParty(
         image: RgbImage,
         profile: RoiProfile,
         bounds: PixelRect,
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
-    ): List<OpponentPokemon> = profile.opponentSlotRois.mapIndexedNotNull { slot, slotRoi ->
-        val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds))
-        val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds))
-        val detectedTypes = listOfNotNull(t1, t2)
+    ): List<OpponentPokemon> {
+        val slots = if (isReadyPreviewLayout(image, bounds)) {
+            profile.readyOpponentSlotRois
+        } else {
+            profile.opponentSlotRois
+        }
+        return slots.mapIndexedNotNull { slot, slotRoi ->
+            val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds))
+            val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds))
+            val detectedTypes = listOfNotNull(t1, t2)
 
-        val match = matchIconSlot(
-            image = image,
-            iconRect = slotRoi.icon.toPixelRect(bounds),
-            detectedTypes = detectedTypes,
-            candidates = candidates,
-            signatures = signatures,
-            isLeftBlueCard = false,
-        ) ?: return@mapIndexedNotNull null
+            val match = matchIconSlot(
+                image = image,
+                iconRect = slotRoi.icon.toPixelRect(bounds),
+                detectedTypes = detectedTypes,
+                candidates = candidates,
+                signatures = signatures,
+                isLeftBlueCard = false,
+            ) ?: return@mapIndexedNotNull null
 
-        OpponentPokemon(
-            slot = slot,
-            speciesId = match.species.speciesId,
-            formId = match.species.formId,
-            confidence = match.confidence,
-        )
+            OpponentPokemon(
+                slot = slot,
+                speciesId = match.species.speciesId,
+                formId = match.species.formId,
+                confidence = match.confidence,
+            )
+        }
     }
 
     fun identifyMyPartyByIcons(
@@ -58,16 +75,33 @@ object IconPartyRecognizer {
         bounds: PixelRect,
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
-    ): List<SlotIconMatch> = profile.myPartyIconSlots.mapIndexedNotNull { slot, iconRoi ->
-        val match = matchIconSlot(
-            image = image,
-            iconRect = iconRoi.toPixelRect(bounds),
-            detectedTypes = emptyList(),
-            candidates = candidates,
-            signatures = signatures,
-            isLeftBlueCard = true,
-        ) ?: return@mapIndexedNotNull null
-        SlotIconMatch(slot = slot, species = match.species, confidence = match.confidence)
+    ): List<SlotIconMatch> {
+        if (isReadyPreviewLayout(image, bounds)) {
+            return profile.readyMyPartySlotRois.mapIndexedNotNull { slot, slotRoi ->
+                val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds))
+                val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds))
+                val match = matchIconSlot(
+                    image = image,
+                    iconRect = slotRoi.icon.toPixelRect(bounds),
+                    detectedTypes = listOfNotNull(t1, t2),
+                    candidates = candidates,
+                    signatures = signatures,
+                    isLeftBlueCard = true,
+                ) ?: return@mapIndexedNotNull null
+                SlotIconMatch(slot = slot, species = match.species, confidence = match.confidence)
+            }
+        }
+        return profile.myPartyIconSlots.mapIndexedNotNull { slot, iconRoi ->
+            val match = matchIconSlot(
+                image = image,
+                iconRect = iconRoi.toPixelRect(bounds),
+                detectedTypes = emptyList(),
+                candidates = candidates,
+                signatures = signatures,
+                isLeftBlueCard = true,
+            ) ?: return@mapIndexedNotNull null
+            SlotIconMatch(slot = slot, species = match.species, confidence = match.confidence)
+        }
     }
 
     internal fun matchIconSlot(
@@ -110,19 +144,22 @@ object IconPartyRecognizer {
         candidates: List<PokemonSpecies>,
         detectedTypes: List<String>,
     ): List<PokemonSpecies> {
-        if (detectedTypes.isEmpty()) return candidates
+        // 선출 창에는 메가진화 폼이 등장하지 않으므로 기본/리전 폼 후보만 우선 사용
+        val nonMega = candidates.filterNot { it.formId > 0 && it.nameEn.contains("Mega", ignoreCase = true) }
+            .ifEmpty { candidates }
+        if (detectedTypes.isEmpty()) return nonMega
         val expectedSet = detectedTypes.toSet()
-        val exact = candidates.filter { species ->
+        val exact = nonMega.filter { species ->
             val spSet = setOfNotNull(species.type1, species.type2)
             spSet == expectedSet
         }
         if (exact.isNotEmpty()) return exact
 
-        val partial = candidates.filter { species ->
+        val partial = nonMega.filter { species ->
             val spSet = setOfNotNull(species.type1, species.type2)
             spSet.intersect(expectedSet).isNotEmpty()
         }
-        return partial.ifEmpty { candidates }
+        return partial.ifEmpty { nonMega }
     }
 
     internal fun extractForegroundSignature(
@@ -173,9 +210,10 @@ object IconPartyRecognizer {
 
     private fun isSlotBackground(r: Int, g: Int, b: Int, isLeftBlueCard: Boolean): Boolean =
         if (isLeftBlueCard) {
-            val isBlueCard = b in 130..230 && r in 40..130 && g in 45..135
-            val isWhiteBorder = r > 235 && g > 235 && b > 235
-            isBlueCard || isWhiteBorder
+            val isBlueCard = b in 105..230 && r in 30..130 && g in 30..135
+            val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
+            val isWhiteBorder = r > 230 && g > 230 && b > 230
+            isBlueCard || isGreenSelected || isWhiteBorder
         } else {
             r in 55..155 && g <= 42 && b in 15..90
         }

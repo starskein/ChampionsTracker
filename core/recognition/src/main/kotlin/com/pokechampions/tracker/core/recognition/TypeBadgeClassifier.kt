@@ -82,9 +82,9 @@ object TypeBadgeClassifier {
         r > 215 && g > 215 && b > 215
 
     private fun isCardBackground(r: Int, g: Int, b: Int): Boolean {
-        val isCrimson = r in 60..140 && g <= 38 && b in 18..80
-        val isBlueCard = b in 135..220 && r in 45..110 && g in 45..115
-        val isGreenSelected = g in 165..235 && r in 100..175 && b <= 70
+        val isCrimson = r in 55..140 && g <= 38 && b in 18..80
+        val isBlueCard = b in 100..195 && r in 25..95 && g in 25..95
+        val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
         return isCrimson || isBlueCard || isGreenSelected
     }
 

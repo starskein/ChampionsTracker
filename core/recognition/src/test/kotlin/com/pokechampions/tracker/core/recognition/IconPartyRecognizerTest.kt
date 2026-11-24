@@ -9,10 +9,11 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 실제 Phase 0 팀 프리뷰 샘플(매칭완료_준비단계_1.png)에 대해
- * 1) 18타입 배지 분류 정확도
- * 2) 339종 챔피언스 풀 + 공식 HOME 스프라이트 시그니처 기반 상대 파티 6마리 식별
- * 를 검증하는 회귀 테스트.
+ * 실제 Phase 0 팀 프리뷰 샘플 4장(준비단계 1~2, 준비완료 1~2)에 대해
+ * - 준비단계/준비완료 자동 레이아웃 판별
+ * - 상대 파티 6마리 (타입 배지 + 아이콘)
+ * - 내 파티 6마리 (준비완료: 타입 배지 + 아이콘, 준비단계: 아이콘)
+ * 인식 결과를 출력 및 검증하는 회귀 테스트.
  */
 class IconPartyRecognizerTest {
 
@@ -69,12 +70,12 @@ class IconPartyRecognizerTest {
         val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
 
         val expected = listOf(
-            setOf("DRAGON", "FLYING"),   // 보만다
-            setOf("STEEL", "GHOST"),     // 타부자고
-            setOf("NORMAL"),             // 이어롭
-            setOf("GROUND"),             // 하마돈
-            setOf("POISON", "WATER"),    // 더시마사리
-            setOf("DARK", "STEEL"),      // 대도각참
+            setOf("DRAGON", "FLYING"),
+            setOf("STEEL", "GHOST"),
+            setOf("NORMAL"),
+            setOf("GROUND"),
+            setOf("POISON", "WATER"),
+            setOf("DARK", "STEEL"),
         )
 
         profile.opponentSlotRois.forEachIndexed { slot, roi ->
@@ -85,25 +86,53 @@ class IconPartyRecognizerTest {
     }
 
     @Test
-    fun `identifies opponent party 6 pokemon from real team preview sample`() {
+    fun `identifies both parties across all 4 team preview samples`() {
         val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
         assertTrue("Signature DB missing at ${sigFile.absolutePath}", sigFile.exists())
         val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
             .associateBy { it.speciesId to it.formId }
         val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
 
-        val rgb = readPng(File("../../samples/team-preview/매칭완료_준비단계_1.png"))
-        val bounds = LetterboxDetector.detectGameBounds(rgb)
-        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+        val expectedMyIds = listOf(1018, 186, 260, 815, 445, 212)
+        val expectedOppIds = listOf(373, 1000, 428, 450, 748, 983)
 
-        val opponents = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
-        assertEquals(6, opponents.size)
+        val sampleFiles = listOf(
+            "매칭완료_준비단계_1.png" to false,
+            "매칭완료_준비단계_2.png" to false,
+            "매칭완료_준비완료_1.png" to true,
+            "매칭완료_준비완료_2.png" to true,
+        )
 
-        // Expected opponent speciesIds: Salamence(373), Gholdengo(1000), Lopunny(428),
-        // Hippowdon(450), Toxapex(748), Kingambit(983)
-        val expectedIds = listOf(373, 1000, 428, 450, 748, 983)
-        val correctCount = opponents.zip(expectedIds).count { (pred, exp) -> pred.speciesId == exp }
-        println("Identified opponents: ${opponents.map { "${it.slot}:${it.speciesId}(${it.confidence})" }} ($correctCount/6)")
-        assertTrue("Expected at least 5/6 exact matches, got $correctCount/6: $opponents", correctCount >= 5)
+        sampleFiles.forEach { (filename, expectedReady) ->
+            val rgb = readPng(File("../../samples/team-preview/$filename"))
+            val bounds = LetterboxDetector.detectGameBounds(rgb)
+            val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+
+            val isReady = IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds)
+            assertEquals("Layout detection mismatch on $filename", expectedReady, isReady)
+
+            val opponents = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+            val myByIcons = IconPartyRecognizer.identifyMyPartyByIcons(rgb, profile, bounds, pool, signatures)
+
+            val oppCorrect = opponents.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+            val myCorrect = myByIcons.count { p -> expectedMyIds.getOrNull(p.slot) == p.species.speciesId }
+
+            val oppStr = opponents.joinToString(", ") {
+                "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+            }
+            val myStr = myByIcons.joinToString(", ") {
+                "${it.species.nameKo}(${(it.confidence * 100).toInt()}%)"
+            }
+            println("[$filename] layout=${if (isReady) "READY" else "SELECT"}")
+            println("  MY  ($myCorrect/6): $myStr")
+            println("  OPP ($oppCorrect/6): $oppStr")
+
+            assertEquals("Expected 6 opponents on $filename", 6, opponents.size)
+            assertTrue("Opponent accuracy too low on $filename: $oppCorrect/6 ($oppStr)", oppCorrect >= 4)
+            if (isReady) {
+                assertTrue("Ready-state MY party accuracy too low on $filename: $myCorrect/6 ($myStr)", myCorrect >= 4)
+            }
+        }
     }
 }

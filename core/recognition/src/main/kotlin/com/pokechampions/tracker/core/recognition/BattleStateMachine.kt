@@ -9,10 +9,10 @@ import java.util.UUID
 data class StateMachineConfig(
     /** 상태 전이에 필요한 연속 동일 분류 프레임 수 (디바운싱) */
     val requiredConsecutiveFrames: Int = 3,
-    /** 배틀 컷신 중 HUD가 사라져도 BATTLE 상태를 유지할 최대 시간 */
-    val battleTimeoutMs: Long = 60_000L,
+    /** 배틀 중 기술 선택·교체·컷신 구간이 길어도 BATTLE 상태를 유지할 최대 시간 (10분) */
+    val battleTimeoutMs: Long = 600_000L,
     /** 팀 프리뷰 타임아웃 (매칭 취소 등) */
-    val teamPreviewTimeoutMs: Long = 120_000L,
+    val teamPreviewTimeoutMs: Long = 180_000L,
     /** 결과 확정 후 동일 매치 중복 저장 방지 쿨다운 */
     val resultCooldownMs: Long = 10_000L,
     /** 승패 확정 최소 투표 프레임 수 */
@@ -160,7 +160,10 @@ class BattleStateMachine(
         if (currentState == ScreenState.IDLE && next != ScreenState.IDLE) {
             currentSessionUuid = UUID.randomUUID().toString()
             matchStartedAt = timestampMs
-            detectedOpponents.clear()
+            // 새 TEAM_PREVIEW 시작 시에만 이전 상대 파티 초기화 (IDLE → RESULT 복구 시에는 유지)
+            if (next == ScreenState.TEAM_PREVIEW) {
+                detectedOpponents.clear()
+            }
             resultVotes.clear()
         }
         currentState = next

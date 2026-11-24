@@ -51,14 +51,19 @@ class RecognitionPipeline @Inject constructor(
     private var partySyncedInCurrentPreview = false
 
     override fun onFrame(frame: Bitmap, timestampMs: Long) {
-        val snapshot = frame.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        // 이전 프레임 처리 중이면 즉시 스킵 (conflate 원칙: Bitmap 대기열/메모리 누적 방지)
+        if (!mutex.tryLock()) return
+        val snapshot = frame.copy(Bitmap.Config.ARGB_8888, false)
+        if (snapshot == null) {
+            mutex.unlock()
+            return
+        }
         scope.launch {
             try {
-                mutex.withLock {
-                    processFrameLocked(snapshot, timestampMs)
-                }
+                processFrameLocked(snapshot, timestampMs)
             } finally {
                 snapshot.recycle()
+                mutex.unlock()
             }
         }
     }
@@ -80,24 +85,25 @@ class RecognitionPipeline @Inject constructor(
         val profile = RoiProfiles.resolve(prefs.roiProfile, bounds.width, bounds.height)
         val classification = ScreenClassifier.classify(rgb, prefs.roiProfile)
 
-        if (classification.state == ScreenState.TEAM_PREVIEW) {
-            handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
-        } else if (stateMachine.currentState == ScreenState.IDLE) {
-            partySyncedInCurrentPreview = false
-        }
-
         val resultPrediction = if (classification.state == ScreenState.RESULT) {
             resultRecognizer.recognizeResult(frame, profile.myResultBadge.toPixelRect(bounds))
         } else {
             null
         }
 
+        // 상태 전이를 먼저 실행해 IDLE → TEAM_PREVIEW 초기화 후 상대 6마리를 기록
         val update = stateMachine.onFrame(
             detectedState = classification.state,
             timestampMs = timestampMs,
             resultPrediction = resultPrediction,
         )
         CaptureSession.updateScreenState(update.currentState)
+
+        if (classification.state == ScreenState.TEAM_PREVIEW) {
+            handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
+        } else if (update.currentState == ScreenState.IDLE) {
+            partySyncedInCurrentPreview = false
+        }
 
         val completed = update.completedMatch ?: return
         partySyncedInCurrentPreview = false
@@ -160,11 +166,17 @@ class RecognitionPipeline @Inject constructor(
         poolCandidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
     ) {
-        val lines = resultRecognizer.recognizeLines(frame, profile.myPartyTextArea.toPixelRect(bounds), language)
-        val allSpecies = speciesRepository.observeAllSpecies().first()
-        val ocrDetected = MyPartyDetector.extractPartyFromOcrLines(lines, allSpecies, language)
-
-        val merged = mergeMyPartyOcrAndIcons(ocrDetected, rgb, profile, bounds, poolCandidates, signatures)
+        val isReadyLayout = IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds)
+        val merged = if (isReadyLayout) {
+            // '준비완료' 화면: 좌측 타입 배지 + 아이콘으로 닉네임과 무관하게 6마리 식별
+            IconPartyRecognizer.identifyMyPartyByIcons(rgb, profile, bounds, poolCandidates, signatures)
+                .map { it.species }
+        } else {
+            // '준비단계' 화면: 이름 OCR로만 식별 (닉네임 등으로 6마리 미만이면 준비완료 화면에서 타입+아이콘으로 확정)
+            val lines = resultRecognizer.recognizeLines(frame, profile.myPartyTextArea.toPixelRect(bounds), language)
+            val allSpecies = speciesRepository.observeAllSpecies().first()
+            MyPartyDetector.extractPartyFromOcrLines(lines, allSpecies, language)
+        }
         if (merged.size < MyPartyDetector.MIN_MATCH_FOR_EXISTING_TEAM) return
 
         val existingTeams = teamRepository.observeActiveTeams().first()
@@ -192,34 +204,5 @@ class RecognitionPipeline @Inject constructor(
             partySyncedInCurrentPreview = true
             Timber.i("Auto-created and selected new team id=%d (%s)", newId, autoName)
         }
-    }
-
-    private fun mergeMyPartyOcrAndIcons(
-        ocrDetected: List<PokemonSpecies>,
-        rgb: RgbImage,
-        profile: RoiProfile,
-        bounds: PixelRect,
-        poolCandidates: List<PokemonSpecies>,
-        signatures: Map<Pair<Int, Int>, IconSignature>,
-    ): List<PokemonSpecies> {
-        if (ocrDetected.size >= MyPartyDetector.FULL_PARTY_SIZE || signatures.isEmpty()) {
-            return ocrDetected
-        }
-        val iconMatches = IconPartyRecognizer.identifyMyPartyByIcons(
-            image = rgb,
-            profile = profile,
-            bounds = bounds,
-            candidates = poolCandidates,
-            signatures = signatures,
-        ).map { it.species }
-
-        val combined = LinkedHashMap<Pair<Int, Int>, PokemonSpecies>()
-        ocrDetected.forEach { combined[it.speciesId to it.formId] = it }
-        iconMatches.forEach { sp ->
-            if (combined.size < MyPartyDetector.FULL_PARTY_SIZE) {
-                combined.putIfAbsent(sp.speciesId to sp.formId, sp)
-            }
-        }
-        return combined.values.toList()
     }
 }

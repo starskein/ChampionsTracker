@@ -48,6 +48,32 @@ class MyPartyDetectorTest {
     }
 
     @Test
+    fun `extracts 6 pokemon even when gender symbols are attached in OCR`() {
+        val ocrLines = listOf(
+            "브리두라스 ♀",
+            "자뭉열매",
+            "왕구리 ♀",
+            "탈출버튼",
+            "대짱이 ♂",
+            "대짱이나이트",
+            "에이스번 ♀",
+            "구애스카프",
+            "한카리아스 ♀",
+            "한카리아스나이트Z",
+            "핫삼 ♂",
+            "울퉁불퉁멧",
+        )
+
+        val detected = MyPartyDetector.extractPartyFromOcrLines(ocrLines, candidates, GameLanguage.KOREAN)
+
+        assertEquals(6, detected.size)
+        assertEquals(
+            listOf(1018, 186, 260, 815, 445, 212),
+            detected.map { it.speciesId },
+        )
+    }
+
+    @Test
     fun `matches existing team when 5 or 6 members overlap`() {
         val existing = MyTeam(
             id = 42L,

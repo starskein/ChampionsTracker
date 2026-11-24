@@ -72,8 +72,9 @@ object FuzzyNameMatcher {
         return 1f - (levenshteinDistance(a, b).toFloat() / maxLen)
     }
 
+    /** 한글/영문/일본어 문자와 숫자만 남기고 공백·문장부호·성별 기호(♂/♀) 등을 모두 제거 */
     private fun normalize(text: String): String =
         text.trim()
             .lowercase()
-            .replace(Regex("[\\s\\p{Punct}]+"), "")
+            .replace(Regex("[^\\p{L}\\p{Nd}]+"), "")
 }

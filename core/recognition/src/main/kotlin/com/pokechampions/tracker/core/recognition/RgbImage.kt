@@ -14,12 +14,21 @@ interface RgbImage {
     fun getRgb(x: Int, y: Int): Int
 }
 
-class BitmapRgbImage(private val bitmap: Bitmap) : RgbImage {
+/**
+ * [Bitmap.getPixels] 1회 일괄 복사로 픽셀 배열을 캐싱해 JNI 왕복 병목을 제거합니다.
+ */
+class BitmapRgbImage(bitmap: Bitmap) : RgbImage {
     override val width: Int = bitmap.width
     override val height: Int = bitmap.height
+    private val pixels: IntArray = IntArray(width * height).also {
+        bitmap.getPixels(it, 0, width, 0, 0, width, height)
+    }
 
-    override fun getRgb(x: Int, y: Int): Int =
-        bitmap.getPixel(x.coerceIn(0, width - 1), y.coerceIn(0, height - 1)) and RGB_MASK
+    override fun getRgb(x: Int, y: Int): Int {
+        val cx = x.coerceIn(0, width - 1)
+        val cy = y.coerceIn(0, height - 1)
+        return pixels[cy * width + cx] and RGB_MASK
+    }
 
     private companion object {
         const val RGB_MASK = 0x00FFFFFF
