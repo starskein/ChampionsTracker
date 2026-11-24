@@ -72,7 +72,7 @@ fun StatsScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Room DB에 프리패키징된 포켓몬 ${uiState.speciesCount}종 로드됨",
+                    text = "전체 ${uiState.speciesCount}종 · 챔피언스 입국 풀 ${uiState.currentPoolCount}종 로드됨",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

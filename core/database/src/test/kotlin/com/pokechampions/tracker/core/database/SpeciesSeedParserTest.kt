@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class SpeciesSeedParserTest {
 
@@ -42,5 +43,24 @@ class SpeciesSeedParserTest {
 
         assertEquals(1, result.size)
         assertEquals(260, result[0].speciesId)
+    }
+
+    @Test
+    fun `bundled species_seed csv parses cleanly with unique keys and Champions pool`() {
+        val assetFile = File("src/main/assets/databases/species_seed.csv")
+        assertTrue("Expected bundled asset at ${assetFile.absolutePath}", assetFile.exists())
+
+        val parsed = SpeciesSeedParser.parse(assetFile.readText(Charsets.UTF_8))
+
+        assertTrue("Expected full national dex (>1000 rows), got ${parsed.size}", parsed.size > 1000)
+        val uniqueKeys = parsed.map { it.speciesId to it.formId }.toSet()
+        assertEquals("Duplicate (speciesId, formId) keys found", parsed.size, uniqueKeys.size)
+
+        val currentPool = parsed.filter { it.inCurrentPool }
+        assertTrue("Expected Champions pool (>200 entries), got ${currentPool.size}", currentPool.size > 200)
+
+        val phase0Samples = setOf("브리두라스", "왕구리", "대짱이", "에이스번", "한카리아스", "핫삼", "보만다", "타부자고", "이어롭", "하마돈", "더시마사리", "대도각참")
+        val poolNames = currentPool.map { it.nameKo }.toSet()
+        assertTrue("Phase 0 sample species missing from current pool", poolNames.containsAll(phase0Samples))
     }
 }

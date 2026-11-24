@@ -1,21 +1,1207 @@
 speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
-1018,0,브리두라스,Archaludon,ブリジュラス,STEEL,DRAGON,species_1018_0.png,1
-186,0,왕구리,Politoed,ニョロトノ,WATER,,species_186_0.png,1
-260,0,대짱이,Swampert,ラグラージ,WATER,GROUND,species_260_0.png,1
-815,0,에이스번,Cinderace,エースバーン,FIRE,,species_815_0.png,1
-445,0,한카리아스,Garchomp,ガブリアス,DRAGON,GROUND,species_445_0.png,1
-212,0,핫삼,Scizor,ハッサム,BUG,STEEL,species_212_0.png,1
-373,0,보만다,Salamence,ボーマンダ,DRAGON,FLYING,species_373_0.png,1
-1000,0,타부자고,Gholdengo,サーフゴー,STEEL,GHOST,species_1000_0.png,1
-428,0,이어롭,Lopunny,ミミロップ,NORMAL,,species_428_0.png,1
-450,0,하마돈,Hippowdon,カバルドン,GROUND,,species_450_0.png,1
-748,0,더시마사리,Toxapex,ドヒドイデ,POISON,WATER,species_748_0.png,1
-983,0,대도각참,Kingambit,ドドゲザン,DARK,STEEL,species_983_0.png,1
+1,0,이상해씨,Bulbasaur,フシギダネ,GRASS,POISON,species_1_0.png,0
+2,0,이상해풀,Ivysaur,フシギソウ,GRASS,POISON,species_2_0.png,0
+3,0,이상해꽃,Venusaur,フシギバナ,GRASS,POISON,species_3_0.png,1
+3,1,메가이상해꽃,Mega Venusaur,メガフシギバナ,GRASS,POISON,species_3_1.png,1
+4,0,파이리,Charmander,ヒトカゲ,FIRE,,species_4_0.png,0
+5,0,리자드,Charmeleon,リザード,FIRE,,species_5_0.png,0
+6,0,리자몽,Charizard,リザードン,FIRE,FLYING,species_6_0.png,1
+6,1,메가리자몽X,Mega Charizard X,メガリザードンＸ,FIRE,DRAGON,species_6_1.png,1
+6,2,메가리자몽Y,Mega Charizard Y,メガリザードンＹ,FIRE,FLYING,species_6_2.png,1
+7,0,꼬부기,Squirtle,ゼニガメ,WATER,,species_7_0.png,0
+8,0,어니부기,Wartortle,カメール,WATER,,species_8_0.png,0
+9,0,거북왕,Blastoise,カメックス,WATER,,species_9_0.png,1
+9,1,메가거북왕,Mega Blastoise,メガカメックス,WATER,,species_9_1.png,1
+10,0,캐터피,Caterpie,キャタピー,BUG,,species_10_0.png,0
+11,0,단데기,Metapod,トランセル,BUG,,species_11_0.png,0
+12,0,버터플,Butterfree,バタフリー,BUG,FLYING,species_12_0.png,0
+13,0,뿔충이,Weedle,ビードル,BUG,POISON,species_13_0.png,0
+14,0,딱충이,Kakuna,コクーン,BUG,POISON,species_14_0.png,0
+15,0,독침붕,Beedrill,スピアー,BUG,POISON,species_15_0.png,1
+15,1,메가독침붕,Mega Beedrill,メガスピアー,BUG,POISON,species_15_1.png,1
+16,0,구구,Pidgey,ポッポ,NORMAL,FLYING,species_16_0.png,0
+17,0,피죤,Pidgeotto,ピジョン,NORMAL,FLYING,species_17_0.png,0
+18,0,피죤투,Pidgeot,ピジョット,NORMAL,FLYING,species_18_0.png,1
+18,1,메가피죤투,Mega Pidgeot,メガピジョット,NORMAL,FLYING,species_18_1.png,1
+19,0,꼬렛,Rattata,コラッタ,NORMAL,,species_19_0.png,0
+19,1,알로라의 모습,Alolan Rattata,アローラのすがた,DARK,NORMAL,species_19_1.png,0
+20,0,레트라,Raticate,ラッタ,NORMAL,,species_20_0.png,0
+20,1,알로라의 모습,Alolan Raticate,アローラのすがた,DARK,NORMAL,species_20_1.png,0
+21,0,깨비참,Spearow,オニスズメ,NORMAL,FLYING,species_21_0.png,0
+22,0,깨비드릴조,Fearow,オニドリル,NORMAL,FLYING,species_22_0.png,0
+23,0,아보,Ekans,アーボ,POISON,,species_23_0.png,0
+24,0,아보크,Arbok,アーボック,POISON,,species_24_0.png,1
+25,0,피카츄,Pikachu,ピカチュウ,ELECTRIC,,species_25_0.png,1
+26,0,라이츄,Raichu,ライチュウ,ELECTRIC,,species_26_0.png,1
+26,1,알로라의 모습,Alolan Raichu,アローラのすがた,ELECTRIC,PSYCHIC,species_26_1.png,1
+26,2,라이츄 (mega-x),Mega Raichu X,メガライチュウX,ELECTRIC,,species_26_2.png,1
+26,3,라이츄 (mega-y),Mega Raichu Y,メガライチュウY,ELECTRIC,,species_26_3.png,1
+27,0,모래두지,Sandshrew,サンド,GROUND,,species_27_0.png,0
+27,1,알로라의 모습,Alolan Sandshrew,アローラのすがた,ICE,STEEL,species_27_1.png,0
+28,0,고지,Sandslash,サンドパン,GROUND,,species_28_0.png,0
+28,1,알로라의 모습,Alolan Sandslash,アローラのすがた,ICE,STEEL,species_28_1.png,0
+29,0,니드런♀,Nidoran♀,ニドラン♀,POISON,,species_29_0.png,0
+30,0,니드리나,Nidorina,ニドリーナ,POISON,,species_30_0.png,0
+31,0,니드퀸,Nidoqueen,ニドクイン,POISON,GROUND,species_31_0.png,0
+32,0,니드런♂,Nidoran♂,ニドラン♂,POISON,,species_32_0.png,0
+33,0,니드리노,Nidorino,ニドリーノ,POISON,,species_33_0.png,0
+34,0,니드킹,Nidoking,ニドキング,POISON,GROUND,species_34_0.png,0
+35,0,삐삐,Clefairy,ピッピ,FAIRY,,species_35_0.png,0
+36,0,픽시,Clefable,ピクシー,FAIRY,,species_36_0.png,1
+36,1,픽시 (mega),Mega Clefable,メガピクシー,FAIRY,FLYING,species_36_1.png,1
+37,0,식스테일,Vulpix,ロコン,FIRE,,species_37_0.png,0
+37,1,알로라의 모습,Alolan Vulpix,アローラのすがた,ICE,,species_37_1.png,0
+38,0,나인테일,Ninetales,キュウコン,FIRE,,species_38_0.png,1
+38,1,알로라의 모습,Alolan Ninetales,アローラのすがた,ICE,FAIRY,species_38_1.png,1
+39,0,푸린,Jigglypuff,プリン,NORMAL,FAIRY,species_39_0.png,0
+40,0,푸크린,Wigglytuff,プクリン,NORMAL,FAIRY,species_40_0.png,1
+41,0,주뱃,Zubat,ズバット,POISON,FLYING,species_41_0.png,0
+42,0,골뱃,Golbat,ゴルバット,POISON,FLYING,species_42_0.png,0
+43,0,뚜벅쵸,Oddish,ナゾノクサ,GRASS,POISON,species_43_0.png,0
+44,0,냄새꼬,Gloom,クサイハナ,GRASS,POISON,species_44_0.png,0
+45,0,라플레시아,Vileplume,ラフレシア,GRASS,POISON,species_45_0.png,1
+46,0,파라스,Paras,パラス,BUG,GRASS,species_46_0.png,0
+47,0,파라섹트,Parasect,パラセクト,BUG,GRASS,species_47_0.png,0
+48,0,콘팡,Venonat,コンパン,BUG,POISON,species_48_0.png,0
+49,0,도나리,Venomoth,モルフォン,BUG,POISON,species_49_0.png,0
+50,0,디그다,Diglett,ディグダ,GROUND,,species_50_0.png,0
+50,1,알로라의 모습,Alolan Diglett,アローラのすがた,GROUND,STEEL,species_50_1.png,0
+51,0,닥트리오,Dugtrio,ダグトリオ,GROUND,,species_51_0.png,0
+51,1,알로라의 모습,Alolan Dugtrio,アローラのすがた,GROUND,STEEL,species_51_1.png,0
+52,0,나옹,Meowth,ニャース,NORMAL,,species_52_0.png,0
+52,1,알로라의 모습,Alolan Meowth,アローラのすがた,DARK,,species_52_1.png,0
+52,2,가라르의 모습,Galarian Meowth,ガラルのすがた,STEEL,,species_52_2.png,0
+53,0,페르시온,Persian,ペルシアン,NORMAL,,species_53_0.png,1
+53,1,알로라의 모습,Alolan Persian,アローラのすがた,DARK,,species_53_1.png,1
+54,0,고라파덕,Psyduck,コダック,WATER,,species_54_0.png,0
+55,0,골덕,Golduck,ゴルダック,WATER,,species_55_0.png,0
+56,0,망키,Mankey,マンキー,FIGHTING,,species_56_0.png,0
+57,0,성원숭,Primeape,オコリザル,FIGHTING,,species_57_0.png,0
+58,0,가디,Growlithe,ガーディ,FIRE,,species_58_0.png,0
+58,1,가디 (hisui),Hisuian Growlithe,ヒスイのすがた,FIRE,ROCK,species_58_1.png,0
+59,0,윈디,Arcanine,ウインディ,FIRE,,species_59_0.png,1
+59,1,윈디 (hisui),Hisuian Arcanine,ヒスイのすがた,FIRE,ROCK,species_59_1.png,1
+60,0,발챙이,Poliwag,ニョロモ,WATER,,species_60_0.png,0
+61,0,슈륙챙이,Poliwhirl,ニョロゾ,WATER,,species_61_0.png,0
+62,0,강챙이,Poliwrath,ニョロボン,WATER,FIGHTING,species_62_0.png,0
+63,0,캐이시,Abra,ケーシィ,PSYCHIC,,species_63_0.png,0
+64,0,윤겔라,Kadabra,ユンゲラー,PSYCHIC,,species_64_0.png,0
+65,0,후딘,Alakazam,フーディン,PSYCHIC,,species_65_0.png,1
+65,1,메가후딘,Mega Alakazam,メガフーディン,PSYCHIC,,species_65_1.png,1
+66,0,알통몬,Machop,ワンリキー,FIGHTING,,species_66_0.png,0
+67,0,근육몬,Machoke,ゴーリキー,FIGHTING,,species_67_0.png,0
+68,0,괴력몬,Machamp,カイリキー,FIGHTING,,species_68_0.png,1
+69,0,모다피,Bellsprout,マダツボミ,GRASS,POISON,species_69_0.png,0
+70,0,우츠동,Weepinbell,ウツドン,GRASS,POISON,species_70_0.png,0
+71,0,우츠보트,Victreebel,ウツボット,GRASS,POISON,species_71_0.png,1
+71,1,우츠보트 (mega),Mega Victreebel,メガウツボット,GRASS,POISON,species_71_1.png,1
+72,0,왕눈해,Tentacool,メノクラゲ,WATER,POISON,species_72_0.png,0
+73,0,독파리,Tentacruel,ドククラゲ,WATER,POISON,species_73_0.png,0
+74,0,꼬마돌,Geodude,イシツブテ,ROCK,GROUND,species_74_0.png,0
+74,1,알로라의 모습,Alolan Geodude,アローラのすがた,ROCK,ELECTRIC,species_74_1.png,0
+75,0,데구리,Graveler,ゴローン,ROCK,GROUND,species_75_0.png,0
+75,1,알로라의 모습,Alolan Graveler,アローラのすがた,ROCK,ELECTRIC,species_75_1.png,0
+76,0,딱구리,Golem,ゴローニャ,ROCK,GROUND,species_76_0.png,0
+76,1,알로라의 모습,Alolan Golem,アローラのすがた,ROCK,ELECTRIC,species_76_1.png,0
+77,0,포니타,Ponyta,ポニータ,FIRE,,species_77_0.png,0
+77,1,가라르의 모습,Galarian Ponyta,ガラルのすがた,PSYCHIC,,species_77_1.png,0
+78,0,날쌩마,Rapidash,ギャロップ,FIRE,,species_78_0.png,0
+78,1,가라르의 모습,Galarian Rapidash,ガラルのすがた,PSYCHIC,FAIRY,species_78_1.png,0
+79,0,야돈,Slowpoke,ヤドン,WATER,PSYCHIC,species_79_0.png,0
+79,1,가라르의 모습,Galarian Slowpoke,ガラルのすがた,PSYCHIC,,species_79_1.png,0
+80,0,야도란,Slowbro,ヤドラン,WATER,PSYCHIC,species_80_0.png,1
+80,1,메가야도란,Mega Slowbro,メガヤドラン,WATER,PSYCHIC,species_80_1.png,1
+80,2,가라르의 모습,Galarian Slowbro,ガラルのすがた,POISON,PSYCHIC,species_80_2.png,1
+81,0,코일,Magnemite,コイル,ELECTRIC,STEEL,species_81_0.png,0
+82,0,레어코일,Magneton,レアコイル,ELECTRIC,STEEL,species_82_0.png,0
+83,0,파오리,Farfetch’d,カモネギ,NORMAL,FLYING,species_83_0.png,1
+83,1,가라르의 모습,Galarian Farfetch’d,ガラルのすがた,FIGHTING,,species_83_1.png,0
+84,0,두두,Doduo,ドードー,NORMAL,FLYING,species_84_0.png,0
+85,0,두트리오,Dodrio,ドードリオ,NORMAL,FLYING,species_85_0.png,0
+86,0,쥬쥬,Seel,パウワウ,WATER,,species_86_0.png,0
+87,0,쥬레곤,Dewgong,ジュゴン,WATER,ICE,species_87_0.png,0
+88,0,질퍽이,Grimer,ベトベター,POISON,,species_88_0.png,0
+88,1,알로라의 모습,Alolan Grimer,アローラのすがた,POISON,DARK,species_88_1.png,0
+89,0,질뻐기,Muk,ベトベトン,POISON,,species_89_0.png,0
+89,1,알로라의 모습,Alolan Muk,アローラのすがた,POISON,DARK,species_89_1.png,0
+90,0,셀러,Shellder,シェルダー,WATER,,species_90_0.png,0
+91,0,파르셀,Cloyster,パルシェン,WATER,ICE,species_91_0.png,0
+92,0,고오스,Gastly,ゴース,GHOST,POISON,species_92_0.png,0
+93,0,고우스트,Haunter,ゴースト,GHOST,POISON,species_93_0.png,0
+94,0,팬텀,Gengar,ゲンガー,GHOST,POISON,species_94_0.png,1
+94,1,메가팬텀,Mega Gengar,メガゲンガー,GHOST,POISON,species_94_1.png,1
+95,0,롱스톤,Onix,イワーク,ROCK,GROUND,species_95_0.png,0
+96,0,슬리프,Drowzee,スリープ,PSYCHIC,,species_96_0.png,0
+97,0,슬리퍼,Hypno,スリーパー,PSYCHIC,,species_97_0.png,0
+98,0,크랩,Krabby,クラブ,WATER,,species_98_0.png,0
+99,0,킹크랩,Kingler,キングラー,WATER,,species_99_0.png,0
+100,0,찌리리공,Voltorb,ビリリダマ,ELECTRIC,,species_100_0.png,0
+100,1,찌리리공 (hisui),Hisuian Voltorb,ヒスイのすがた,ELECTRIC,GRASS,species_100_1.png,0
+101,0,붐볼,Electrode,マルマイン,ELECTRIC,,species_101_0.png,0
+101,1,붐볼 (hisui),Hisuian Electrode,ヒスイのすがた,ELECTRIC,GRASS,species_101_1.png,0
+102,0,아라리,Exeggcute,タマタマ,GRASS,PSYCHIC,species_102_0.png,0
+103,0,나시,Exeggutor,ナッシー,GRASS,PSYCHIC,species_103_0.png,0
+103,1,알로라의 모습,Alolan Exeggutor,アローラのすがた,GRASS,DRAGON,species_103_1.png,0
+104,0,탕구리,Cubone,カラカラ,GROUND,,species_104_0.png,0
+105,0,텅구리,Marowak,ガラガラ,GROUND,,species_105_0.png,0
+105,1,알로라의 모습,Alolan Marowak,アローラのすがた,FIRE,GHOST,species_105_1.png,0
+106,0,시라소몬,Hitmonlee,サワムラー,FIGHTING,,species_106_0.png,0
+107,0,홍수몬,Hitmonchan,エビワラー,FIGHTING,,species_107_0.png,0
+108,0,내루미,Lickitung,ベロリンガ,NORMAL,,species_108_0.png,0
+109,0,또가스,Koffing,ドガース,POISON,,species_109_0.png,0
+110,0,또도가스,Weezing,マタドガス,POISON,,species_110_0.png,0
+110,1,가라르의 모습,Galarian Weezing,ガラルのすがた,POISON,FAIRY,species_110_1.png,0
+111,0,뿔카노,Rhyhorn,サイホーン,GROUND,ROCK,species_111_0.png,0
+112,0,코뿌리,Rhydon,サイドン,GROUND,ROCK,species_112_0.png,0
+113,0,럭키,Chansey,ラッキー,NORMAL,,species_113_0.png,0
+114,0,덩쿠리,Tangela,モンジャラ,GRASS,,species_114_0.png,0
+115,0,캥카,Kangaskhan,ガルーラ,NORMAL,,species_115_0.png,1
+115,1,메가캥카,Mega Kangaskhan,メガガルーラ,NORMAL,,species_115_1.png,1
+116,0,쏘드라,Horsea,タッツー,WATER,,species_116_0.png,0
+117,0,시드라,Seadra,シードラ,WATER,,species_117_0.png,0
+118,0,콘치,Goldeen,トサキント,WATER,,species_118_0.png,0
+119,0,왕콘치,Seaking,アズマオウ,WATER,,species_119_0.png,0
+120,0,별가사리,Staryu,ヒトデマン,WATER,,species_120_0.png,0
+121,0,아쿠스타,Starmie,スターミー,WATER,PSYCHIC,species_121_0.png,1
+121,1,아쿠스타 (mega),Mega Starmie,メガスターミー,WATER,PSYCHIC,species_121_1.png,1
+122,0,마임맨,Mr. Mime,バリヤード,PSYCHIC,FAIRY,species_122_0.png,1
+122,1,가라르의 모습,Galarian Mr. Mime,ガラルのすがた,ICE,PSYCHIC,species_122_1.png,0
+123,0,스라크,Scyther,ストライク,BUG,FLYING,species_123_0.png,0
+124,0,루주라,Jynx,ルージュラ,ICE,PSYCHIC,species_124_0.png,0
+125,0,에레브,Electabuzz,エレブー,ELECTRIC,,species_125_0.png,0
+126,0,마그마,Magmar,ブーバー,FIRE,,species_126_0.png,0
+127,0,쁘사이저,Pinsir,カイロス,BUG,,species_127_0.png,1
+127,1,메가쁘사이저,Mega Pinsir,メガカイロス,BUG,FLYING,species_127_1.png,1
+128,0,켄타로스,Tauros,ケンタロス,NORMAL,,species_128_0.png,1
+128,1,켄타로스 (paldea-combat-breed),Paldean Tauros (Combat Breed),パルデアのすがた,FIGHTING,,species_128_1.png,0
+128,2,켄타로스 (paldea-blaze-breed),Paldean Tauros (Blaze Breed),パルデアのすがた,FIGHTING,FIRE,species_128_2.png,0
+128,3,켄타로스 (paldea-aqua-breed),Paldean Tauros (Aqua Breed),パルデアのすがた,FIGHTING,WATER,species_128_3.png,0
+129,0,잉어킹,Magikarp,コイキング,WATER,,species_129_0.png,0
+130,0,갸라도스,Gyarados,ギャラドス,WATER,FLYING,species_130_0.png,1
+130,1,메가갸라도스,Mega Gyarados,メガギャラドス,WATER,DARK,species_130_1.png,1
+131,0,라프라스,Lapras,ラプラス,WATER,ICE,species_131_0.png,0
+132,0,메타몽,Ditto,メタモン,NORMAL,,species_132_0.png,1
+133,0,이브이,Eevee,イーブイ,NORMAL,,species_133_0.png,0
+134,0,샤미드,Vaporeon,シャワーズ,WATER,,species_134_0.png,1
+135,0,쥬피썬더,Jolteon,サンダース,ELECTRIC,,species_135_0.png,1
+136,0,부스터,Flareon,ブースター,FIRE,,species_136_0.png,1
+137,0,폴리곤,Porygon,ポリゴン,NORMAL,,species_137_0.png,0
+138,0,암나이트,Omanyte,オムナイト,ROCK,WATER,species_138_0.png,0
+139,0,암스타,Omastar,オムスター,ROCK,WATER,species_139_0.png,0
+140,0,투구,Kabuto,カブト,ROCK,WATER,species_140_0.png,0
+141,0,투구푸스,Kabutops,カブトプス,ROCK,WATER,species_141_0.png,0
+142,0,프테라,Aerodactyl,プテラ,ROCK,FLYING,species_142_0.png,1
+142,1,메가프테라,Mega Aerodactyl,メガプテラ,ROCK,FLYING,species_142_1.png,1
+143,0,잠만보,Snorlax,カビゴン,NORMAL,,species_143_0.png,1
+144,0,프리져,Articuno,フリーザー,ICE,FLYING,species_144_0.png,0
+144,1,가라르의 모습,Galarian Articuno,ガラルのすがた,PSYCHIC,FLYING,species_144_1.png,0
+145,0,썬더,Zapdos,サンダー,ELECTRIC,FLYING,species_145_0.png,0
+145,1,가라르의 모습,Galarian Zapdos,ガラルのすがた,FIGHTING,FLYING,species_145_1.png,0
+146,0,파이어,Moltres,ファイヤー,FIRE,FLYING,species_146_0.png,0
+146,1,가라르의 모습,Galarian Moltres,ガラルのすがた,DARK,FLYING,species_146_1.png,0
+147,0,미뇽,Dratini,ミニリュウ,DRAGON,,species_147_0.png,0
+148,0,신뇽,Dragonair,ハクリュー,DRAGON,,species_148_0.png,0
 149,0,망나뇽,Dragonite,カイリュー,DRAGON,FLYING,species_149_0.png,1
-987,0,날개치는머리,Flutter Mane,ハバタクカミ,GHOST,FAIRY,species_987_0.png,1
+149,1,망나뇽 (mega),Mega Dragonite,メガカイリュー,DRAGON,FLYING,species_149_1.png,1
+150,0,뮤츠,Mewtwo,ミュウツー,PSYCHIC,,species_150_0.png,0
+150,1,메가뮤츠X,Mega Mewtwo X,メガミュウツーＸ,PSYCHIC,FIGHTING,species_150_1.png,0
+150,2,메가뮤츠Y,Mega Mewtwo Y,メガミュウツーＹ,PSYCHIC,,species_150_2.png,0
+151,0,뮤,Mew,ミュウ,PSYCHIC,,species_151_0.png,0
+152,0,치코리타,Chikorita,チコリータ,GRASS,,species_152_0.png,0
+153,0,베이리프,Bayleef,ベイリーフ,GRASS,,species_153_0.png,0
+154,0,메가니움,Meganium,メガニウム,GRASS,,species_154_0.png,1
+154,1,메가니움 (mega),Mega Meganium,メガメガニウム,GRASS,FAIRY,species_154_1.png,1
+155,0,브케인,Cyndaquil,ヒノアラシ,FIRE,,species_155_0.png,0
+156,0,마그케인,Quilava,マグマラシ,FIRE,,species_156_0.png,0
+157,0,블레이범,Typhlosion,バクフーン,FIRE,,species_157_0.png,1
+157,1,블레이범 (hisui),Hisuian Typhlosion,ヒスイのすがた,FIRE,GHOST,species_157_1.png,1
+158,0,리아코,Totodile,ワニノコ,WATER,,species_158_0.png,0
+159,0,엘리게이,Croconaw,アリゲイツ,WATER,,species_159_0.png,0
+160,0,장크로다일,Feraligatr,オーダイル,WATER,,species_160_0.png,1
+160,1,장크로다일 (mega),Mega Feraligatr,メガオーダイル,WATER,DRAGON,species_160_1.png,1
+161,0,꼬리선,Sentret,オタチ,NORMAL,,species_161_0.png,0
+162,0,다꼬리,Furret,オオタチ,NORMAL,,species_162_0.png,0
+163,0,부우부,Hoothoot,ホーホー,NORMAL,FLYING,species_163_0.png,0
+164,0,야부엉,Noctowl,ヨルノズク,NORMAL,FLYING,species_164_0.png,0
+165,0,레디바,Ledyba,レディバ,BUG,FLYING,species_165_0.png,0
+166,0,레디안,Ledian,レディアン,BUG,FLYING,species_166_0.png,0
+167,0,페이검,Spinarak,イトマル,BUG,POISON,species_167_0.png,0
+168,0,아리아도스,Ariados,アリアドス,BUG,POISON,species_168_0.png,1
+169,0,크로뱃,Crobat,クロバット,POISON,FLYING,species_169_0.png,0
+170,0,초라기,Chinchou,チョンチー,WATER,ELECTRIC,species_170_0.png,0
+171,0,랜턴,Lanturn,ランターン,WATER,ELECTRIC,species_171_0.png,0
+172,0,피츄,Pichu,ピチュー,ELECTRIC,,species_172_0.png,0
+173,0,삐,Cleffa,ピィ,FAIRY,,species_173_0.png,0
+174,0,푸푸린,Igglybuff,ププリン,NORMAL,FAIRY,species_174_0.png,0
+175,0,토게피,Togepi,トゲピー,FAIRY,,species_175_0.png,0
+176,0,토게틱,Togetic,トゲチック,FAIRY,FLYING,species_176_0.png,0
+177,0,네이티,Natu,ネイティ,PSYCHIC,FLYING,species_177_0.png,0
+178,0,네이티오,Xatu,ネイティオ,PSYCHIC,FLYING,species_178_0.png,0
+179,0,메리프,Mareep,メリープ,ELECTRIC,,species_179_0.png,0
+180,0,보송송,Flaaffy,モココ,ELECTRIC,,species_180_0.png,0
+181,0,전룡,Ampharos,デンリュウ,ELECTRIC,,species_181_0.png,1
+181,1,메가전룡,Mega Ampharos,メガデンリュウ,ELECTRIC,DRAGON,species_181_1.png,1
+182,0,아르코,Bellossom,キレイハナ,GRASS,,species_182_0.png,0
+183,0,마릴,Marill,マリル,WATER,FAIRY,species_183_0.png,0
+184,0,마릴리,Azumarill,マリルリ,WATER,FAIRY,species_184_0.png,1
+185,0,꼬지모,Sudowoodo,ウソッキー,ROCK,,species_185_0.png,0
+186,0,왕구리,Politoed,ニョロトノ,WATER,,species_186_0.png,1
+187,0,통통코,Hoppip,ハネッコ,GRASS,FLYING,species_187_0.png,0
+188,0,두코,Skiploom,ポポッコ,GRASS,FLYING,species_188_0.png,0
+189,0,솜솜코,Jumpluff,ワタッコ,GRASS,FLYING,species_189_0.png,0
+190,0,에이팜,Aipom,エイパム,NORMAL,,species_190_0.png,0
+191,0,해너츠,Sunkern,ヒマナッツ,GRASS,,species_191_0.png,0
+192,0,해루미,Sunflora,キマワリ,GRASS,,species_192_0.png,0
+193,0,왕자리,Yanma,ヤンヤンマ,BUG,FLYING,species_193_0.png,0
+194,0,우파,Wooper,ウパー,WATER,GROUND,species_194_0.png,0
+194,1,우파 (paldea),Paldean Wooper,パルデアのすがた,POISON,GROUND,species_194_1.png,0
+195,0,누오,Quagsire,ヌオー,WATER,GROUND,species_195_0.png,0
+196,0,에브이,Espeon,エーフィ,PSYCHIC,,species_196_0.png,1
+197,0,블래키,Umbreon,ブラッキー,DARK,,species_197_0.png,1
+198,0,니로우,Murkrow,ヤミカラス,DARK,FLYING,species_198_0.png,0
+199,0,야도킹,Slowking,ヤドキング,WATER,PSYCHIC,species_199_0.png,1
+199,1,가라르의 모습,Galarian Slowking,ガラルのすがた,POISON,PSYCHIC,species_199_1.png,1
+200,0,무우마,Misdreavus,ムウマ,GHOST,,species_200_0.png,0
+201,0,안농,Unown,アンノーン,PSYCHIC,,species_201_0.png,0
+202,0,마자용,Wobbuffet,ソーナンス,PSYCHIC,,species_202_0.png,0
+203,0,키링키,Girafarig,キリンリキ,NORMAL,PSYCHIC,species_203_0.png,0
+204,0,피콘,Pineco,クヌギダマ,BUG,,species_204_0.png,0
+205,0,쏘콘,Forretress,フォレトス,BUG,STEEL,species_205_0.png,1
+206,0,노고치,Dunsparce,ノコッチ,NORMAL,,species_206_0.png,0
+207,0,글라이거,Gligar,グライガー,GROUND,FLYING,species_207_0.png,0
+208,0,강철톤,Steelix,ハガネール,STEEL,GROUND,species_208_0.png,1
+208,1,메가강철톤,Mega Steelix,メガハガネール,STEEL,GROUND,species_208_1.png,1
+209,0,블루,Snubbull,ブルー,FAIRY,,species_209_0.png,0
+210,0,그랑블루,Granbull,グランブル,FAIRY,,species_210_0.png,0
+211,0,침바루,Qwilfish,ハリーセン,WATER,POISON,species_211_0.png,1
+211,1,침바루 (hisui),Hisuian Qwilfish,ヒスイのすがた,DARK,POISON,species_211_1.png,0
+212,0,핫삼,Scizor,ハッサム,BUG,STEEL,species_212_0.png,1
+212,1,메가핫삼,Mega Scizor,メガハッサム,BUG,STEEL,species_212_1.png,1
+213,0,단단지,Shuckle,ツボツボ,BUG,ROCK,species_213_0.png,0
+214,0,헤라크로스,Heracross,ヘラクロス,BUG,FIGHTING,species_214_0.png,1
+214,1,메가헤라크로스,Mega Heracross,メガヘラクロス,BUG,FIGHTING,species_214_1.png,1
+215,0,포푸니,Sneasel,ニューラ,DARK,ICE,species_215_0.png,0
+215,1,포푸니 (hisui),Hisuian Sneasel,ヒスイのすがた,FIGHTING,POISON,species_215_1.png,0
+216,0,깜지곰,Teddiursa,ヒメグマ,NORMAL,,species_216_0.png,0
+217,0,링곰,Ursaring,リングマ,NORMAL,,species_217_0.png,0
+218,0,마그마그,Slugma,マグマッグ,FIRE,,species_218_0.png,0
+219,0,마그카르고,Magcargo,マグカルゴ,FIRE,ROCK,species_219_0.png,0
+220,0,꾸꾸리,Swinub,ウリムー,ICE,GROUND,species_220_0.png,0
+221,0,메꾸리,Piloswine,イノムー,ICE,GROUND,species_221_0.png,0
+222,0,코산호,Corsola,サニーゴ,WATER,ROCK,species_222_0.png,0
+222,1,가라르의 모습,Galarian Corsola,ガラルのすがた,GHOST,,species_222_1.png,0
+223,0,총어,Remoraid,テッポウオ,WATER,,species_223_0.png,0
+224,0,대포무노,Octillery,オクタン,WATER,,species_224_0.png,0
+225,0,딜리버드,Delibird,デリバード,ICE,FLYING,species_225_0.png,0
+226,0,만타인,Mantine,マンタイン,WATER,FLYING,species_226_0.png,0
+227,0,무장조,Skarmory,エアームド,STEEL,FLYING,species_227_0.png,1
+227,1,무장조 (mega),Mega Skarmory,メガエアームド,STEEL,FLYING,species_227_1.png,1
+228,0,델빌,Houndour,デルビル,DARK,FIRE,species_228_0.png,0
+229,0,헬가,Houndoom,ヘルガー,DARK,FIRE,species_229_0.png,1
+229,1,메가헬가,Mega Houndoom,メガヘルガー,DARK,FIRE,species_229_1.png,1
+230,0,킹드라,Kingdra,キングドラ,WATER,DRAGON,species_230_0.png,0
+231,0,코코리,Phanpy,ゴマゾウ,GROUND,,species_231_0.png,0
+232,0,코리갑,Donphan,ドンファン,GROUND,,species_232_0.png,0
+233,0,폴리곤2,Porygon2,ポリゴン２,NORMAL,,species_233_0.png,0
+234,0,노라키,Stantler,オドシシ,NORMAL,,species_234_0.png,0
+235,0,루브도,Smeargle,ドーブル,NORMAL,,species_235_0.png,0
+236,0,배루키,Tyrogue,バルキー,FIGHTING,,species_236_0.png,0
+237,0,카포에라,Hitmontop,カポエラー,FIGHTING,,species_237_0.png,0
+238,0,뽀뽀라,Smoochum,ムチュール,ICE,PSYCHIC,species_238_0.png,0
+239,0,에레키드,Elekid,エレキッド,ELECTRIC,,species_239_0.png,0
+240,0,마그비,Magby,ブビィ,FIRE,,species_240_0.png,0
+241,0,밀탱크,Miltank,ミルタンク,NORMAL,,species_241_0.png,0
+242,0,해피너스,Blissey,ハピナス,NORMAL,,species_242_0.png,0
+243,0,라이코,Raikou,ライコウ,ELECTRIC,,species_243_0.png,0
+244,0,앤테이,Entei,エンテイ,FIRE,,species_244_0.png,0
+245,0,스이쿤,Suicune,スイクン,WATER,,species_245_0.png,0
+246,0,애버라스,Larvitar,ヨーギラス,ROCK,GROUND,species_246_0.png,0
+247,0,데기라스,Pupitar,サナギラス,ROCK,GROUND,species_247_0.png,0
+248,0,마기라스,Tyranitar,バンギラス,ROCK,DARK,species_248_0.png,1
+248,1,메가마기라스,Mega Tyranitar,メガバンギラス,ROCK,DARK,species_248_1.png,1
+249,0,루기아,Lugia,ルギア,PSYCHIC,FLYING,species_249_0.png,0
+250,0,칠색조,Ho-Oh,ホウオウ,FIRE,FLYING,species_250_0.png,0
+251,0,세레비,Celebi,セレビィ,PSYCHIC,GRASS,species_251_0.png,0
+252,0,나무지기,Treecko,キモリ,GRASS,,species_252_0.png,0
+253,0,나무돌이,Grovyle,ジュプトル,GRASS,,species_253_0.png,0
+254,0,나무킹,Sceptile,ジュカイン,GRASS,,species_254_0.png,1
+254,1,메가나무킹,Mega Sceptile,メガジュカイン,GRASS,DRAGON,species_254_1.png,1
+255,0,아차모,Torchic,アチャモ,FIRE,,species_255_0.png,0
+256,0,영치코,Combusken,ワカシャモ,FIRE,FIGHTING,species_256_0.png,0
+257,0,번치코,Blaziken,バシャーモ,FIRE,FIGHTING,species_257_0.png,1
+257,1,메가번치코,Mega Blaziken,メガバシャーモ,FIRE,FIGHTING,species_257_1.png,1
+258,0,물짱이,Mudkip,ミズゴロウ,WATER,,species_258_0.png,0
+259,0,늪짱이,Marshtomp,ヌマクロー,WATER,GROUND,species_259_0.png,0
+260,0,대짱이,Swampert,ラグラージ,WATER,GROUND,species_260_0.png,1
+260,1,메가대짱이,Mega Swampert,メガラグラージ,WATER,GROUND,species_260_1.png,1
+261,0,포챠나,Poochyena,ポチエナ,DARK,,species_261_0.png,0
+262,0,그라에나,Mightyena,グラエナ,DARK,,species_262_0.png,0
+263,0,지그제구리,Zigzagoon,ジグザグマ,NORMAL,,species_263_0.png,0
+263,1,가라르의 모습,Galarian Zigzagoon,ガラルのすがた,DARK,NORMAL,species_263_1.png,0
+264,0,직구리,Linoone,マッスグマ,NORMAL,,species_264_0.png,0
+264,1,가라르의 모습,Galarian Linoone,ガラルのすがた,DARK,NORMAL,species_264_1.png,0
+265,0,개무소,Wurmple,ケムッソ,BUG,,species_265_0.png,0
+266,0,실쿤,Silcoon,カラサリス,BUG,,species_266_0.png,0
+267,0,뷰티플라이,Beautifly,アゲハント,BUG,FLYING,species_267_0.png,0
+268,0,카스쿤,Cascoon,マユルド,BUG,,species_268_0.png,0
+269,0,독케일,Dustox,ドクケイル,BUG,POISON,species_269_0.png,0
+270,0,연꽃몬,Lotad,ハスボー,WATER,GRASS,species_270_0.png,0
+271,0,로토스,Lombre,ハスブレロ,WATER,GRASS,species_271_0.png,0
+272,0,로파파,Ludicolo,ルンパッパ,WATER,GRASS,species_272_0.png,0
+273,0,도토링,Seedot,タネボー,GRASS,,species_273_0.png,0
+274,0,잎새코,Nuzleaf,コノハナ,GRASS,DARK,species_274_0.png,0
+275,0,다탱구,Shiftry,ダーテング,GRASS,DARK,species_275_0.png,0
+276,0,테일로,Taillow,スバメ,NORMAL,FLYING,species_276_0.png,0
+277,0,스왈로,Swellow,オオスバメ,NORMAL,FLYING,species_277_0.png,0
+278,0,갈모매,Wingull,キャモメ,WATER,FLYING,species_278_0.png,0
+279,0,패리퍼,Pelipper,ペリッパー,WATER,FLYING,species_279_0.png,1
+280,0,랄토스,Ralts,ラルトス,PSYCHIC,FAIRY,species_280_0.png,0
+281,0,킬리아,Kirlia,キルリア,PSYCHIC,FAIRY,species_281_0.png,0
+282,0,가디안,Gardevoir,サーナイト,PSYCHIC,FAIRY,species_282_0.png,1
+282,1,메가가디안,Mega Gardevoir,メガサーナイト,PSYCHIC,FAIRY,species_282_1.png,1
+283,0,비구술,Surskit,アメタマ,BUG,WATER,species_283_0.png,0
+284,0,비나방,Masquerain,アメモース,BUG,FLYING,species_284_0.png,0
+285,0,버섯꼬,Shroomish,キノココ,GRASS,,species_285_0.png,0
+286,0,버섯모,Breloom,キノガッサ,GRASS,FIGHTING,species_286_0.png,0
+287,0,게을로,Slakoth,ナマケロ,NORMAL,,species_287_0.png,0
+288,0,발바로,Vigoroth,ヤルキモノ,NORMAL,,species_288_0.png,0
+289,0,게을킹,Slaking,ケッキング,NORMAL,,species_289_0.png,0
+290,0,토중몬,Nincada,ツチニン,BUG,GROUND,species_290_0.png,0
+291,0,아이스크,Ninjask,テッカニン,BUG,FLYING,species_291_0.png,0
+292,0,껍질몬,Shedinja,ヌケニン,BUG,GHOST,species_292_0.png,0
+293,0,소곤룡,Whismur,ゴニョニョ,NORMAL,,species_293_0.png,0
+294,0,노공룡,Loudred,ドゴーム,NORMAL,,species_294_0.png,0
+295,0,폭음룡,Exploud,バクオング,NORMAL,,species_295_0.png,0
+296,0,마크탕,Makuhita,マクノシタ,FIGHTING,,species_296_0.png,0
+297,0,하리뭉,Hariyama,ハリテヤマ,FIGHTING,,species_297_0.png,0
+298,0,루리리,Azurill,ルリリ,NORMAL,FAIRY,species_298_0.png,0
+299,0,코코파스,Nosepass,ノズパス,ROCK,,species_299_0.png,0
+300,0,에나비,Skitty,エネコ,NORMAL,,species_300_0.png,0
+301,0,델케티,Delcatty,エネコロロ,NORMAL,,species_301_0.png,0
+302,0,깜까미,Sableye,ヤミラミ,DARK,GHOST,species_302_0.png,1
+302,1,메가깜까미,Mega Sableye,メガヤミラミ,DARK,GHOST,species_302_1.png,1
+303,0,입치트,Mawile,クチート,STEEL,FAIRY,species_303_0.png,1
+303,1,메가입치트,Mega Mawile,メガクチート,STEEL,FAIRY,species_303_1.png,1
+304,0,가보리,Aron,ココドラ,STEEL,ROCK,species_304_0.png,0
+305,0,갱도라,Lairon,コドラ,STEEL,ROCK,species_305_0.png,0
+306,0,보스로라,Aggron,ボスゴドラ,STEEL,ROCK,species_306_0.png,1
+306,1,메가보스로라,Mega Aggron,メガボスゴドラ,STEEL,,species_306_1.png,1
+307,0,요가랑,Meditite,アサナン,FIGHTING,PSYCHIC,species_307_0.png,0
+308,0,요가램,Medicham,チャーレム,FIGHTING,PSYCHIC,species_308_0.png,1
+308,1,메가요가램,Mega Medicham,メガチャーレム,FIGHTING,PSYCHIC,species_308_1.png,1
+309,0,썬더라이,Electrike,ラクライ,ELECTRIC,,species_309_0.png,0
+310,0,썬더볼트,Manectric,ライボルト,ELECTRIC,,species_310_0.png,1
+310,1,메가썬더볼트,Mega Manectric,メガライボルト,ELECTRIC,,species_310_1.png,1
+311,0,플러시,Plusle,プラスル,ELECTRIC,,species_311_0.png,0
+312,0,마이농,Minun,マイナン,ELECTRIC,,species_312_0.png,0
+313,0,볼비트,Volbeat,バルビート,BUG,,species_313_0.png,0
+314,0,네오비트,Illumise,イルミーゼ,BUG,,species_314_0.png,0
+315,0,로젤리아,Roselia,ロゼリア,GRASS,POISON,species_315_0.png,0
+316,0,꼴깍몬,Gulpin,ゴクリン,POISON,,species_316_0.png,0
+317,0,꿀꺽몬,Swalot,マルノーム,POISON,,species_317_0.png,1
+318,0,샤프니아,Carvanha,キバニア,WATER,DARK,species_318_0.png,0
+319,0,샤크니아,Sharpedo,サメハダー,WATER,DARK,species_319_0.png,1
+319,1,메가샤크니아,Mega Sharpedo,メガサメハダー,WATER,DARK,species_319_1.png,1
+320,0,고래왕자,Wailmer,ホエルコ,WATER,,species_320_0.png,0
+321,0,고래왕,Wailord,ホエルオー,WATER,,species_321_0.png,0
+322,0,둔타,Numel,ドンメル,FIRE,GROUND,species_322_0.png,0
+323,0,폭타,Camerupt,バクーダ,FIRE,GROUND,species_323_0.png,1
+323,1,메가폭타,Mega Camerupt,メガバクーダ,FIRE,GROUND,species_323_1.png,1
+324,0,코터스,Torkoal,コータス,FIRE,,species_324_0.png,1
+325,0,피그점프,Spoink,バネブー,PSYCHIC,,species_325_0.png,0
+326,0,피그킹,Grumpig,ブーピッグ,PSYCHIC,,species_326_0.png,0
+327,0,얼루기,Spinda,パッチール,NORMAL,,species_327_0.png,0
+328,0,톱치,Trapinch,ナックラー,GROUND,,species_328_0.png,0
+329,0,비브라바,Vibrava,ビブラーバ,GROUND,DRAGON,species_329_0.png,0
+330,0,플라이곤,Flygon,フライゴン,GROUND,DRAGON,species_330_0.png,0
+331,0,선인왕,Cacnea,サボネア,GRASS,,species_331_0.png,0
+332,0,밤선인,Cacturne,ノクタス,GRASS,DARK,species_332_0.png,0
+333,0,파비코,Swablu,チルット,NORMAL,FLYING,species_333_0.png,0
+334,0,파비코리,Altaria,チルタリス,DRAGON,FLYING,species_334_0.png,1
+334,1,메가파비코리,Mega Altaria,メガチルタリス,DRAGON,FAIRY,species_334_1.png,1
+335,0,쟝고,Zangoose,ザングース,NORMAL,,species_335_0.png,0
+336,0,세비퍼,Seviper,ハブネーク,POISON,,species_336_0.png,0
+337,0,루나톤,Lunatone,ルナトーン,ROCK,PSYCHIC,species_337_0.png,0
+338,0,솔록,Solrock,ソルロック,ROCK,PSYCHIC,species_338_0.png,0
+339,0,미꾸리,Barboach,ドジョッチ,WATER,GROUND,species_339_0.png,0
+340,0,메깅,Whiscash,ナマズン,WATER,GROUND,species_340_0.png,0
+341,0,가재군,Corphish,ヘイガニ,WATER,,species_341_0.png,0
+342,0,가재장군,Crawdaunt,シザリガー,WATER,DARK,species_342_0.png,0
+343,0,오뚝군,Baltoy,ヤジロン,GROUND,PSYCHIC,species_343_0.png,0
+344,0,점토도리,Claydol,ネンドール,GROUND,PSYCHIC,species_344_0.png,0
+345,0,릴링,Lileep,リリーラ,ROCK,GRASS,species_345_0.png,0
+346,0,릴리요,Cradily,ユレイドル,ROCK,GRASS,species_346_0.png,0
+347,0,아노딥스,Anorith,アノプス,ROCK,BUG,species_347_0.png,0
+348,0,아말도,Armaldo,アーマルド,ROCK,BUG,species_348_0.png,0
+349,0,빈티나,Feebas,ヒンバス,WATER,,species_349_0.png,0
+350,0,밀로틱,Milotic,ミロカロス,WATER,,species_350_0.png,1
+351,0,캐스퐁,Castform,ポワルン,NORMAL,,species_351_0.png,1
+351,1,태양의 모습,Sunny Castform,たいようのすがた,FIRE,,species_351_1.png,1
+351,2,빗방울의 모습,Rainy Castform,あまみずのすがた,WATER,,species_351_2.png,1
+351,3,설운의 모습,Snowy Castform,ゆきぐものすがた,ICE,,species_351_3.png,1
+352,0,켈리몬,Kecleon,カクレオン,NORMAL,,species_352_0.png,0
+353,0,어둠대신,Shuppet,カゲボウズ,GHOST,,species_353_0.png,0
+354,0,다크펫,Banette,ジュペッタ,GHOST,,species_354_0.png,1
+354,1,메가다크펫,Mega Banette,メガジュペッタ,GHOST,,species_354_1.png,1
+355,0,해골몽,Duskull,ヨマワル,GHOST,,species_355_0.png,0
+356,0,미라몽,Dusclops,サマヨール,GHOST,,species_356_0.png,0
+357,0,트로피우스,Tropius,トロピウス,GRASS,FLYING,species_357_0.png,0
+358,0,치렁,Chimecho,チリーン,PSYCHIC,,species_358_0.png,1
+358,1,치렁 (mega),Mega Chimecho,メガチリーン,PSYCHIC,STEEL,species_358_1.png,1
+359,0,앱솔,Absol,アブソル,DARK,,species_359_0.png,1
+359,1,메가앱솔,Mega Absol,メガアブソル,DARK,,species_359_1.png,1
+359,2,앱솔 (mega-z),Mega Absol Z,メガアブソルZ,DARK,GHOST,species_359_2.png,1
+360,0,마자,Wynaut,ソーナノ,PSYCHIC,,species_360_0.png,0
+361,0,눈꼬마,Snorunt,ユキワラシ,ICE,,species_361_0.png,0
+362,0,얼음귀신,Glalie,オニゴーリ,ICE,,species_362_0.png,1
+362,1,메가얼음귀신,Mega Glalie,メガオニゴーリ,ICE,,species_362_1.png,1
+363,0,대굴레오,Spheal,タマザラシ,ICE,WATER,species_363_0.png,0
+364,0,씨레오,Sealeo,トドグラー,ICE,WATER,species_364_0.png,0
+365,0,씨카이저,Walrein,トドゼルガ,ICE,WATER,species_365_0.png,0
+366,0,진주몽,Clamperl,パールル,WATER,,species_366_0.png,0
+367,0,헌테일,Huntail,ハンテール,WATER,,species_367_0.png,0
+368,0,분홍장이,Gorebyss,サクラビス,WATER,,species_368_0.png,0
+369,0,시라칸,Relicanth,ジーランス,WATER,ROCK,species_369_0.png,0
+370,0,사랑동이,Luvdisc,ラブカス,WATER,,species_370_0.png,0
+371,0,아공이,Bagon,タツベイ,DRAGON,,species_371_0.png,0
+372,0,쉘곤,Shelgon,コモルー,DRAGON,,species_372_0.png,0
+373,0,보만다,Salamence,ボーマンダ,DRAGON,FLYING,species_373_0.png,1
+373,1,메가보만다,Mega Salamence,メガボーマンダ,DRAGON,FLYING,species_373_1.png,1
+374,0,메탕,Beldum,ダンバル,STEEL,PSYCHIC,species_374_0.png,0
+375,0,메탕구,Metang,メタング,STEEL,PSYCHIC,species_375_0.png,0
+376,0,메타그로스,Metagross,メタグロス,STEEL,PSYCHIC,species_376_0.png,1
+376,1,메가메타그로스,Mega Metagross,メガメタグロス,STEEL,PSYCHIC,species_376_1.png,1
+377,0,레지락,Regirock,レジロック,ROCK,,species_377_0.png,0
+378,0,레지아이스,Regice,レジアイス,ICE,,species_378_0.png,0
+379,0,레지스틸,Registeel,レジスチル,STEEL,,species_379_0.png,0
+380,0,라티아스,Latias,ラティアス,DRAGON,PSYCHIC,species_380_0.png,0
+380,1,메가라티아스,Mega Latias,メガラティアス,DRAGON,PSYCHIC,species_380_1.png,0
+381,0,라티오스,Latios,ラティオス,DRAGON,PSYCHIC,species_381_0.png,0
+381,1,메가라티오스,Mega Latios,メガラティオス,DRAGON,PSYCHIC,species_381_1.png,0
+382,0,가이오가,Kyogre,カイオーガ,WATER,,species_382_0.png,0
+383,0,그란돈,Groudon,グラードン,GROUND,,species_383_0.png,0
+384,0,레쿠쟈,Rayquaza,レックウザ,DRAGON,FLYING,species_384_0.png,0
+384,1,메가레쿠쟈,Mega Rayquaza,メガレックウザ,DRAGON,FLYING,species_384_1.png,0
+385,0,지라치,Jirachi,ジラーチ,STEEL,PSYCHIC,species_385_0.png,0
+386,0,테오키스,Deoxys,デオキシス,PSYCHIC,,species_386_0.png,0
+387,0,모부기,Turtwig,ナエトル,GRASS,,species_387_0.png,0
+388,0,수풀부기,Grotle,ハヤシガメ,GRASS,,species_388_0.png,0
+389,0,토대부기,Torterra,ドダイトス,GRASS,GROUND,species_389_0.png,1
+390,0,불꽃숭이,Chimchar,ヒコザル,FIRE,,species_390_0.png,0
+391,0,파이숭이,Monferno,モウカザル,FIRE,FIGHTING,species_391_0.png,0
+392,0,초염몽,Infernape,ゴウカザル,FIRE,FIGHTING,species_392_0.png,1
+393,0,팽도리,Piplup,ポッチャマ,WATER,,species_393_0.png,0
+394,0,팽태자,Prinplup,ポッタイシ,WATER,,species_394_0.png,0
+395,0,엠페르트,Empoleon,エンペルト,WATER,STEEL,species_395_0.png,1
+396,0,찌르꼬,Starly,ムックル,NORMAL,FLYING,species_396_0.png,0
+397,0,찌르버드,Staravia,ムクバード,NORMAL,FLYING,species_397_0.png,0
+398,0,찌르호크,Staraptor,ムクホーク,NORMAL,FLYING,species_398_0.png,1
+398,1,찌르호크 (mega),Mega Staraptor,メガムクホーク,FIGHTING,FLYING,species_398_1.png,1
+399,0,비버니,Bidoof,ビッパ,NORMAL,,species_399_0.png,0
+400,0,비버통,Bibarel,ビーダル,NORMAL,WATER,species_400_0.png,0
+401,0,귀뚤뚜기,Kricketot,コロボーシ,BUG,,species_401_0.png,0
+402,0,귀뚤톡크,Kricketune,コロトック,BUG,,species_402_0.png,0
+403,0,꼬링크,Shinx,コリンク,ELECTRIC,,species_403_0.png,0
+404,0,럭시오,Luxio,ルクシオ,ELECTRIC,,species_404_0.png,0
+405,0,렌트라,Luxray,レントラー,ELECTRIC,,species_405_0.png,1
+406,0,꼬몽울,Budew,スボミー,GRASS,POISON,species_406_0.png,0
+407,0,로즈레이드,Roserade,ロズレイド,GRASS,POISON,species_407_0.png,1
+408,0,두개도스,Cranidos,ズガイドス,ROCK,,species_408_0.png,0
+409,0,램펄드,Rampardos,ラムパルド,ROCK,,species_409_0.png,1
+410,0,방패톱스,Shieldon,タテトプス,ROCK,STEEL,species_410_0.png,0
+411,0,바리톱스,Bastiodon,トリデプス,ROCK,STEEL,species_411_0.png,1
+412,0,도롱충이,Burmy,ミノムッチ,BUG,,species_412_0.png,0
+413,0,도롱마담,Wormadam,ミノマダム,BUG,GRASS,species_413_0.png,0
+414,0,나메일,Mothim,ガーメイル,BUG,FLYING,species_414_0.png,0
+415,0,세꿀버리,Combee,ミツハニー,BUG,FLYING,species_415_0.png,0
+416,0,비퀸,Vespiquen,ビークイン,BUG,FLYING,species_416_0.png,0
+417,0,파치리스,Pachirisu,パチリス,ELECTRIC,,species_417_0.png,0
+418,0,브이젤,Buizel,ブイゼル,WATER,,species_418_0.png,0
+419,0,플로젤,Floatzel,フローゼル,WATER,,species_419_0.png,0
+420,0,체리버,Cherubi,チェリンボ,GRASS,,species_420_0.png,0
+421,0,체리꼬,Cherrim,チェリム,GRASS,,species_421_0.png,0
+422,0,깝질무,Shellos,カラナクシ,WATER,,species_422_0.png,0
+423,0,트리토돈,Gastrodon,トリトドン,WATER,GROUND,species_423_0.png,0
+424,0,겟핸보숭,Ambipom,エテボース,NORMAL,,species_424_0.png,0
+425,0,흔들풍손,Drifloon,フワンテ,GHOST,FLYING,species_425_0.png,0
+426,0,둥실라이드,Drifblim,フワライド,GHOST,FLYING,species_426_0.png,0
+427,0,이어롤,Buneary,ミミロル,NORMAL,,species_427_0.png,0
+428,0,이어롭,Lopunny,ミミロップ,NORMAL,,species_428_0.png,1
+428,1,메가이어롭,Mega Lopunny,メガミミロップ,NORMAL,FIGHTING,species_428_1.png,1
+429,0,무우마직,Mismagius,ムウマージ,GHOST,,species_429_0.png,0
+430,0,돈크로우,Honchkrow,ドンカラス,DARK,FLYING,species_430_0.png,0
+431,0,나옹마,Glameow,ニャルマー,NORMAL,,species_431_0.png,0
+432,0,몬냥이,Purugly,ブニャット,NORMAL,,species_432_0.png,0
+433,0,랑딸랑,Chingling,リーシャン,PSYCHIC,,species_433_0.png,0
+434,0,스컹뿡,Stunky,スカンプー,POISON,DARK,species_434_0.png,0
+435,0,스컹탱크,Skuntank,スカタンク,POISON,DARK,species_435_0.png,0
+436,0,동미러,Bronzor,ドーミラー,STEEL,PSYCHIC,species_436_0.png,0
+437,0,동탁군,Bronzong,ドータクン,STEEL,PSYCHIC,species_437_0.png,0
+438,0,꼬지지,Bonsly,ウソハチ,ROCK,,species_438_0.png,0
+439,0,흉내내,Mime Jr.,マネネ,PSYCHIC,FAIRY,species_439_0.png,0
+440,0,핑복,Happiny,ピンプク,NORMAL,,species_440_0.png,0
+441,0,페라페,Chatot,ペラップ,NORMAL,FLYING,species_441_0.png,0
+442,0,화강돌,Spiritomb,ミカルゲ,GHOST,DARK,species_442_0.png,1
+443,0,딥상어동,Gible,フカマル,DRAGON,GROUND,species_443_0.png,0
+444,0,한바이트,Gabite,ガバイト,DRAGON,GROUND,species_444_0.png,0
+445,0,한카리아스,Garchomp,ガブリアス,DRAGON,GROUND,species_445_0.png,1
+445,1,메가한카리아스,Mega Garchomp,メガガブリアス,DRAGON,GROUND,species_445_1.png,1
+445,2,한카리아스 (mega-z),Mega Garchomp Z,メガガブリアスZ,DRAGON,,species_445_2.png,1
+446,0,먹고자,Munchlax,ゴンベ,NORMAL,,species_446_0.png,0
+447,0,리오르,Riolu,リオル,FIGHTING,,species_447_0.png,0
+448,0,루카리오,Lucario,ルカリオ,FIGHTING,STEEL,species_448_0.png,1
+448,1,메가루카리오,Mega Lucario,メガルカリオ,FIGHTING,STEEL,species_448_1.png,1
+448,2,루카리오 (mega-z),Mega Lucario Z,メガルカリオZ,FIGHTING,STEEL,species_448_2.png,1
+449,0,히포포타스,Hippopotas,ヒポポタス,GROUND,,species_449_0.png,0
+450,0,하마돈,Hippowdon,カバルドン,GROUND,,species_450_0.png,1
+451,0,스콜피,Skorupi,スコルピ,POISON,BUG,species_451_0.png,0
+452,0,드래피온,Drapion,ドラピオン,POISON,DARK,species_452_0.png,0
+453,0,삐딱구리,Croagunk,グレッグル,POISON,FIGHTING,species_453_0.png,0
+454,0,독개굴,Toxicroak,ドクロッグ,POISON,FIGHTING,species_454_0.png,1
+455,0,무스틈니,Carnivine,マスキッパ,GRASS,,species_455_0.png,0
+456,0,형광어,Finneon,ケイコウオ,WATER,,species_456_0.png,0
+457,0,네오라이트,Lumineon,ネオラント,WATER,,species_457_0.png,0
+458,0,타만타,Mantyke,タマンタ,WATER,FLYING,species_458_0.png,0
+459,0,눈쓰개,Snover,ユキカブリ,GRASS,ICE,species_459_0.png,0
+460,0,눈설왕,Abomasnow,ユキノオー,GRASS,ICE,species_460_0.png,1
+460,1,메가눈설왕,Mega Abomasnow,メガユキノオー,GRASS,ICE,species_460_1.png,1
+461,0,포푸니라,Weavile,マニューラ,DARK,ICE,species_461_0.png,1
+462,0,자포코일,Magnezone,ジバコイル,ELECTRIC,STEEL,species_462_0.png,0
+463,0,내룸벨트,Lickilicky,ベロベルト,NORMAL,,species_463_0.png,0
+464,0,거대코뿌리,Rhyperior,ドサイドン,GROUND,ROCK,species_464_0.png,1
+465,0,덩쿠림보,Tangrowth,モジャンボ,GRASS,,species_465_0.png,0
+466,0,에레키블,Electivire,エレキブル,ELECTRIC,,species_466_0.png,0
+467,0,마그마번,Magmortar,ブーバーン,FIRE,,species_467_0.png,0
+468,0,토게키스,Togekiss,トゲキッス,FAIRY,FLYING,species_468_0.png,0
+469,0,메가자리,Yanmega,メガヤンマ,BUG,FLYING,species_469_0.png,0
+470,0,리피아,Leafeon,リーフィア,GRASS,,species_470_0.png,1
+471,0,글레이시아,Glaceon,グレイシア,ICE,,species_471_0.png,1
+472,0,글라이온,Gliscor,グライオン,GROUND,FLYING,species_472_0.png,1
+473,0,맘모꾸리,Mamoswine,マンムー,ICE,GROUND,species_473_0.png,1
+474,0,폴리곤Z,Porygon-Z,ポリゴンＺ,NORMAL,,species_474_0.png,0
+475,0,엘레이드,Gallade,エルレイド,PSYCHIC,FIGHTING,species_475_0.png,1
+475,1,메가엘레이드,Mega Gallade,メガエルレイド,PSYCHIC,FIGHTING,species_475_1.png,1
+476,0,대코파스,Probopass,ダイノーズ,ROCK,STEEL,species_476_0.png,0
+477,0,야느와르몽,Dusknoir,ヨノワール,GHOST,,species_477_0.png,0
+478,0,눈여아,Froslass,ユキメノコ,ICE,GHOST,species_478_0.png,1
+478,1,눈여아 (mega),Mega Froslass,メガユキメノコ,ICE,GHOST,species_478_1.png,1
+479,0,로토무,Rotom,ロトム,ELECTRIC,GHOST,species_479_0.png,1
+479,1,히트로토무,Heat Rotom,ヒートロトム,ELECTRIC,FIRE,species_479_1.png,1
+479,2,워시로토무,Wash Rotom,ウォッシュロトム,ELECTRIC,WATER,species_479_2.png,1
+479,3,프로스트로토무,Frost Rotom,フロストロトム,ELECTRIC,ICE,species_479_3.png,1
+479,4,스핀로토무,Fan Rotom,スピンロトム,ELECTRIC,FLYING,species_479_4.png,1
+479,5,커트로토무,Mow Rotom,カットロトム,ELECTRIC,GRASS,species_479_5.png,1
+480,0,유크시,Uxie,ユクシー,PSYCHIC,,species_480_0.png,0
+481,0,엠라이트,Mesprit,エムリット,PSYCHIC,,species_481_0.png,0
+482,0,아그놈,Azelf,アグノム,PSYCHIC,,species_482_0.png,0
+483,0,디아루가,Dialga,ディアルガ,STEEL,DRAGON,species_483_0.png,0
+483,1,디아루가 (origin),Origin Dialga,オリジンフォルム,STEEL,DRAGON,species_483_1.png,0
+484,0,펄기아,Palkia,パルキア,WATER,DRAGON,species_484_0.png,0
+484,1,펄기아 (origin),Origin Palkia,オリジンフォルム,WATER,DRAGON,species_484_1.png,0
+485,0,히드런,Heatran,ヒードラン,FIRE,STEEL,species_485_0.png,0
+485,1,히드런 (mega),Mega Heatran,メガヒードラン,FIRE,STEEL,species_485_1.png,0
+486,0,레지기가스,Regigigas,レジギガス,NORMAL,,species_486_0.png,0
+487,0,기라티나,Giratina,ギラティナ,GHOST,DRAGON,species_487_0.png,0
+487,1,오리진폼,Origin Giratina,オリジンフォルム,GHOST,DRAGON,species_487_1.png,0
+488,0,크레세리아,Cresselia,クレセリア,PSYCHIC,,species_488_0.png,0
+489,0,피오네,Phione,フィオネ,WATER,,species_489_0.png,0
+490,0,마나피,Manaphy,マナフィ,WATER,,species_490_0.png,0
+491,0,다크라이,Darkrai,ダークライ,DARK,,species_491_0.png,0
+491,1,다크라이 (mega),Mega Darkrai,メガダークライ,DARK,,species_491_1.png,0
+492,0,쉐이미,Shaymin,シェイミ,GRASS,,species_492_0.png,0
+493,0,아르세우스,Arceus,アルセウス,NORMAL,,species_493_0.png,0
+494,0,비크티니,Victini,ビクティニ,PSYCHIC,FIRE,species_494_0.png,0
+495,0,주리비얀,Snivy,ツタージャ,GRASS,,species_495_0.png,0
+496,0,샤비,Servine,ジャノビー,GRASS,,species_496_0.png,0
+497,0,샤로다,Serperior,ジャローダ,GRASS,,species_497_0.png,1
+498,0,뚜꾸리,Tepig,ポカブ,FIRE,,species_498_0.png,0
+499,0,차오꿀,Pignite,チャオブー,FIRE,FIGHTING,species_499_0.png,0
+500,0,염무왕,Emboar,エンブオー,FIRE,FIGHTING,species_500_0.png,1
+500,1,염무왕 (mega),Mega Emboar,メガエンブオー,FIRE,FIGHTING,species_500_1.png,1
+501,0,수댕이,Oshawott,ミジュマル,WATER,,species_501_0.png,0
+502,0,쌍검자비,Dewott,フタチマル,WATER,,species_502_0.png,0
+503,0,대검귀,Samurott,ダイケンキ,WATER,,species_503_0.png,1
+503,1,대검귀 (hisui),Hisuian Samurott,ヒスイのすがた,WATER,DARK,species_503_1.png,1
+504,0,보르쥐,Patrat,ミネズミ,NORMAL,,species_504_0.png,0
+505,0,보르그,Watchog,ミルホッグ,NORMAL,,species_505_0.png,1
+506,0,요테리,Lillipup,ヨーテリー,NORMAL,,species_506_0.png,0
+507,0,하데리어,Herdier,ハーデリア,NORMAL,,species_507_0.png,0
+508,0,바랜드,Stoutland,ムーランド,NORMAL,,species_508_0.png,0
+509,0,쌔비냥,Purrloin,チョロネコ,DARK,,species_509_0.png,0
+510,0,레파르다스,Liepard,レパルダス,DARK,,species_510_0.png,1
+511,0,야나프,Pansage,ヤナップ,GRASS,,species_511_0.png,0
+512,0,야나키,Simisage,ヤナッキー,GRASS,,species_512_0.png,1
+513,0,바오프,Pansear,バオップ,FIRE,,species_513_0.png,0
+514,0,바오키,Simisear,バオッキー,FIRE,,species_514_0.png,1
+515,0,앗차프,Panpour,ヒヤップ,WATER,,species_515_0.png,0
+516,0,앗차키,Simipour,ヒヤッキー,WATER,,species_516_0.png,1
+517,0,몽나,Munna,ムンナ,PSYCHIC,,species_517_0.png,0
+518,0,몽얌나,Musharna,ムシャーナ,PSYCHIC,,species_518_0.png,1
+519,0,콩둘기,Pidove,マメパト,NORMAL,FLYING,species_519_0.png,0
+520,0,유토브,Tranquill,ハトーボー,NORMAL,FLYING,species_520_0.png,0
+521,0,켄호로우,Unfezant,ケンホロウ,NORMAL,FLYING,species_521_0.png,0
+522,0,줄뮤마,Blitzle,シママ,ELECTRIC,,species_522_0.png,0
+523,0,제브라이카,Zebstrika,ゼブライカ,ELECTRIC,,species_523_0.png,0
+524,0,단굴,Roggenrola,ダンゴロ,ROCK,,species_524_0.png,0
+525,0,암트르,Boldore,ガントル,ROCK,,species_525_0.png,0
+526,0,기가이어스,Gigalith,ギガイアス,ROCK,,species_526_0.png,0
+527,0,또르박쥐,Woobat,コロモリ,PSYCHIC,FLYING,species_527_0.png,0
+528,0,맘박쥐,Swoobat,ココロモリ,PSYCHIC,FLYING,species_528_0.png,0
+529,0,두더류,Drilbur,モグリュー,GROUND,,species_529_0.png,0
+530,0,몰드류,Excadrill,ドリュウズ,GROUND,STEEL,species_530_0.png,1
+530,1,몰드류 (mega),Mega Excadrill,メガドリュウズ,GROUND,STEEL,species_530_1.png,1
+531,0,다부니,Audino,タブンネ,NORMAL,,species_531_0.png,1
+531,1,메가다부니,Mega Audino,メガタブンネ,NORMAL,FAIRY,species_531_1.png,1
+532,0,으랏차,Timburr,ドッコラー,FIGHTING,,species_532_0.png,0
+533,0,토쇠골,Gurdurr,ドテッコツ,FIGHTING,,species_533_0.png,0
+534,0,노보청,Conkeldurr,ローブシン,FIGHTING,,species_534_0.png,1
+535,0,동챙이,Tympole,オタマロ,WATER,,species_535_0.png,0
+536,0,두까비,Palpitoad,ガマガル,WATER,GROUND,species_536_0.png,0
+537,0,두빅굴,Seismitoad,ガマゲロゲ,WATER,GROUND,species_537_0.png,0
+538,0,던지미,Throh,ナゲキ,FIGHTING,,species_538_0.png,0
+539,0,타격귀,Sawk,ダゲキ,FIGHTING,,species_539_0.png,0
+540,0,두르보,Sewaddle,クルミル,BUG,GRASS,species_540_0.png,0
+541,0,두르쿤,Swadloon,クルマユ,BUG,GRASS,species_541_0.png,0
+542,0,모아머,Leavanny,ハハコモリ,BUG,GRASS,species_542_0.png,0
+543,0,마디네,Venipede,フシデ,BUG,POISON,species_543_0.png,0
+544,0,휠구,Whirlipede,ホイーガ,BUG,POISON,species_544_0.png,0
+545,0,펜드라,Scolipede,ペンドラー,BUG,POISON,species_545_0.png,1
+545,1,펜드라 (mega),Mega Scolipede,メガペンドラー,BUG,POISON,species_545_1.png,1
+546,0,소미안,Cottonee,モンメン,GRASS,FAIRY,species_546_0.png,0
+547,0,엘풍,Whimsicott,エルフーン,GRASS,FAIRY,species_547_0.png,1
+548,0,치릴리,Petilil,チュリネ,GRASS,,species_548_0.png,0
+549,0,드레디어,Lilligant,ドレディア,GRASS,,species_549_0.png,0
+549,1,드레디어 (hisui),Hisuian Lilligant,ヒスイのすがた,GRASS,FIGHTING,species_549_1.png,0
+550,0,배쓰나이,Basculin,バスラオ,WATER,,species_550_0.png,0
+551,0,깜눈크,Sandile,メグロコ,GROUND,DARK,species_551_0.png,0
+552,0,악비르,Krokorok,ワルビル,GROUND,DARK,species_552_0.png,0
+553,0,악비아르,Krookodile,ワルビアル,GROUND,DARK,species_553_0.png,1
+554,0,달막화,Darumaka,ダルマッカ,FIRE,,species_554_0.png,0
+554,1,가라르의 모습,Galarian Darumaka,ガラルのすがた,ICE,,species_554_1.png,0
+555,0,불비달마,Darmanitan,ヒヒダルマ,FIRE,,species_555_0.png,0
+555,1,가라르의 모습,Standard Galarian Darmanitan,ガラルのすがた,ICE,,species_555_1.png,0
+555,2,달마모드,Zen Galarian Darmanitan,ダルマモード,ICE,FIRE,species_555_2.png,0
+556,0,마라카치,Maractus,マラカッチ,GRASS,,species_556_0.png,0
+557,0,돌살이,Dwebble,イシズマイ,BUG,ROCK,species_557_0.png,0
+558,0,암팰리스,Crustle,イワパレス,BUG,ROCK,species_558_0.png,0
+559,0,곤율랭,Scraggy,ズルッグ,DARK,FIGHTING,species_559_0.png,0
+560,0,곤율거니,Scrafty,ズルズキン,DARK,FIGHTING,species_560_0.png,1
+560,1,곤율거니 (mega),Mega Scrafty,メガズルズキン,DARK,FIGHTING,species_560_1.png,1
+561,0,심보러,Sigilyph,シンボラー,PSYCHIC,FLYING,species_561_0.png,0
+562,0,데스마스,Yamask,デスマス,GHOST,,species_562_0.png,0
+562,1,가라르의 모습,Galarian Yamask,ガラルのすがた,GROUND,GHOST,species_562_1.png,0
+563,0,데스니칸,Cofagrigus,デスカーン,GHOST,,species_563_0.png,1
+564,0,프로토가,Tirtouga,プロトーガ,WATER,ROCK,species_564_0.png,0
+565,0,늑골라,Carracosta,アバゴーラ,WATER,ROCK,species_565_0.png,0
+566,0,아켄,Archen,アーケン,ROCK,FLYING,species_566_0.png,0
+567,0,아케오스,Archeops,アーケオス,ROCK,FLYING,species_567_0.png,0
+568,0,깨봉이,Trubbish,ヤブクロン,POISON,,species_568_0.png,0
+569,0,더스트나,Garbodor,ダストダス,POISON,,species_569_0.png,1
+570,0,조로아,Zorua,ゾロア,DARK,,species_570_0.png,0
+570,1,조로아 (hisui),Hisuian Zorua,ヒスイのすがた,NORMAL,GHOST,species_570_1.png,0
+571,0,조로아크,Zoroark,ゾロアーク,DARK,,species_571_0.png,1
+571,1,조로아크 (hisui),Hisuian Zoroark,ヒスイのすがた,NORMAL,GHOST,species_571_1.png,1
+572,0,치라미,Minccino,チラーミィ,NORMAL,,species_572_0.png,0
+573,0,치라치노,Cinccino,チラチーノ,NORMAL,,species_573_0.png,0
+574,0,고디탱,Gothita,ゴチム,PSYCHIC,,species_574_0.png,0
+575,0,고디보미,Gothorita,ゴチミル,PSYCHIC,,species_575_0.png,0
+576,0,고디모아젤,Gothitelle,ゴチルゼル,PSYCHIC,,species_576_0.png,0
+577,0,유니란,Solosis,ユニラン,PSYCHIC,,species_577_0.png,0
+578,0,듀란,Duosion,ダブラン,PSYCHIC,,species_578_0.png,0
+579,0,란쿨루스,Reuniclus,ランクルス,PSYCHIC,,species_579_0.png,1
+580,0,꼬지보리,Ducklett,コアルヒー,WATER,FLYING,species_580_0.png,0
+581,0,스완나,Swanna,スワンナ,WATER,FLYING,species_581_0.png,0
+582,0,바닐프티,Vanillite,バニプッチ,ICE,,species_582_0.png,0
+583,0,바닐리치,Vanillish,バニリッチ,ICE,,species_583_0.png,0
+584,0,배바닐라,Vanilluxe,バイバニラ,ICE,,species_584_0.png,1
+585,0,사철록,Deerling,シキジカ,NORMAL,GRASS,species_585_0.png,0
+586,0,바라철록,Sawsbuck,メブキジカ,NORMAL,GRASS,species_586_0.png,0
+587,0,에몽가,Emolga,エモンガ,ELECTRIC,FLYING,species_587_0.png,1
+588,0,딱정곤,Karrablast,カブルモ,BUG,,species_588_0.png,0
+589,0,슈바르고,Escavalier,シュバルゴ,BUG,STEEL,species_589_0.png,0
+590,0,깜놀버슬,Foongus,タマゲタケ,GRASS,POISON,species_590_0.png,0
+591,0,뽀록나,Amoonguss,モロバレル,GRASS,POISON,species_591_0.png,0
+592,0,탱그릴,Frillish,プルリル,WATER,GHOST,species_592_0.png,0
+593,0,탱탱겔,Jellicent,ブルンゲル,WATER,GHOST,species_593_0.png,0
+594,0,맘복치,Alomomola,ママンボウ,WATER,,species_594_0.png,0
+595,0,파쪼옥,Joltik,バチュル,BUG,ELECTRIC,species_595_0.png,0
+596,0,전툴라,Galvantula,デンチュラ,BUG,ELECTRIC,species_596_0.png,0
+597,0,철시드,Ferroseed,テッシード,GRASS,STEEL,species_597_0.png,0
+598,0,너트령,Ferrothorn,ナットレイ,GRASS,STEEL,species_598_0.png,0
+599,0,기어르,Klink,ギアル,STEEL,,species_599_0.png,0
+600,0,기기어르,Klang,ギギアル,STEEL,,species_600_0.png,0
+601,0,기기기어르,Klinklang,ギギギアル,STEEL,,species_601_0.png,0
+602,0,저리어,Tynamo,シビシラス,ELECTRIC,,species_602_0.png,0
+603,0,저리릴,Eelektrik,シビビール,ELECTRIC,,species_603_0.png,0
+604,0,저리더프,Eelektross,シビルドン,ELECTRIC,,species_604_0.png,1
+604,1,저리더프 (mega),Mega Eelektross,メガシビルドン,ELECTRIC,,species_604_1.png,1
+605,0,리그레,Elgyem,リグレー,PSYCHIC,,species_605_0.png,0
+606,0,벰크,Beheeyem,オーベム,PSYCHIC,,species_606_0.png,0
+607,0,불켜미,Litwick,ヒトモシ,GHOST,FIRE,species_607_0.png,0
+608,0,램프라,Lampent,ランプラー,GHOST,FIRE,species_608_0.png,0
+609,0,샹델라,Chandelure,シャンデラ,GHOST,FIRE,species_609_0.png,1
+609,1,샹델라 (mega),Mega Chandelure,メガシャンデラ,GHOST,FIRE,species_609_1.png,1
+610,0,터검니,Axew,キバゴ,DRAGON,,species_610_0.png,0
+611,0,액슨도,Fraxure,オノンド,DRAGON,,species_611_0.png,0
+612,0,액스라이즈,Haxorus,オノノクス,DRAGON,,species_612_0.png,0
+613,0,코고미,Cubchoo,クマシュン,ICE,,species_613_0.png,0
+614,0,툰베어,Beartic,ツンベアー,ICE,,species_614_0.png,1
+615,0,프리지오,Cryogonal,フリージオ,ICE,,species_615_0.png,0
+616,0,쪼마리,Shelmet,チョボマキ,BUG,,species_616_0.png,0
+617,0,어지리더,Accelgor,アギルダー,BUG,,species_617_0.png,0
+618,0,메더,Stunfisk,マッギョ,GROUND,ELECTRIC,species_618_0.png,1
+618,1,가라르의 모습,Galarian Stunfisk,ガラルのすがた,GROUND,STEEL,species_618_1.png,1
+619,0,비조푸,Mienfoo,コジョフー,FIGHTING,,species_619_0.png,0
+620,0,비조도,Mienshao,コジョンド,FIGHTING,,species_620_0.png,0
+621,0,크리만,Druddigon,クリムガン,DRAGON,,species_621_0.png,0
+622,0,골비람,Golett,ゴビット,GROUND,GHOST,species_622_0.png,0
+623,0,골루그,Golurk,ゴルーグ,GROUND,GHOST,species_623_0.png,1
+623,1,골루그 (mega),Mega Golurk,メガゴルーグ,GROUND,GHOST,species_623_1.png,1
+624,0,자망칼,Pawniard,コマタナ,DARK,STEEL,species_624_0.png,0
+625,0,절각참,Bisharp,キリキザン,DARK,STEEL,species_625_0.png,0
+626,0,버프론,Bouffalant,バッフロン,NORMAL,,species_626_0.png,0
+627,0,수리둥보,Rufflet,ワシボン,NORMAL,FLYING,species_627_0.png,0
+628,0,워글,Braviary,ウォーグル,NORMAL,FLYING,species_628_0.png,0
+628,1,워글 (hisui),Hisuian Braviary,ヒスイのすがた,PSYCHIC,FLYING,species_628_1.png,0
+629,0,벌차이,Vullaby,バルチャイ,DARK,FLYING,species_629_0.png,0
+630,0,버랜지나,Mandibuzz,バルジーナ,DARK,FLYING,species_630_0.png,0
+631,0,앤티골,Heatmor,クイタラン,FIRE,,species_631_0.png,0
+632,0,아이앤트,Durant,アイアント,BUG,STEEL,species_632_0.png,0
+633,0,모노두,Deino,モノズ,DARK,DRAGON,species_633_0.png,0
+634,0,디헤드,Zweilous,ジヘッド,DARK,DRAGON,species_634_0.png,0
+635,0,삼삼드래,Hydreigon,サザンドラ,DARK,DRAGON,species_635_0.png,1
+636,0,활화르바,Larvesta,メラルバ,BUG,FIRE,species_636_0.png,0
+637,0,불카모스,Volcarona,ウルガモス,BUG,FIRE,species_637_0.png,1
+638,0,코바르온,Cobalion,コバルオン,STEEL,FIGHTING,species_638_0.png,0
+639,0,테라키온,Terrakion,テラキオン,ROCK,FIGHTING,species_639_0.png,0
+640,0,비리디온,Virizion,ビリジオン,GRASS,FIGHTING,species_640_0.png,0
+641,0,토네로스,Tornadus,トルネロス,FLYING,,species_641_0.png,0
+641,1,영물폼,Therian Tornadus,れいじゅうフォルム,FLYING,,species_641_1.png,0
+642,0,볼트로스,Thundurus,ボルトロス,ELECTRIC,FLYING,species_642_0.png,0
+642,1,영물폼,Therian Thundurus,れいじゅうフォルム,ELECTRIC,FLYING,species_642_1.png,0
+643,0,레시라무,Reshiram,レシラム,DRAGON,FIRE,species_643_0.png,0
+644,0,제크로무,Zekrom,ゼクロム,DRAGON,ELECTRIC,species_644_0.png,0
+645,0,랜드로스,Landorus,ランドロス,GROUND,FLYING,species_645_0.png,0
+645,1,영물폼,Therian Landorus,れいじゅうフォルム,GROUND,FLYING,species_645_1.png,0
+646,0,큐레무,Kyurem,キュレム,DRAGON,ICE,species_646_0.png,0
+647,0,케르디오,Keldeo,ケルディオ,WATER,FIGHTING,species_647_0.png,0
+648,0,메로엣타,Meloetta,メロエッタ,NORMAL,PSYCHIC,species_648_0.png,0
+649,0,게노세크트,Genesect,ゲノセクト,BUG,STEEL,species_649_0.png,0
+650,0,도치마론,Chespin,ハリマロン,GRASS,,species_650_0.png,0
+651,0,도치보구,Quilladin,ハリボーグ,GRASS,,species_651_0.png,0
+652,0,브리가론,Chesnaught,ブリガロン,GRASS,FIGHTING,species_652_0.png,1
+652,1,브리가론 (mega),Mega Chesnaught,メガブリガロン,GRASS,FIGHTING,species_652_1.png,1
+653,0,푸호꼬,Fennekin,フォッコ,FIRE,,species_653_0.png,0
+654,0,테르나,Braixen,テールナー,FIRE,,species_654_0.png,0
+655,0,마폭시,Delphox,マフォクシー,FIRE,PSYCHIC,species_655_0.png,1
+655,1,마폭시 (mega),Mega Delphox,メガマフォクシー,FIRE,PSYCHIC,species_655_1.png,1
+656,0,개구마르,Froakie,ケロマツ,WATER,,species_656_0.png,0
+657,0,개굴반장,Frogadier,ゲコガシラ,WATER,,species_657_0.png,0
+658,0,개굴닌자,Greninja,ゲッコウガ,WATER,DARK,species_658_0.png,1
+658,1,개굴닌자 (mega),Mega Greninja,メガゲッコウガ,WATER,DARK,species_658_1.png,1
+659,0,파르빗,Bunnelby,ホルビー,NORMAL,,species_659_0.png,0
+660,0,파르토,Diggersby,ホルード,NORMAL,GROUND,species_660_0.png,1
+661,0,화살꼬빈,Fletchling,ヤヤコマ,NORMAL,FLYING,species_661_0.png,0
+662,0,불화살빈,Fletchinder,ヒノヤコマ,FIRE,FLYING,species_662_0.png,0
+663,0,파이어로,Talonflame,ファイアロー,FIRE,FLYING,species_663_0.png,1
+664,0,분이벌레,Scatterbug,コフキムシ,BUG,,species_664_0.png,0
+665,0,분떠도리,Spewpa,コフーライ,BUG,,species_665_0.png,0
+666,0,비비용,Vivillon,ビビヨン,BUG,FLYING,species_666_0.png,1
+667,0,레오꼬,Litleo,シシコ,FIRE,NORMAL,species_667_0.png,0
+668,0,화염레오,Pyroar,カエンジシ,FIRE,NORMAL,species_668_0.png,1
+668,1,화염레오 (mega),Mega Pyroar,メガカエンジシ,FIRE,NORMAL,species_668_1.png,1
+669,0,플라베베,Flabébé,フラベベ,FAIRY,,species_669_0.png,0
+670,0,플라엣테,Floette,フラエッテ,FAIRY,,species_670_0.png,0
+670,1,영원의 꽃,Eternal Floette,えいえんのはな,FAIRY,,species_670_1.png,1
+670,2,플라엣테 (mega),Mega Floette,メガフラエッテ,FAIRY,,species_670_2.png,1
+671,0,플라제스,Florges,フラージェス,FAIRY,,species_671_0.png,1
+672,0,메이클,Skiddo,メェークル,GRASS,,species_672_0.png,0
+673,0,고고트,Gogoat,ゴーゴート,GRASS,,species_673_0.png,1
+674,0,판짱,Pancham,ヤンチャム,FIGHTING,,species_674_0.png,0
+675,0,부란다,Pangoro,ゴロンダ,FIGHTING,DARK,species_675_0.png,1
+676,0,트리미앙,Furfrou,トリミアン,NORMAL,,species_676_0.png,1
+677,0,냐스퍼,Espurr,ニャスパー,PSYCHIC,,species_677_0.png,0
+678,0,냐오닉스,Meowstic,ニャオニクス,PSYCHIC,,species_678_0.png,1
+678,1,냐오닉스 (male-mega),Mega Meowstic,メガニャオニクス,PSYCHIC,,species_678_1.png,0
+678,2,냐오닉스 (female-mega),Mega Meowstic,メガニャオニクス,PSYCHIC,,species_678_2.png,0
+679,0,단칼빙,Honedge,ヒトツキ,STEEL,GHOST,species_679_0.png,0
+680,0,쌍검킬,Doublade,ニダンギル,STEEL,GHOST,species_680_0.png,0
+681,0,킬가르도,Aegislash,ギルガルド,STEEL,GHOST,species_681_0.png,1
+681,1,블레이드폼,Blade Aegislash,ブレードフォルム,STEEL,GHOST,species_681_1.png,1
+682,0,슈쁘,Spritzee,シュシュプ,FAIRY,,species_682_0.png,0
+683,0,프레프티르,Aromatisse,フレフワン,FAIRY,,species_683_0.png,1
+684,0,나룸퍼프,Swirlix,ペロッパフ,FAIRY,,species_684_0.png,0
+685,0,나루림,Slurpuff,ペロリーム,FAIRY,,species_685_0.png,1
+686,0,오케이징,Inkay,マーイーカ,DARK,PSYCHIC,species_686_0.png,0
+687,0,칼라마네로,Malamar,カラマネロ,DARK,PSYCHIC,species_687_0.png,1
+687,1,칼라마네로 (mega),Mega Malamar,メガカラマネロ,DARK,PSYCHIC,species_687_1.png,1
+688,0,거북손손,Binacle,カメテテ,ROCK,WATER,species_688_0.png,0
+689,0,거북손데스,Barbaracle,ガメノデス,ROCK,WATER,species_689_0.png,1
+689,1,거북손데스 (mega),Mega Barbaracle,メガガメノデス,ROCK,FIGHTING,species_689_1.png,1
+690,0,수레기,Skrelp,クズモー,POISON,WATER,species_690_0.png,0
+691,0,드래캄,Dragalge,ドラミドロ,POISON,DRAGON,species_691_0.png,1
+691,1,드래캄 (mega),Mega Dragalge,メガドラミドロ,POISON,DRAGON,species_691_1.png,1
+692,0,완철포,Clauncher,ウデッポウ,WATER,,species_692_0.png,0
+693,0,블로스터,Clawitzer,ブロスター,WATER,,species_693_0.png,1
+694,0,목도리키텔,Helioptile,エリキテル,ELECTRIC,NORMAL,species_694_0.png,0
+695,0,일레도리자드,Heliolisk,エレザード,ELECTRIC,NORMAL,species_695_0.png,1
+696,0,티고라스,Tyrunt,チゴラス,ROCK,DRAGON,species_696_0.png,0
+697,0,견고라스,Tyrantrum,ガチゴラス,ROCK,DRAGON,species_697_0.png,1
+698,0,아마루스,Amaura,アマルス,ROCK,ICE,species_698_0.png,0
+699,0,아마루르가,Aurorus,アマルルガ,ROCK,ICE,species_699_0.png,1
+700,0,님피아,Sylveon,ニンフィア,FAIRY,,species_700_0.png,1
+701,0,루차불,Hawlucha,ルチャブル,FIGHTING,FLYING,species_701_0.png,1
+701,1,루차불 (mega),Mega Hawlucha,メガルチャブル,FIGHTING,FLYING,species_701_1.png,1
+702,0,데덴네,Dedenne,デデンネ,ELECTRIC,FAIRY,species_702_0.png,1
+703,0,멜리시,Carbink,メレシー,ROCK,FAIRY,species_703_0.png,0
+704,0,미끄메라,Goomy,ヌメラ,DRAGON,,species_704_0.png,0
+705,0,미끄네일,Sliggoo,ヌメイル,DRAGON,,species_705_0.png,0
+705,1,미끄네일 (hisui),Hisuian Sliggoo,ヒスイのすがた,STEEL,DRAGON,species_705_1.png,0
+706,0,미끄래곤,Goodra,ヌメルゴン,DRAGON,,species_706_0.png,1
+706,1,미끄래곤 (hisui),Hisuian Goodra,ヒスイのすがた,STEEL,DRAGON,species_706_1.png,1
+707,0,클레피,Klefki,クレッフィ,STEEL,FAIRY,species_707_0.png,1
+708,0,나목령,Phantump,ボクレー,GHOST,GRASS,species_708_0.png,0
+709,0,대로트,Trevenant,オーロット,GHOST,GRASS,species_709_0.png,1
+710,0,호바귀,Pumpkaboo,バケッチャ,GHOST,GRASS,species_710_0.png,0
+711,0,펌킨인,Gourgeist,パンプジン,GHOST,GRASS,species_711_0.png,1
+711,1,작은 사이즈,Small Gourgeist,ちいさいサイズ,GHOST,GRASS,species_711_1.png,1
+711,2,큰 사이즈,Large Gourgeist,おおきいサイズ,GHOST,GRASS,species_711_2.png,1
+711,3,특대 사이즈,Super Gourgeist,とくだいサイズ,GHOST,GRASS,species_711_3.png,1
+712,0,꽁어름,Bergmite,カチコール,ICE,,species_712_0.png,0
+713,0,크레베이스,Avalugg,クレベース,ICE,,species_713_0.png,1
+713,1,크레베이스 (hisui),Hisuian Avalugg,ヒスイのすがた,ICE,ROCK,species_713_1.png,1
+714,0,음뱃,Noibat,オンバット,FLYING,DRAGON,species_714_0.png,0
+715,0,음번,Noivern,オンバーン,FLYING,DRAGON,species_715_0.png,1
+716,0,제르네아스,Xerneas,ゼルネアス,FAIRY,,species_716_0.png,0
+717,0,이벨타르,Yveltal,イベルタル,DARK,FLYING,species_717_0.png,0
+718,0,지가르데,Zygarde,ジガルデ,DRAGON,GROUND,species_718_0.png,0
+718,1,지가르데 (mega),Mega Zygarde,メガジガルデ,DRAGON,GROUND,species_718_1.png,0
+719,0,디안시,Diancie,ディアンシー,ROCK,FAIRY,species_719_0.png,0
+719,1,메가디안시,Mega Diancie,メガディアンシー,ROCK,FAIRY,species_719_1.png,0
+720,0,후파,Hoopa,フーパ,PSYCHIC,GHOST,species_720_0.png,0
+721,0,볼케니온,Volcanion,ボルケニオン,FIRE,WATER,species_721_0.png,0
+722,0,나몰빼미,Rowlet,モクロー,GRASS,FLYING,species_722_0.png,0
+723,0,빼미스로우,Dartrix,フクスロー,GRASS,FLYING,species_723_0.png,0
+724,0,모크나이퍼,Decidueye,ジュナイパー,GRASS,GHOST,species_724_0.png,1
+724,1,모크나이퍼 (hisui),Hisuian Decidueye,ヒスイのすがた,GRASS,FIGHTING,species_724_1.png,1
+725,0,냐오불,Litten,ニャビー,FIRE,,species_725_0.png,0
+726,0,냐오히트,Torracat,ニャヒート,FIRE,,species_726_0.png,0
 727,0,어흥염,Incineroar,ガオガエン,FIRE,DARK,species_727_0.png,1
+728,0,누리공,Popplio,アシマリ,WATER,,species_728_0.png,0
+729,0,키요공,Brionne,オシャマリ,WATER,,species_729_0.png,0
+730,0,누리레느,Primarina,アシレーヌ,WATER,FAIRY,species_730_0.png,1
+731,0,콕코구리,Pikipek,ツツケラ,NORMAL,FLYING,species_731_0.png,0
+732,0,크라파,Trumbeak,ケララッパ,NORMAL,FLYING,species_732_0.png,0
+733,0,왕큰부리,Toucannon,ドデカバシ,NORMAL,FLYING,species_733_0.png,1
+734,0,영구스,Yungoos,ヤングース,NORMAL,,species_734_0.png,0
+735,0,형사구스,Gumshoos,デカグース,NORMAL,,species_735_0.png,0
+736,0,턱지충이,Grubbin,アゴジムシ,BUG,,species_736_0.png,0
+737,0,전지충이,Charjabug,デンヂムシ,BUG,ELECTRIC,species_737_0.png,0
+738,0,투구뿌논,Vikavolt,クワガノン,BUG,ELECTRIC,species_738_0.png,0
+739,0,오기지게,Crabrawler,マケンカニ,FIGHTING,,species_739_0.png,0
+740,0,모단단게,Crabominable,ケケンカニ,FIGHTING,ICE,species_740_0.png,1
+740,1,모단단게 (mega),Mega Crabominable,メガケケンカニ,FIGHTING,ICE,species_740_1.png,1
+741,0,춤추새,Oricorio,オドリドリ,FIRE,FLYING,species_741_0.png,0
+742,0,에블리,Cutiefly,アブリー,BUG,FAIRY,species_742_0.png,0
+743,0,에리본,Ribombee,アブリボン,BUG,FAIRY,species_743_0.png,0
+744,0,암멍이,Rockruff,イワンコ,ROCK,,species_744_0.png,0
+745,0,루가루암,Lycanroc,ルガルガン,ROCK,,species_745_0.png,1
+745,1,한밤중의 모습,Midnight Lycanroc,まよなかのすがた,ROCK,,species_745_1.png,1
+745,2,황혼의 모습,Dusk Lycanroc,たそがれのすがた,ROCK,,species_745_2.png,1
+746,0,약어리,Wishiwashi,ヨワシ,WATER,,species_746_0.png,0
+747,0,시마사리,Mareanie,ヒドイデ,POISON,WATER,species_747_0.png,0
+748,0,더시마사리,Toxapex,ドヒドイデ,POISON,WATER,species_748_0.png,1
+749,0,머드나기,Mudbray,ドロバンコ,GROUND,,species_749_0.png,0
+750,0,만마드,Mudsdale,バンバドロ,GROUND,,species_750_0.png,1
+751,0,물거미,Dewpider,シズクモ,WATER,BUG,species_751_0.png,0
+752,0,깨비물거미,Araquanid,オニシズクモ,WATER,BUG,species_752_0.png,1
+753,0,짜랑랑,Fomantis,カリキリ,GRASS,,species_753_0.png,0
+754,0,라란티스,Lurantis,ラランテス,GRASS,,species_754_0.png,0
+755,0,자마슈,Morelull,ネマシュ,GRASS,FAIRY,species_755_0.png,0
+756,0,마셰이드,Shiinotic,マシェード,GRASS,FAIRY,species_756_0.png,0
+757,0,야도뇽,Salandit,ヤトウモリ,POISON,FIRE,species_757_0.png,0
+758,0,염뉴트,Salazzle,エンニュート,POISON,FIRE,species_758_0.png,1
+759,0,포곰곰,Stufful,ヌイコグマ,NORMAL,FIGHTING,species_759_0.png,0
+760,0,이븐곰,Bewear,キテルグマ,NORMAL,FIGHTING,species_760_0.png,0
+761,0,달콤아,Bounsweet,アマカジ,GRASS,,species_761_0.png,0
+762,0,달무리나,Steenee,アママイコ,GRASS,,species_762_0.png,0
+763,0,달코퀸,Tsareena,アマージョ,GRASS,,species_763_0.png,1
+764,0,큐아링,Comfey,キュワワー,FAIRY,,species_764_0.png,0
+765,0,하랑우탄,Oranguru,ヤレユータン,NORMAL,PSYCHIC,species_765_0.png,1
+766,0,내던숭이,Passimian,ナゲツケサル,FIGHTING,,species_766_0.png,1
+767,0,꼬시레,Wimpod,コソクムシ,BUG,WATER,species_767_0.png,0
+768,0,갑주무사,Golisopod,グソクムシャ,BUG,WATER,species_768_0.png,1
+768,1,갑주무사 (mega),Mega Golisopod,メガグソクムシャ,BUG,STEEL,species_768_1.png,1
+769,0,모래꿍,Sandygast,スナバァ,GHOST,GROUND,species_769_0.png,0
+770,0,모래성이당,Palossand,シロデスナ,GHOST,GROUND,species_770_0.png,0
+771,0,해무기,Pyukumuku,ナマコブシ,WATER,,species_771_0.png,0
+772,0,타입:널,Type: Null,タイプ：ヌル,NORMAL,,species_772_0.png,0
+773,0,실버디,Silvally,シルヴァディ,NORMAL,,species_773_0.png,0
+774,0,메테노,Minior,メテノ,ROCK,FLYING,species_774_0.png,0
+775,0,자말라,Komala,ネッコアラ,NORMAL,,species_775_0.png,0
+776,0,폭거북스,Turtonator,バクガメス,FIRE,DRAGON,species_776_0.png,0
+777,0,토게데마루,Togedemaru,トゲデマル,ELECTRIC,STEEL,species_777_0.png,0
+778,0,따라큐,Mimikyu,ミミッキュ,GHOST,FAIRY,species_778_0.png,1
+779,0,치갈기,Bruxish,ハギギシリ,WATER,PSYCHIC,species_779_0.png,0
+780,0,할비롱,Drampa,ジジーロン,NORMAL,DRAGON,species_780_0.png,1
+780,1,할비롱 (mega),Mega Drampa,メガジジーロン,NORMAL,DRAGON,species_780_1.png,1
+781,0,타타륜,Dhelmise,ダダリン,GHOST,GRASS,species_781_0.png,0
+782,0,짜랑꼬,Jangmo-o,ジャラコ,DRAGON,,species_782_0.png,0
+783,0,짜랑고우,Hakamo-o,ジャランゴ,DRAGON,FIGHTING,species_783_0.png,0
+784,0,짜랑고우거,Kommo-o,ジャラランガ,DRAGON,FIGHTING,species_784_0.png,1
+785,0,카푸꼬꼬꼭,Tapu Koko,カプ・コケコ,ELECTRIC,FAIRY,species_785_0.png,0
+786,0,카푸나비나,Tapu Lele,カプ・テテフ,PSYCHIC,FAIRY,species_786_0.png,0
+787,0,카푸브루루,Tapu Bulu,カプ・ブルル,GRASS,FAIRY,species_787_0.png,0
+788,0,카푸느지느,Tapu Fini,カプ・レヒレ,WATER,FAIRY,species_788_0.png,0
+789,0,코스모그,Cosmog,コスモッグ,PSYCHIC,,species_789_0.png,0
+790,0,코스모움,Cosmoem,コスモウム,PSYCHIC,,species_790_0.png,0
+791,0,솔가레오,Solgaleo,ソルガレオ,PSYCHIC,STEEL,species_791_0.png,0
+792,0,루나아라,Lunala,ルナアーラ,PSYCHIC,GHOST,species_792_0.png,0
+793,0,텅비드,Nihilego,ウツロイド,ROCK,POISON,species_793_0.png,0
+794,0,매시붕,Buzzwole,マッシブーン,BUG,FIGHTING,species_794_0.png,0
+795,0,페로코체,Pheromosa,フェローチェ,BUG,FIGHTING,species_795_0.png,0
+796,0,전수목,Xurkitree,デンジュモク,ELECTRIC,,species_796_0.png,0
+797,0,철화구야,Celesteela,テッカグヤ,STEEL,FLYING,species_797_0.png,0
+798,0,종이신도,Kartana,カミツルギ,GRASS,STEEL,species_798_0.png,0
+799,0,악식킹,Guzzlord,アクジキング,DARK,DRAGON,species_799_0.png,0
+800,0,네크로즈마,Necrozma,ネクロズマ,PSYCHIC,,species_800_0.png,0
+801,0,마기아나,Magearna,マギアナ,STEEL,FAIRY,species_801_0.png,0
+801,1,500년 전의 색,Original Magearna,５００ねんまえのいろ,STEEL,FAIRY,species_801_1.png,0
+801,2,마기아나 (mega),Mega Magearna,メガマギアナ,STEEL,FAIRY,species_801_2.png,0
+801,3,마기아나 (original-mega),Mega Original Magearna,メガマギアナ,STEEL,FAIRY,species_801_3.png,0
+802,0,마샤도,Marshadow,マーシャドー,FIGHTING,GHOST,species_802_0.png,0
+803,0,베베놈,Poipole,ベベノム,POISON,,species_803_0.png,0
+804,0,아고용,Naganadel,アーゴヨン,POISON,DRAGON,species_804_0.png,0
+805,0,차곡차곡,Stakataka,ツンデツンデ,ROCK,STEEL,species_805_0.png,0
+806,0,두파팡,Blacephalon,ズガドーン,FIRE,GHOST,species_806_0.png,0
+807,0,제라오라,Zeraora,ゼラオラ,ELECTRIC,,species_807_0.png,0
+807,1,제라오라 (mega),Mega Zeraora,メガゼラオラ,ELECTRIC,,species_807_1.png,0
+808,0,멜탄,Meltan,メルタン,STEEL,,species_808_0.png,0
+809,0,멜메탈,Melmetal,メルメタル,STEEL,,species_809_0.png,0
+810,0,흥나숭,Grookey,サルノリ,GRASS,,species_810_0.png,0
+811,0,채키몽,Thwackey,バチンキー,GRASS,,species_811_0.png,0
 812,0,고릴타,Rillaboom,ゴリランダー,GRASS,,species_812_0.png,1
-892,0,우라오스,Urshifu,ウーラオス,FIGHTING,DARK,species_892_0.png,1
-892,1,우라오스(연격),Urshifu Rapid Strike,ウーラオス(れんげき),FIGHTING,WATER,species_892_1.png,1
-1021,0,날뛰는우레,Raging Bolt,タケルライコ,ELECTRIC,DRAGON,species_1021_0.png,1
-901,1,다투곰(붉은달),Ursaluna Bloodmoon,ガチグマ(アカツキ),GROUND,NORMAL,species_901_1.png,1
+813,0,염버니,Scorbunny,ヒバニー,FIRE,,species_813_0.png,0
+814,0,래비풋,Raboot,ラビフット,FIRE,,species_814_0.png,0
+815,0,에이스번,Cinderace,エースバーン,FIRE,,species_815_0.png,1
+816,0,울머기,Sobble,メッソン,WATER,,species_816_0.png,0
+817,0,누겔레온,Drizzile,ジメレオン,WATER,,species_817_0.png,0
+818,0,인텔리레온,Inteleon,インテレオン,WATER,,species_818_0.png,1
+819,0,탐리스,Skwovet,ホシガリス,NORMAL,,species_819_0.png,0
+820,0,요씽리스,Greedent,ヨクバリス,NORMAL,,species_820_0.png,0
+821,0,파라꼬,Rookidee,ココガラ,FLYING,,species_821_0.png,0
+822,0,파크로우,Corvisquire,アオガラス,FLYING,,species_822_0.png,0
+823,0,아머까오,Corviknight,アーマーガア,FLYING,STEEL,species_823_0.png,1
+824,0,두루지벌레,Blipbug,サッチムシ,BUG,,species_824_0.png,0
+825,0,레돔벌레,Dottler,レドームシ,BUG,PSYCHIC,species_825_0.png,0
+826,0,이올브,Orbeetle,イオルブ,BUG,PSYCHIC,species_826_0.png,0
+827,0,훔처우,Nickit,クスネ,DARK,,species_827_0.png,0
+828,0,폭슬라이,Thievul,フォクスライ,DARK,,species_828_0.png,1
+829,0,꼬모카,Gossifleur,ヒメンカ,GRASS,,species_829_0.png,0
+830,0,백솜모카,Eldegoss,ワタシラガ,GRASS,,species_830_0.png,0
+831,0,우르,Wooloo,ウールー,NORMAL,,species_831_0.png,0
+832,0,배우르,Dubwool,バイウールー,NORMAL,,species_832_0.png,0
+833,0,깨물부기,Chewtle,カムカメ,WATER,,species_833_0.png,0
+834,0,갈가부기,Drednaw,カジリガメ,WATER,ROCK,species_834_0.png,0
+835,0,멍파치,Yamper,ワンパチ,ELECTRIC,,species_835_0.png,0
+836,0,펄스멍,Boltund,パルスワン,ELECTRIC,,species_836_0.png,0
+837,0,탄동,Rolycoly,タンドン,ROCK,,species_837_0.png,0
+838,0,탄차곤,Carkol,トロッゴン,ROCK,FIRE,species_838_0.png,0
+839,0,석탄산,Coalossal,セキタンザン,ROCK,FIRE,species_839_0.png,0
+840,0,과사삭벌레,Applin,カジッチュ,GRASS,DRAGON,species_840_0.png,0
+841,0,애프룡,Flapple,アップリュー,GRASS,DRAGON,species_841_0.png,1
+842,0,단지래플,Appletun,タルップル,GRASS,DRAGON,species_842_0.png,1
+843,0,모래뱀,Silicobra,スナヘビ,GROUND,,species_843_0.png,0
+844,0,사다이사,Sandaconda,サダイジャ,GROUND,,species_844_0.png,1
+845,0,윽우지,Cramorant,ウッウ,FLYING,WATER,species_845_0.png,0
+846,0,찌로꼬치,Arrokuda,サシカマス,WATER,,species_846_0.png,0
+847,0,꼬치조,Barraskewda,カマスジョー,WATER,,species_847_0.png,0
+848,0,일레즌,Toxel,エレズン,ELECTRIC,POISON,species_848_0.png,0
+849,0,스트린더,Toxtricity,ストリンダー,ELECTRIC,POISON,species_849_0.png,1
+849,1,로우한 모습,Low Key Toxtricity,ローなすがた,ELECTRIC,POISON,species_849_1.png,1
+850,0,태우지네,Sizzlipede,ヤクデ,FIRE,BUG,species_850_0.png,0
+851,0,다태우지네,Centiskorch,マルヤクデ,FIRE,BUG,species_851_0.png,0
+852,0,때때무노,Clobbopus,タタッコ,FIGHTING,,species_852_0.png,0
+853,0,케오퍼스,Grapploct,オトスパス,FIGHTING,,species_853_0.png,1
+854,0,데인차,Sinistea,ヤバチャ,GHOST,,species_854_0.png,0
+855,0,포트데스,Polteageist,ポットデス,GHOST,,species_855_0.png,1
+856,0,몸지브림,Hatenna,ミブリム,PSYCHIC,,species_856_0.png,0
+857,0,손지브림,Hattrem,テブリム,PSYCHIC,,species_857_0.png,0
+858,0,브리무음,Hatterene,ブリムオン,PSYCHIC,FAIRY,species_858_0.png,1
+859,0,메롱꿍,Impidimp,ベロバー,DARK,FAIRY,species_859_0.png,0
+860,0,쏘겨모,Morgrem,ギモー,DARK,FAIRY,species_860_0.png,0
+861,0,오롱털,Grimmsnarl,オーロンゲ,DARK,FAIRY,species_861_0.png,1
+862,0,가로막구리,Obstagoon,タチフサグマ,DARK,NORMAL,species_862_0.png,0
+863,0,나이킹,Perrserker,ニャイキング,STEEL,,species_863_0.png,1
+864,0,산호르곤,Cursola,サニゴーン,GHOST,,species_864_0.png,0
+865,0,창파나이트,Sirfetch’d,ネギガナイト,FIGHTING,,species_865_0.png,1
+866,0,마임꽁꽁,Mr. Rime,バリコオル,ICE,PSYCHIC,species_866_0.png,1
+867,0,데스판,Runerigus,デスバーン,GROUND,GHOST,species_867_0.png,1
+868,0,마빌크,Milcery,マホミル,FAIRY,,species_868_0.png,0
+869,0,마휘핑,Alcremie,マホイップ,FAIRY,,species_869_0.png,1
+870,0,대여르,Falinks,タイレーツ,FIGHTING,,species_870_0.png,1
+870,1,대여르 (mega),Mega Falinks,メガタイレーツ,FIGHTING,,species_870_1.png,1
+871,0,찌르성게,Pincurchin,バチンウニ,ELECTRIC,,species_871_0.png,1
+872,0,누니머기,Snom,ユキハミ,ICE,BUG,species_872_0.png,0
+873,0,모스노우,Frosmoth,モスノウ,ICE,BUG,species_873_0.png,0
+874,0,돌헨진,Stonjourner,イシヘンジン,ROCK,,species_874_0.png,0
+875,0,빙큐보,Eiscue,コオリッポ,ICE,,species_875_0.png,0
+876,0,에써르,Indeedee,イエッサン,PSYCHIC,NORMAL,species_876_0.png,1
+877,0,모르페코,Morpeko,モルペコ,ELECTRIC,DARK,species_877_0.png,1
+878,0,끼리동,Cufant,ゾウドウ,STEEL,,species_878_0.png,0
+879,0,대왕끼리동,Copperajah,ダイオウドウ,STEEL,,species_879_0.png,0
+880,0,파치래곤,Dracozolt,パッチラゴン,ELECTRIC,DRAGON,species_880_0.png,0
+881,0,파치르돈,Arctozolt,パッチルドン,ELECTRIC,ICE,species_881_0.png,0
+882,0,어래곤,Dracovish,ウオノラゴン,WATER,DRAGON,species_882_0.png,0
+883,0,어치르돈,Arctovish,ウオチルドン,WATER,ICE,species_883_0.png,0
+884,0,두랄루돈,Duraludon,ジュラルドン,STEEL,DRAGON,species_884_0.png,0
+885,0,드라꼰,Dreepy,ドラメシヤ,DRAGON,GHOST,species_885_0.png,0
+886,0,드래런치,Drakloak,ドロンチ,DRAGON,GHOST,species_886_0.png,0
+887,0,드래펄트,Dragapult,ドラパルト,DRAGON,GHOST,species_887_0.png,1
+888,0,자시안,Zacian,ザシアン,FAIRY,,species_888_0.png,0
+889,0,자마젠타,Zamazenta,ザマゼンタ,FIGHTING,,species_889_0.png,0
+890,0,무한다이노,Eternatus,ムゲンダイナ,POISON,DRAGON,species_890_0.png,0
+891,0,치고마,Kubfu,ダクマ,FIGHTING,,species_891_0.png,0
+892,0,우라오스,Urshifu,ウーラオス,FIGHTING,DARK,species_892_0.png,0
+892,1,연격의 태세,Rapid Strike Urshifu,れんげきのかた,FIGHTING,WATER,species_892_1.png,0
+893,0,자루도,Zarude,ザルード,DARK,GRASS,species_893_0.png,0
+894,0,레지에레키,Regieleki,レジエレキ,ELECTRIC,,species_894_0.png,0
+895,0,레지드래고,Regidrago,レジドラゴ,DRAGON,,species_895_0.png,0
+896,0,블리자포스,Glastrier,ブリザポス,ICE,,species_896_0.png,0
+897,0,레이스포스,Spectrier,レイスポス,GHOST,,species_897_0.png,0
+898,0,버드렉스,Calyrex,バドレックス,PSYCHIC,GRASS,species_898_0.png,0
+899,0,신비록,Wyrdeer,アヤシシ,NORMAL,PSYCHIC,species_899_0.png,1
+900,0,사마자르,Kleavor,バサギリ,BUG,ROCK,species_900_0.png,1
+901,0,다투곰,Ursaluna,ガチグマ,GROUND,NORMAL,species_901_0.png,0
+901,1,붉은 달,Bloodmoon Ursaluna,アカツキ,GROUND,NORMAL,species_901_1.png,0
+902,0,대쓰여너,Basculegion,イダイトウ,WATER,GHOST,species_902_0.png,1
+903,0,포푸니크,Sneasler,オオニューラ,FIGHTING,POISON,species_903_0.png,1
+904,0,장침바루,Overqwil,ハリーマン,DARK,POISON,species_904_0.png,1
+905,0,러브로스,Enamorus,ラブトロス,FAIRY,FLYING,species_905_0.png,0
+905,1,러브로스 (therian),Therian Enamorus,れいじゅうフォルム,FAIRY,FLYING,species_905_1.png,0
+906,0,나오하,Sprigatito,ニャオハ,GRASS,,species_906_0.png,0
+907,0,나로테,Floragato,ニャローテ,GRASS,,species_907_0.png,0
+908,0,마스카나,Meowscarada,マスカーニャ,GRASS,DARK,species_908_0.png,1
+909,0,뜨아거,Fuecoco,ホゲータ,FIRE,,species_909_0.png,0
+910,0,악뜨거,Crocalor,アチゲータ,FIRE,,species_910_0.png,0
+911,0,라우드본,Skeledirge,ラウドボーン,FIRE,GHOST,species_911_0.png,1
+912,0,꾸왁스,Quaxly,クワッス,WATER,,species_912_0.png,0
+913,0,아꾸왁,Quaxwell,ウェルカモ,WATER,,species_913_0.png,0
+914,0,웨이니발,Quaquaval,ウェーニバル,WATER,FIGHTING,species_914_0.png,1
+915,0,맛보돈,Lechonk,グルトン,NORMAL,,species_915_0.png,0
+916,0,퍼퓨돈,Oinkologne,パフュートン,NORMAL,,species_916_0.png,0
+917,0,타랜툴라,Tarountula,タマンチュラ,BUG,,species_917_0.png,0
+918,0,트래피더,Spidops,ワナイダー,BUG,,species_918_0.png,0
+919,0,콩알뚜기,Nymble,マメバッタ,BUG,,species_919_0.png,0
+920,0,엑스레그,Lokix,エクスレッグ,BUG,DARK,species_920_0.png,0
+921,0,빠모,Pawmi,パモ,ELECTRIC,,species_921_0.png,0
+922,0,빠모트,Pawmo,パモット,ELECTRIC,FIGHTING,species_922_0.png,0
+923,0,빠르모트,Pawmot,パーモット,ELECTRIC,FIGHTING,species_923_0.png,1
+924,0,두리쥐,Tandemaus,ワッカネズミ,NORMAL,,species_924_0.png,0
+925,0,파밀리쥐,Maushold,イッカネズミ,NORMAL,,species_925_0.png,1
+926,0,쫀도기,Fidough,パピモッチ,FAIRY,,species_926_0.png,0
+927,0,바우첼,Dachsbun,バウッツェル,FAIRY,,species_927_0.png,0
+928,0,미니브,Smoliv,ミニーブ,GRASS,NORMAL,species_928_0.png,0
+929,0,올리뇨,Dolliv,オリーニョ,GRASS,NORMAL,species_929_0.png,0
+930,0,올리르바,Arboliva,オリーヴァ,GRASS,NORMAL,species_930_0.png,1
+931,0,시비꼬,Squawkabilly,イキリンコ,NORMAL,FLYING,species_931_0.png,1
+932,0,베베솔트,Nacli,コジオ,ROCK,,species_932_0.png,0
+933,0,스태솔트,Naclstack,ジオヅム,ROCK,,species_933_0.png,0
+934,0,콜로솔트,Garganacl,キョジオーン,ROCK,,species_934_0.png,1
+935,0,카르본,Charcadet,カルボウ,FIRE,,species_935_0.png,0
+936,0,카디나르마,Armarouge,グレンアルマ,FIRE,PSYCHIC,species_936_0.png,1
+937,0,파라블레이즈,Ceruledge,ソウブレイズ,FIRE,GHOST,species_937_0.png,1
+938,0,빈나두,Tadbulb,ズピカ,ELECTRIC,,species_938_0.png,0
+939,0,찌리배리,Bellibolt,ハラバリー,ELECTRIC,,species_939_0.png,1
+940,0,찌리비,Wattrel,カイデン,ELECTRIC,FLYING,species_940_0.png,0
+941,0,찌리비크,Kilowattrel,タイカイデン,ELECTRIC,FLYING,species_941_0.png,0
+942,0,오라티프,Maschiff,オラチフ,DARK,,species_942_0.png,0
+943,0,마피티프,Mabosstiff,マフィティフ,DARK,,species_943_0.png,1
+944,0,땃쭈르,Shroodle,シルシュルー,POISON,NORMAL,species_944_0.png,0
+945,0,태깅구르,Grafaiai,タギングル,POISON,NORMAL,species_945_0.png,0
+946,0,그푸리,Bramblin,アノクサ,GRASS,GHOST,species_946_0.png,0
+947,0,공푸리,Brambleghast,アノホラグサ,GRASS,GHOST,species_947_0.png,0
+948,0,들눈해,Toedscool,ノノクラゲ,GROUND,GRASS,species_948_0.png,0
+949,0,육파리,Toedscruel,リククラゲ,GROUND,GRASS,species_949_0.png,0
+950,0,절벼게,Klawf,ガケガニ,ROCK,,species_950_0.png,0
+951,0,캡싸이,Capsakid,カプサイジ,GRASS,,species_951_0.png,0
+952,0,스코빌런,Scovillain,スコヴィラン,GRASS,FIRE,species_952_0.png,1
+952,1,스코빌런 (mega),Mega Scovillain,メガスコヴィラン,GRASS,FIRE,species_952_1.png,1
+953,0,구르데,Rellor,シガロコ,BUG,,species_953_0.png,0
+954,0,베라카스,Rabsca,ベラカス,BUG,PSYCHIC,species_954_0.png,0
+955,0,하느라기,Flittle,ヒラヒナ,PSYCHIC,,species_955_0.png,0
+956,0,클레스퍼트라,Espathra,クエスパトラ,PSYCHIC,,species_956_0.png,1
+957,0,어리짱,Tinkatink,カヌチャン,FAIRY,STEEL,species_957_0.png,0
+958,0,벼리짱,Tinkatuff,ナカヌチャン,FAIRY,STEEL,species_958_0.png,0
+959,0,두드리짱,Tinkaton,デカヌチャン,FAIRY,STEEL,species_959_0.png,1
+960,0,바다그다,Wiglett,ウミディグダ,WATER,,species_960_0.png,0
+961,0,바닥트리오,Wugtrio,ウミトリオ,WATER,,species_961_0.png,0
+962,0,떨구새,Bombirdier,オトシドリ,FLYING,DARK,species_962_0.png,0
+963,0,맨돌핀,Finizen,ナミイルカ,WATER,,species_963_0.png,0
+964,0,돌핀맨,Palafin,イルカマン,WATER,,species_964_0.png,1
+965,0,부르롱,Varoom,ブロロン,STEEL,POISON,species_965_0.png,0
+966,0,부르르룸,Revavroom,ブロロローム,STEEL,POISON,species_966_0.png,0
+967,0,모토마,Cyclizar,モトトカゲ,DRAGON,NORMAL,species_967_0.png,0
+968,0,꿈트렁,Orthworm,ミミズズ,STEEL,,species_968_0.png,1
+969,0,초롱순,Glimmet,キラーメ,ROCK,POISON,species_969_0.png,0
+970,0,킬라플로르,Glimmora,キラフロル,ROCK,POISON,species_970_0.png,1
+970,1,킬라플로르 (mega),Mega Glimmora,メガキラフロル,ROCK,POISON,species_970_1.png,1
+971,0,망망이,Greavard,ボチ,GHOST,,species_971_0.png,0
+972,0,묘두기,Houndstone,ハカドッグ,GHOST,,species_972_0.png,1
+973,0,꼬이밍고,Flamigo,カラミンゴ,FLYING,FIGHTING,species_973_0.png,0
+974,0,터벅고래,Cetoddle,アルクジラ,ICE,,species_974_0.png,0
+975,0,우락고래,Cetitan,ハルクジラ,ICE,,species_975_0.png,0
+976,0,가비루사,Veluza,ミガルーサ,WATER,PSYCHIC,species_976_0.png,0
+977,0,어써러셔,Dondozo,ヘイラッシャ,WATER,,species_977_0.png,0
+978,0,싸리용,Tatsugiri,シャリタツ,DRAGON,WATER,species_978_0.png,0
+978,1,싸리용 (curly-mega),Mega Curly Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_1.png,0
+978,2,싸리용 (droopy-mega),Mega Droopy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_2.png,0
+978,3,싸리용 (stretchy-mega),Mega Stretchy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_3.png,0
+979,0,저승갓숭,Annihilape,コノヨザル,FIGHTING,GHOST,species_979_0.png,1
+980,0,토오,Clodsire,ドオー,POISON,GROUND,species_980_0.png,0
+981,0,키키링,Farigiraf,リキキリン,NORMAL,PSYCHIC,species_981_0.png,1
+982,0,노고고치,Dudunsparce,ノココッチ,NORMAL,,species_982_0.png,0
+983,0,대도각참,Kingambit,ドドゲザン,DARK,STEEL,species_983_0.png,1
+984,0,위대한엄니,Great Tusk,イダイナキバ,GROUND,FIGHTING,species_984_0.png,0
+985,0,우렁찬꼬리,Scream Tail,サケブシッポ,FAIRY,PSYCHIC,species_985_0.png,0
+986,0,사나운버섯,Brute Bonnet,アラブルタケ,GRASS,DARK,species_986_0.png,0
+987,0,날개치는머리,Flutter Mane,ハバタクカミ,GHOST,FAIRY,species_987_0.png,0
+988,0,땅을기는날개,Slither Wing,チヲハウハネ,BUG,FIGHTING,species_988_0.png,0
+989,0,모래털가죽,Sandy Shocks,スナノケガワ,ELECTRIC,GROUND,species_989_0.png,0
+990,0,무쇠바퀴,Iron Treads,テツノワダチ,GROUND,STEEL,species_990_0.png,0
+991,0,무쇠보따리,Iron Bundle,テツノツツミ,ICE,WATER,species_991_0.png,0
+992,0,무쇠손,Iron Hands,テツノカイナ,FIGHTING,ELECTRIC,species_992_0.png,0
+993,0,무쇠머리,Iron Jugulis,テツノコウベ,DARK,FLYING,species_993_0.png,0
+994,0,무쇠독나방,Iron Moth,テツノドクガ,FIRE,POISON,species_994_0.png,0
+995,0,무쇠가시,Iron Thorns,テツノイバラ,ROCK,ELECTRIC,species_995_0.png,0
+996,0,드니차,Frigibax,セビエ,DRAGON,ICE,species_996_0.png,0
+997,0,드니꽁,Arctibax,セゴール,DRAGON,ICE,species_997_0.png,0
+998,0,드닐레이브,Baxcalibur,セグレイブ,DRAGON,ICE,species_998_0.png,1
+998,1,드닐레이브 (mega),Mega Baxcalibur,メガセグレイブ,DRAGON,ICE,species_998_1.png,1
+999,0,모으령,Gimmighoul,コレクレー,GHOST,,species_999_0.png,0
+1000,0,타부자고,Gholdengo,サーフゴー,STEEL,GHOST,species_1000_0.png,1
+1001,0,총지엔,Wo-Chien,チオンジェン,DARK,GRASS,species_1001_0.png,0
+1002,0,파오젠,Chien-Pao,パオジアン,DARK,ICE,species_1002_0.png,0
+1003,0,딩루,Ting-Lu,ディンルー,DARK,GROUND,species_1003_0.png,0
+1004,0,위유이,Chi-Yu,イーユイ,DARK,FIRE,species_1004_0.png,0
+1005,0,고동치는달,Roaring Moon,トドロクツキ,DRAGON,DARK,species_1005_0.png,0
+1006,0,무쇠무인,Iron Valiant,テツノブジン,FAIRY,FIGHTING,species_1006_0.png,0
+1007,0,코라이돈,Koraidon,コライドン,FIGHTING,DRAGON,species_1007_0.png,0
+1008,0,미라이돈,Miraidon,ミライドン,ELECTRIC,DRAGON,species_1008_0.png,0
+1009,0,굽이치는물결,Walking Wake,ウネルミナモ,WATER,DRAGON,species_1009_0.png,0
+1010,0,무쇠잎새,Iron Leaves,テツノイサハ,GRASS,PSYCHIC,species_1010_0.png,0
+1011,0,과미르,Dipplin,カミッチュ,GRASS,DRAGON,species_1011_0.png,0
+1012,0,차데스,Poltchageist,チャデス,GRASS,GHOST,species_1012_0.png,0
+1013,0,그우린차,Sinistcha,ヤバソチャ,GRASS,GHOST,species_1013_0.png,1
+1014,0,조타구,Okidogi,イイネイヌ,POISON,FIGHTING,species_1014_0.png,0
+1015,0,이야후,Munkidori,マシマシラ,POISON,PSYCHIC,species_1015_0.png,0
+1016,0,기로치,Fezandipiti,キチキギス,POISON,FAIRY,species_1016_0.png,0
+1017,0,오거폰,Ogerpon,オーガポン,GRASS,,species_1017_0.png,0
+1018,0,브리두라스,Archaludon,ブリジュラス,STEEL,DRAGON,species_1018_0.png,1
+1019,0,과미드라,Hydrapple,カミツオロチ,GRASS,DRAGON,species_1019_0.png,1
+1020,0,꿰뚫는화염,Gouging Fire,ウガツホムラ,FIRE,DRAGON,species_1020_0.png,0
+1021,0,날뛰는우레,Raging Bolt,タケルライコ,ELECTRIC,DRAGON,species_1021_0.png,0
+1022,0,무쇠암석,Iron Boulder,テツノイワオ,ROCK,PSYCHIC,species_1022_0.png,0
+1023,0,무쇠감투,Iron Crown,テツノカシラ,STEEL,PSYCHIC,species_1023_0.png,0
+1024,0,테라파고스,Terapagos,テラパゴス,NORMAL,,species_1024_0.png,0
+1025,0,복숭악동,Pecharunt,モモワロウ,POISON,GHOST,species_1025_0.png,0

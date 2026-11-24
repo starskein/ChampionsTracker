@@ -17,6 +17,7 @@ data class StatsUiState(
     val wins: Int = 0,
     val losses: Int = 0,
     val speciesCount: Int = 0,
+    val currentPoolCount: Int = 0,
 ) {
     val winRatePercent: Int
         get() {
@@ -40,6 +41,7 @@ class StatsViewModel @Inject constructor(
             wins = matches.count { it.result == BattleResult.WIN },
             losses = matches.count { it.result == BattleResult.LOSE },
             speciesCount = species.size,
+            currentPoolCount = species.count { it.inCurrentPool },
         )
     }.stateIn(
         scope = viewModelScope,
