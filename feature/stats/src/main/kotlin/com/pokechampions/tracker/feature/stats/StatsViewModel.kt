@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokechampions.tracker.core.data.repository.MatchRepository
 import com.pokechampions.tracker.core.data.repository.SpeciesRepository
+import com.pokechampions.tracker.core.data.repository.UserPreferencesRepository
+import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,10 +14,30 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+data class OpponentUsageItem(
+    val speciesId: Int,
+    val formId: Int,
+    val displayName: String,
+    val encounters: Int,
+    val winRatePercent: Int,
+)
+
+data class FormatRecord(
+    val wins: Int = 0,
+    val losses: Int = 0,
+) {
+    val total: Int get() = wins + losses
+    val winRatePercent: Int get() = if (total == 0) 0 else (wins * 100) / total
+}
+
 data class StatsUiState(
     val totalMatches: Int = 0,
     val wins: Int = 0,
     val losses: Int = 0,
+    val recentForm: List<BattleResult> = emptyList(),
+    val singleRecord: FormatRecord = FormatRecord(),
+    val doubleRecord: FormatRecord = FormatRecord(),
+    val opponentUsage: List<OpponentUsageItem> = emptyList(),
     val speciesCount: Int = 0,
     val currentPoolCount: Int = 0,
 ) {
@@ -30,18 +52,48 @@ data class StatsUiState(
 class StatsViewModel @Inject constructor(
     matchRepository: MatchRepository,
     speciesRepository: SpeciesRepository,
+    preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<StatsUiState> = combine(
         matchRepository.observeMatches(),
+        matchRepository.observeOpponentUsage(),
         speciesRepository.observeAllSpecies(),
-    ) { matches, species ->
+        preferencesRepository.userPreferences,
+    ) { matches, usageRows, speciesList, prefs ->
+        val speciesMap = speciesList.associateBy { it.speciesId to it.formId }
+        val single = matches.filter { it.format == BattleFormat.SINGLE }
+        val double = matches.filter { it.format == BattleFormat.DOUBLE }
+
+        val topUsage = usageRows.take(TOP_OPPONENT_LIMIT).map { row ->
+            val name = speciesMap[row.speciesId to row.formId]
+                ?.localizedName(prefs.gameLanguage)
+                ?: "#${row.speciesId}"
+            OpponentUsageItem(
+                speciesId = row.speciesId,
+                formId = row.formId,
+                displayName = name,
+                encounters = row.encounters,
+                winRatePercent = (row.winRate * 100).toInt(),
+            )
+        }
+
         StatsUiState(
             totalMatches = matches.size,
             wins = matches.count { it.result == BattleResult.WIN },
             losses = matches.count { it.result == BattleResult.LOSE },
-            speciesCount = species.size,
-            currentPoolCount = species.count { it.inCurrentPool },
+            recentForm = matches.take(RECENT_FORM_LIMIT).map { it.result },
+            singleRecord = FormatRecord(
+                wins = single.count { it.result == BattleResult.WIN },
+                losses = single.count { it.result == BattleResult.LOSE },
+            ),
+            doubleRecord = FormatRecord(
+                wins = double.count { it.result == BattleResult.WIN },
+                losses = double.count { it.result == BattleResult.LOSE },
+            ),
+            opponentUsage = topUsage,
+            speciesCount = speciesList.size,
+            currentPoolCount = speciesList.count { it.inCurrentPool },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -51,5 +103,7 @@ class StatsViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val RECENT_FORM_LIMIT = 10
+        const val TOP_OPPONENT_LIMIT = 10
     }
 }

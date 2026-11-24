@@ -690,10 +690,10 @@ gantt
 - [x] 실제 `samples/` 11장 기반 **JVM 회귀 테스트 세트** (`SampleRegressionTest`, 100% 통과)
 
 ### Phase 4 — 분석 & 출시 준비 (2주)
-- [ ] 통계: 전체/시즌/파티별 승률, 상대 포켓몬 사용률 Top N, 조우 시 승률
-- [ ] 전적 상세/수정/삭제, CSV·JSON 내보내기 & 가져오기
+- [x] 통계 대시보드: 전체 승률, 최근 10전 폼, 싱글/더블 포맷별 승률, 상대 포켓몬 조우 Top 10 & 조우 시 승률 (`feature:stats`)
+- [x] 전적 상세/수정(승패·포맷·상대 닉네임·메모)/삭제, SAF 기반 CSV·JSON 내보내기 & JSON 가져오기 (`feature:history`, `feature:settings`, `MatchBackupSerializer`)
 - [ ] 성능 프로파일링 (CPU/메모리/배터리), Baseline Profile
-- [ ] 개인정보처리방침, 스토어 등록 자료, 내부 테스트 트랙 배포
+- [x] 개인정보처리방침(`docs/PRIVACY_POLICY.md`), 스토어 등록 자료 초안(`docs/PLAY_STORE_LISTING.md`) *(내부 테스트 트랙 배포는 릴리스 서명 키 구성 후 진행)*
 
 ### Phase 5 — 확장 (이후)
 - [ ] 선출(3/6) 자동 인식, 배틀 로그(턴 요약)

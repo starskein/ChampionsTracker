@@ -15,6 +15,7 @@ interface MatchRepository {
     fun observeMatch(matchId: Long): Flow<Match?>
     fun observeOpponentUsage(seasonId: Long? = null): Flow<List<OpponentUsageStat>>
     suspend fun saveMatch(match: Match): Long
+    suspend fun importMatches(matches: List<Match>): Int
     suspend fun updateMatch(match: Match)
     suspend fun deleteMatch(matchId: Long)
 }
@@ -38,6 +39,15 @@ class DefaultMatchRepository @Inject constructor(
             match = match.toEntity(),
             opponents = match.opponents.map { it.toEntity() },
         )
+
+    override suspend fun importMatches(matches: List<Match>): Int {
+        var imported = 0
+        matches.forEach { match ->
+            val insertedId = saveMatch(match.copy(id = 0))
+            if (insertedId != -1L) imported++
+        }
+        return imported
+    }
 
     override suspend fun updateMatch(match: Match) {
         matchDao.updateMatch(match.toEntity())

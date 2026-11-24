@@ -1,5 +1,7 @@
 package com.pokechampions.tracker.feature.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,15 +10,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,12 +36,50 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+    val backupStatus by viewModel.backupStatus.collectAsStateWithLifecycle()
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportCsv { content ->
+                context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+            }
+        }
+    }
+
+    val exportJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportJson { content ->
+                context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+            }
+        }
+    }
+
+    val importJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            if (content != null) {
+                viewModel.importJson(content)
+            }
+        }
+    }
+
     SettingsScreen(
         preferences = preferences,
+        backupStatus = backupStatus,
         onSelectLanguage = viewModel::setGameLanguage,
         onSelectRoiProfile = viewModel::setRoiProfile,
         onToggleDebugSnapshots = viewModel::setSaveDebugSnapshots,
+        onExportCsv = { exportCsvLauncher.launch("poke_champions_matches.csv") },
+        onExportJson = { exportJsonLauncher.launch("poke_champions_backup.json") },
+        onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "text/plain")) },
         modifier = modifier,
     )
 }
@@ -43,14 +87,19 @@ fun SettingsRoute(
 @Composable
 fun SettingsScreen(
     preferences: UserPreferences,
+    backupStatus: String?,
     onSelectLanguage: (GameLanguage) -> Unit,
     onSelectRoiProfile: (RoiProfileType) -> Unit,
     onToggleDebugSnapshots: (Boolean) -> Unit,
+    onExportCsv: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -104,6 +153,13 @@ fun SettingsScreen(
             }
         }
 
+        BackupSectionCard(
+            backupStatus = backupStatus,
+            onExportCsv = onExportCsv,
+            onExportJson = onExportJson,
+            onImportJson = onImportJson,
+        )
+
         Card(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -119,7 +175,7 @@ fun SettingsScreen(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "인식 신뢰도가 낮은 프레임의 ROI 크롭 이미지를 저장합니다",
+                        text = "캡처된 프레임을 갤러리에 저장해 인식 정확도 개선에 활용합니다",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -127,6 +183,50 @@ fun SettingsScreen(
                 Switch(
                     checked = preferences.saveDebugSnapshots,
                     onCheckedChange = onToggleDebugSnapshots,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupSectionCard(
+    backupStatus: String?,
+    onExportCsv: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "전적 백업 · 내보내기",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "모든 전적 데이터는 기기 내부에만 저장됩니다. CSV 또는 JSON으로 직접 백업·복원할 수 있습니다.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f)) {
+                    Text("CSV 내보내기")
+                }
+                OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+                    Text("JSON 백업")
+                }
+            }
+            OutlinedButton(onClick = onImportJson, modifier = Modifier.fillMaxWidth()) {
+                Text("JSON 백업 가져오기 (중복 자동 제외)")
+            }
+            if (backupStatus != null) {
+                Text(
+                    text = backupStatus,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }

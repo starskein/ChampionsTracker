@@ -1,5 +1,6 @@
 package com.pokechampions.tracker.feature.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,14 +12,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +36,7 @@ import com.pokechampions.tracker.core.designsystem.component.EmptyStateBox
 import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
 import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
 import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
+import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
 import com.pokechampions.tracker.core.model.Match
 import java.text.SimpleDateFormat
@@ -45,6 +53,7 @@ fun HistoryRoute(
         uiState = uiState,
         onRecordManual = viewModel::recordManualResult,
         onToggleResult = viewModel::toggleMatchResult,
+        onUpdateMatch = viewModel::updateMatch,
         onDeleteMatch = viewModel::deleteMatch,
         modifier = modifier,
     )
@@ -55,9 +64,12 @@ fun HistoryScreen(
     uiState: HistoryUiState,
     onRecordManual: (BattleResult) -> Unit,
     onToggleResult: (Match) -> Unit,
+    onUpdateMatch: (Match) -> Unit,
     onDeleteMatch: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editingMatch by remember { mutableStateOf<Match?>(null) }
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -92,6 +104,8 @@ fun HistoryScreen(
                 items(uiState.matches, key = { it.id }) { match ->
                     MatchHistoryCard(
                         match = match,
+                        speciesNames = uiState.speciesNames,
+                        onEdit = { editingMatch = match },
                         onToggleResult = { onToggleResult(match) },
                         onDelete = { onDeleteMatch(match.id) },
                     )
@@ -99,11 +113,24 @@ fun HistoryScreen(
             }
         }
     }
+
+    editingMatch?.let { match ->
+        MatchEditDialog(
+            match = match,
+            onDismiss = { editingMatch = null },
+            onSave = { updated ->
+                onUpdateMatch(updated)
+                editingMatch = null
+            },
+        )
+    }
 }
 
 @Composable
 private fun MatchHistoryCard(
     match: Match,
+    speciesNames: Map<Pair<Int, Int>, String>,
+    onEdit: () -> Unit,
     onToggleResult: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -114,8 +141,15 @@ private fun MatchHistoryCard(
     }
     val needsReview = !match.manuallyEdited && match.recognitionConfidence < 0.85f
     val dateFormat = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault())
+    val opponentSummary = match.opponents
+        .mapNotNull { speciesNames[it.speciesId to it.formId] }
+        .joinToString(", ")
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEdit),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -155,6 +189,20 @@ private fun MatchHistoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (opponentSummary.isNotBlank()) {
+                    Text(
+                        text = "상대: $opponentSummary",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (!match.memo.isNullOrBlank()) {
+                    Text(
+                        text = match.memo.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
             Row {
                 TextButton(onClick = onToggleResult) {
@@ -166,4 +214,78 @@ private fun MatchHistoryCard(
             }
         }
     }
+}
+
+@Composable
+private fun MatchEditDialog(
+    match: Match,
+    onDismiss: () -> Unit,
+    onSave: (Match) -> Unit,
+) {
+    var selectedResult by remember(match.id) { mutableStateOf(match.result) }
+    var selectedFormat by remember(match.id) { mutableStateOf(match.format) }
+    var opponentName by remember(match.id) { mutableStateOf(match.opponentName.orEmpty()) }
+    var memo by remember(match.id) { mutableStateOf(match.memo.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("전적 수정") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(BattleResult.WIN, BattleResult.LOSE, BattleResult.DRAW).forEach { res ->
+                        FilterChip(
+                            selected = selectedResult == res,
+                            onClick = { selectedResult = res },
+                            label = { Text(res.name) },
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BattleFormat.entries.forEach { fmt ->
+                        FilterChip(
+                            selected = selectedFormat == fmt,
+                            onClick = { selectedFormat = fmt },
+                            label = { Text(fmt.name) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = opponentName,
+                    onValueChange = { opponentName = it },
+                    label = { Text("상대 닉네임 (선택)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = memo,
+                    onValueChange = { memo = it },
+                    label = { Text("메모 (선출, 특이사항 등)") },
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(
+                        match.copy(
+                            result = selectedResult,
+                            format = selectedFormat,
+                            opponentName = opponentName.trim().ifBlank { null },
+                            memo = memo.trim().ifBlank { null },
+                        )
+                    )
+                },
+            ) {
+                Text("저장")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("취소")
+            }
+        },
+    )
 }
