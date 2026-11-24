@@ -28,12 +28,20 @@ data class NormalizedRoi(
     )
 }
 
+data class OpponentSlotRoi(
+    val icon: NormalizedRoi,
+    val type1: NormalizedRoi,
+    val type2: NormalizedRoi,
+)
+
 data class RoiProfile(
     val type: RoiProfileType,
     val teamPreviewLeftParty: NormalizedRoi,
     val teamPreviewRightParty: NormalizedRoi,
     val myPartyTextArea: NormalizedRoi,
+    val myPartyIconSlots: List<NormalizedRoi>,
     val opponentSlots: List<NormalizedRoi>,
+    val opponentSlotRois: List<OpponentSlotRoi>,
     val battleActionButtons: NormalizedRoi,
     val battleOpponentName: NormalizedRoi,
     val resultLeftBanner: NormalizedRoi,
@@ -49,8 +57,19 @@ object RoiProfiles {
         teamPreviewLeftParty = NormalizedRoi(0.18f, 0.15f, 0.32f, 0.82f),
         teamPreviewRightParty = NormalizedRoi(0.75f, 0.15f, 0.87f, 0.82f),
         myPartyTextArea = NormalizedRoi(0.135f, 0.14f, 0.295f, 0.84f),
+        myPartyIconSlots = List(6) { i ->
+            NormalizedRoi(0.296f, 0.145f + i * 0.116f, 0.348f, 0.238f + i * 0.116f)
+        },
         opponentSlots = List(6) { i ->
             NormalizedRoi(0.745f, 0.14f + i * 0.116f, 0.875f, 0.24f + i * 0.116f)
+        },
+        opponentSlotRois = List(6) { i ->
+            val yTop = 0.145f + i * 0.116f
+            OpponentSlotRoi(
+                icon = NormalizedRoi(0.768f, yTop, 0.825f, yTop + 0.095f),
+                type1 = NormalizedRoi(0.827f, 0.156f + i * 0.116f, 0.847f, 0.194f + i * 0.116f),
+                type2 = NormalizedRoi(0.848f, 0.156f + i * 0.116f, 0.868f, 0.194f + i * 0.116f),
+            )
         },
         battleActionButtons = NormalizedRoi(0.84f, 0.55f, 0.95f, 0.90f),
         battleOpponentName = NormalizedRoi(0.81f, 0.03f, 0.94f, 0.09f),
