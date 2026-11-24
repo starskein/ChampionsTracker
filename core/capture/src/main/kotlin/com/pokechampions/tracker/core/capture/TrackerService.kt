@@ -1,4 +1,4 @@
-package com.pokechampions.tracker.capture
+package com.pokechampions.tracker.core.capture
 
 import android.app.Activity
 import android.app.Notification
@@ -24,25 +24,22 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.DisplayMetrics
-import android.util.Log
 import android.view.Display
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
-import com.pokechampions.tracker.MainActivity
-import com.pokechampions.tracker.R
+import com.pokechampions.tracker.core.designsystem.R as DesignR
+import timber.log.Timber
 
 /**
- * Phase 0 PoC: MediaProjection으로 화면을 캡처해 게임 화면이 정상적으로 찍히는지(`FLAG_SECURE` 여부) 검증하고,
- * 이후 ROI/템플릿 설계에 쓸 샘플 프레임을 수집하는 포그라운드 서비스.
+ * MediaProjection 화면 캡처 포그라운드 서비스 (Android 14+ 규칙 준수).
  *
- * README 3.2 "핵심 구현 규칙 (Android 14+ 대응)"을 따릅니다.
- * 1. `getMediaProjection()` 호출 **전에** `startForeground(type = mediaProjection)`
- * 2. `createVirtualDisplay()` **전에** `registerCallback()`
- * 3. 동의 토큰은 1회성 → 세션마다 새로 동의를 받고, 시스템 재시작([START_NOT_STICKY])하지 않음
- * 4. `createVirtualDisplay()`는 1회만, 회전/크기 변경은 [VirtualDisplay.resize]로 처리
+ * 1. `getMediaProjection()` 호출 전 `startForeground(type = mediaProjection)`
+ * 2. `createVirtualDisplay()` 전 `registerCallback()`
+ * 3. 동의 토큰 1회성 → `START_NOT_STICKY`
+ * 4. `createVirtualDisplay()` 1회 생성, 회전/해상도 변경은 `VirtualDisplay.resize()`
  * 5. `onStop()`에서 자원 해제
  *
- * 프레임은 [ANALYZE_INTERVAL_MS]마다 1장만 분석하고, 직전 저장 프레임과 다를 때만 저장합니다.
+ * 상태별 적응형 FPS는 [AdaptiveFpsPolicy]를 따릅니다.
  */
 class TrackerService : Service() {
 
@@ -52,7 +49,6 @@ class TrackerService : Service() {
     private lateinit var frameStore: FrameStore
     private lateinit var notificationManager: NotificationManager
 
-    // 아래 필드는 모두 captureThread에서만 접근
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
@@ -61,17 +57,16 @@ class TrackerService : Service() {
     private var densityDpi = 0
     private var lastAnalyzedAt = 0L
     private var lastSavedSignature: IntArray? = null
+    private var saveSnapshots = false
 
     @Volatile private var started = false
 
     private val projectionCallback = object : MediaProjection.Callback() {
-        /** 사용자가 상태 표시줄 칩/시스템 UI에서 공유를 중지한 경우 */
         override fun onStop() {
-            Log.i(TAG, "MediaProjection stopped by system/user")
+            Timber.i("MediaProjection stopped by system/user")
             stopSelf()
         }
 
-        /** Android 14+: 캡처 대상 크기 변경(회전 등) 알림. 낮은 버전에서는 호출되지 않음 */
         override fun onCapturedContentResize(width: Int, height: Int) {
             resizeCapture(width, height)
         }
@@ -91,22 +86,22 @@ class TrackerService : Service() {
             ACTION_STOP -> stopSelf()
             else -> stopSelf()
         }
-        // 동의 토큰은 재사용할 수 없으므로 시스템에 의한 재시작은 의미가 없음 (규칙 3)
         return START_NOT_STICKY
     }
 
     private fun handleStart(intent: Intent) {
         if (started) {
-            Log.w(TAG, "Capture already running; ignoring duplicate start")
+            Timber.w("Capture already running; ignoring duplicate start")
             return
         }
-        // 규칙 1: getMediaProjection() 전에 mediaProjection 타입으로 포그라운드 승격
         startAsForeground()
 
         val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
         val data = IntentCompat.getParcelableExtra(intent, EXTRA_RESULT_DATA, Intent::class.java)
+        saveSnapshots = intent.getBooleanExtra(EXTRA_SAVE_SNAPSHOTS, false)
+
         if (resultCode != Activity.RESULT_OK || data == null) {
-            Log.w(TAG, "Missing or denied projection consent")
+            Timber.w("Missing or denied projection consent")
             stopSelf()
             return
         }
@@ -114,7 +109,7 @@ class TrackerService : Service() {
         val manager = getSystemService(MediaProjectionManager::class.java)
         val mediaProjection = manager.getMediaProjection(resultCode, data)
         if (mediaProjection == null) {
-            Log.e(TAG, "getMediaProjection returned null")
+            Timber.e("getMediaProjection returned null")
             stopSelf()
             return
         }
@@ -124,7 +119,6 @@ class TrackerService : Service() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Android 14+는 onCapturedContentResize로 처리 (규칙 4)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val metrics = realDisplayMetrics()
             captureHandler.post { resizeCapture(metrics.widthPixels, metrics.heightPixels) }
@@ -133,12 +127,10 @@ class TrackerService : Service() {
 
     override fun onDestroy() {
         captureHandler.post { releaseCapture() }
-        captureThread.quitSafely() // 대기 중인 releaseCapture()까지 처리 후 종료
+        captureThread.quitSafely()
         CaptureSession.onStopped()
         super.onDestroy()
     }
-
-    // region Capture (captureThread)
 
     private fun startCapture(mediaProjection: MediaProjection) {
         val metrics = realDisplayMetrics()
@@ -147,19 +139,22 @@ class TrackerService : Service() {
         densityDpi = metrics.densityDpi
 
         projection = mediaProjection
-        // 규칙 2: createVirtualDisplay() 전에 콜백 등록 (미등록 시 Android 14+에서 예외)
         mediaProjection.registerCallback(projectionCallback, captureHandler)
 
         val reader = createImageReader(captureWidth, captureHeight)
         imageReader = reader
         virtualDisplay = mediaProjection.createVirtualDisplay(
             VIRTUAL_DISPLAY_NAME,
-            captureWidth, captureHeight, densityDpi,
+            captureWidth,
+            captureHeight,
+            densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            reader.surface, null, captureHandler
+            reader.surface,
+            null,
+            captureHandler,
         )
         CaptureSession.onStarted(captureWidth, captureHeight)
-        Log.i(TAG, "Capture started: ${captureWidth}x$captureHeight @${densityDpi}dpi")
+        Timber.i("Capture started: %dx%d @%ddpi", captureWidth, captureHeight, densityDpi)
     }
 
     private fun createImageReader(width: Int, height: Int): ImageReader =
@@ -182,17 +177,17 @@ class TrackerService : Service() {
 
         captureWidth = width
         captureHeight = height
-        lastSavedSignature = null // 해상도가 바뀌면 직후 프레임은 항상 저장
+        lastSavedSignature = null
         CaptureSession.onResized(width, height)
-        Log.i(TAG, "Capture resized: ${width}x$height")
+        Timber.i("Capture resized: %dx%d", width, height)
     }
 
     private fun onImageAvailable(reader: ImageReader) {
-        // 최신 프레임만 가져오고 나머지는 버림 (README 3.2 conflate)
         val image = reader.acquireLatestImage() ?: return
+        val intervalMs = AdaptiveFpsPolicy.intervalMs(CaptureSession.stats.value.screenState)
         val bitmap = image.use {
             val now = SystemClock.elapsedRealtime()
-            if (now - lastAnalyzedAt < ANALYZE_INTERVAL_MS) return
+            if (now - lastAnalyzedAt < intervalMs) return
             lastAnalyzedAt = now
             it.toBitmap()
         }
@@ -205,10 +200,11 @@ class TrackerService : Service() {
 
     private fun processFrame(frame: Bitmap) {
         val analysis = FrameAnalyzer.analyze(frame)
-        val savedName = if (FrameAnalyzer.isDuplicate(lastSavedSignature, analysis.signature)) {
-            null
-        } else {
+        val shouldSave = saveSnapshots && !FrameAnalyzer.isDuplicate(lastSavedSignature, analysis.signature)
+        val savedName = if (shouldSave) {
             frameStore.save(frame)?.also { lastSavedSignature = analysis.signature }
+        } else {
+            null
         }
         CaptureSession.onFrameProcessed(analysis.isBlack, savedName)
         updateNotification()
@@ -220,14 +216,13 @@ class TrackerService : Service() {
         imageReader?.close()
         imageReader = null
         projection?.let {
-            it.unregisterCallback(projectionCallback) // stop()이 onStop()을 다시 부르지 않도록 먼저 해제
+            it.unregisterCallback(projectionCallback)
             it.stop()
         }
         projection = null
-        Log.i(TAG, "Capture released")
+        Timber.i("Capture released")
     }
 
-    /** RGBA_8888 [Image] → [Bitmap]. 행 끝 패딩(rowStride > width * pixelStride)을 잘라냄 */
     private fun Image.toBitmap(): Bitmap {
         val plane = planes[0]
         val pixelStride = plane.pixelStride
@@ -238,9 +233,6 @@ class TrackerService : Service() {
         return Bitmap.createBitmap(padded, 0, 0, width, height).also { padded.recycle() }
     }
 
-    // endregion
-
-    /** 시스템 바를 포함한 실제 디스플레이 크기 (Service는 시각적 컨텍스트가 아니므로 DisplayManager 사용) */
     private fun realDisplayMetrics(): DisplayMetrics {
         val display = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
         return DisplayMetrics().also {
@@ -248,8 +240,6 @@ class TrackerService : Service() {
             display.getRealMetrics(it)
         }
     }
-
-    // region Foreground notification
 
     private fun startAsForeground() {
         createNotificationChannel()
@@ -263,7 +253,12 @@ class TrackerService : Service() {
 
     private fun updateNotification() {
         val stats = CaptureSession.stats.value
-        val text = getString(R.string.capture_stats, stats.analyzedFrames, stats.savedFrames, stats.blackFrames)
+        val text = getString(
+            R.string.capture_notification_stats,
+            stats.screenState.labelKo,
+            stats.analyzedFrames,
+            stats.savedFrames,
+        )
         notificationManager.notify(NOTIFICATION_ID, buildNotification(text))
     }
 
@@ -271,7 +266,7 @@ class TrackerService : Service() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.capture_channel_name),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = getString(R.string.capture_channel_description)
             setShowBadge(false)
@@ -280,24 +275,28 @@ class TrackerService : Service() {
     }
 
     private fun buildNotification(text: String): Notification {
-        val openAppIntent = PendingIntent.getActivity(
-            this,
-            REQUEST_OPEN_APP,
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        val openAppIntent = launchIntent?.let {
+            PendingIntent.getActivity(
+                this,
+                REQUEST_OPEN_APP,
+                it,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        }
         val stopPendingIntent = PendingIntent.getService(
             this,
             REQUEST_STOP,
             stopIntent(this),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tracker)
+            .setSmallIcon(DesignR.drawable.ic_stat_tracker)
             .setContentTitle(getString(R.string.capture_notification_title))
             .setContentText(text)
-            .setContentIntent(openAppIntent)
+            .apply { if (openAppIntent != null) setContentIntent(openAppIntent) }
             .addAction(0, getString(R.string.capture_notification_action_stop), stopPendingIntent)
             .setOngoing(true)
             .setSilent(true)
@@ -307,32 +306,30 @@ class TrackerService : Service() {
             .build()
     }
 
-    // endregion
-
     companion object {
-        private const val TAG = "TrackerService"
         private const val CHANNEL_ID = "capture_service"
-        private const val NOTIFICATION_ID = 1002 // OverlayService(1001)와 겹치지 않게
+        private const val NOTIFICATION_ID = 1002
         private const val REQUEST_OPEN_APP = 10
         private const val REQUEST_STOP = 11
-
         private const val VIRTUAL_DISPLAY_NAME = "PokeTracker"
         private const val MAX_IMAGES = 2
 
-        /** 샘플 수집용 분석 주기. README의 적응형 FPS(1~4fps)는 Phase 3에서 도입 */
-        const val ANALYZE_INTERVAL_MS = 2_000L
-
-        private const val ACTION_START = "com.pokechampions.tracker.capture.action.START"
-        private const val ACTION_STOP = "com.pokechampions.tracker.capture.action.STOP"
+        private const val ACTION_START = "com.pokechampions.tracker.core.capture.action.START"
+        private const val ACTION_STOP = "com.pokechampions.tracker.core.capture.action.STOP"
         private const val EXTRA_RESULT_CODE = "result_code"
         private const val EXTRA_RESULT_DATA = "result_data"
+        private const val EXTRA_SAVE_SNAPSHOTS = "save_snapshots"
 
-        /** MediaProjection 동의 결과를 담아 서비스를 시작하는 Intent (startForegroundService로 실행) */
-        fun startIntent(context: Context, resultCode: Int, data: Intent): Intent =
-            Intent(context, TrackerService::class.java)
-                .setAction(ACTION_START)
-                .putExtra(EXTRA_RESULT_CODE, resultCode)
-                .putExtra(EXTRA_RESULT_DATA, data)
+        fun startIntent(
+            context: Context,
+            resultCode: Int,
+            data: Intent,
+            saveSnapshots: Boolean = false,
+        ): Intent = Intent(context, TrackerService::class.java)
+            .setAction(ACTION_START)
+            .putExtra(EXTRA_RESULT_CODE, resultCode)
+            .putExtra(EXTRA_RESULT_DATA, data)
+            .putExtra(EXTRA_SAVE_SNAPSHOTS, saveSnapshots)
 
         fun stopIntent(context: Context): Intent =
             Intent(context, TrackerService::class.java).setAction(ACTION_STOP)

@@ -28,6 +28,7 @@ class UserPreferencesDataSource @Inject constructor(
                 ?.let { name -> RoiProfileType.entries.firstOrNull { it.name == name } }
                 ?: RoiProfileType.AUTO,
             saveDebugSnapshots = prefs[KEY_SAVE_DEBUG_SNAPSHOTS] ?: false,
+            onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
         )
     }
 
@@ -55,11 +56,16 @@ class UserPreferencesDataSource @Inject constructor(
         dataStore.edit { it[KEY_SPECIES_SEED_VERSION] = version }
     }
 
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        dataStore.edit { it[KEY_ONBOARDING_COMPLETED] = completed }
+    }
+
     private companion object {
         val KEY_CAPTURE_FPS = intPreferencesKey("capture_fps")
         val KEY_GAME_LANGUAGE = stringPreferencesKey("game_language")
         val KEY_ROI_PROFILE = stringPreferencesKey("roi_profile")
         val KEY_SAVE_DEBUG_SNAPSHOTS = booleanPreferencesKey("save_debug_snapshots")
         val KEY_SPECIES_SEED_VERSION = intPreferencesKey("species_seed_version")
+        val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 }

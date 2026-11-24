@@ -1,0 +1,7 @@
+<resources>
+    <string name="overlay_channel_name">플로팅 위젯</string>
+    <string name="overlay_channel_description">게임 위에 플로팅 버블과 퀵패널을 표시할 때 실행되는 알림</string>
+    <string name="overlay_notification_title">트래커 위젯 실행 중</string>
+    <string name="overlay_notification_text">버블을 탭해 오늘 전적을 확인하거나 수동 기록할 수 있어요</string>
+    <string name="overlay_notification_action_stop">중지</string>
+</resources>

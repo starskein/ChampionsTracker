@@ -1,41 +1,5 @@
 <resources>
     <string name="app_name">PokeChampions Tracker</string>
-
-    <!-- Home -->
-    <string name="home_subtitle">게임 위에 떠 있는 플로팅 위젯으로 배틀을 기록하세요</string>
-    <string name="home_status_running">플로팅 위젯 실행 중</string>
-    <string name="home_status_stopped">플로팅 위젯 꺼짐</string>
-    <string name="home_start_overlay">플로팅 위젯 시작</string>
-    <string name="home_stop_overlay">플로팅 위젯 중지</string>
-    <string name="home_overlay_permission_hint">시작하려면 \'다른 앱 위에 표시\' 권한이 필요해요</string>
     <string name="overlay_permission_denied">다른 앱 위에 표시 권한이 없어 위젯을 띄울 수 없어요</string>
-
-    <!-- Overlay -->
-    <string name="overlay_bubble_description">PokeChampions Tracker 플로팅 위젯</string>
-
-    <!-- Notification -->
-    <string name="overlay_channel_name">플로팅 위젯</string>
-    <string name="overlay_channel_description">플로팅 위젯이 실행 중일 때 표시되는 알림</string>
-    <string name="overlay_notification_title">트래커 위젯 실행 중</string>
-    <string name="overlay_notification_text">게임 화면 위에 위젯이 표시되고 있어요</string>
-    <string name="overlay_notification_action_stop">중지</string>
-
-    <!-- Capture PoC (Phase 0) -->
-    <string name="capture_section_title">Phase 0 · 화면 캡처 PoC</string>
-    <string name="capture_section_description">게임 화면이 정상적으로 캡처되는지 확인해요. 2초마다 화면을 분석하고, 변화가 있는 프레임만 PNG로 저장합니다.</string>
-    <string name="capture_start">화면 캡처 시작</string>
-    <string name="capture_stop">화면 캡처 중지</string>
     <string name="capture_permission_denied">화면 캡처가 허용되지 않았어요</string>
-    <string name="capture_stats">분석 %1$d · 저장 %2$d · 검은 화면 %3$d</string>
-    <string name="capture_resolution">캡처 해상도 %1$d × %2$d</string>
-    <string name="capture_verdict_ok">검은 화면이 감지되지 않았어요. 갤러리에서 게임 화면이 제대로 찍혔는지 확인하세요.</string>
-    <string name="capture_verdict_black">검은 화면이 %1$d장 감지됐어요. 게임 화면에서만 검게 나온다면 FLAG_SECURE가 적용된 것일 수 있어요.</string>
-    <string name="capture_save_location">저장 위치: %1$s</string>
-    <string name="capture_location_gallery">갤러리 › Pictures/PokeChampionsTracker</string>
-    <string name="capture_location_app_dir">Android/data/com.pokechampions.tracker/files/Pictures</string>
-    <string name="capture_channel_name">화면 캡처</string>
-    <string name="capture_channel_description">화면 캡처 PoC가 실행 중일 때 표시되는 알림</string>
-    <string name="capture_notification_title">화면 캡처 중</string>
-    <string name="capture_notification_text_idle">게임을 실행하면 2초마다 화면을 분석해요</string>
-    <string name="capture_notification_action_stop">중지</string>
 </resources>

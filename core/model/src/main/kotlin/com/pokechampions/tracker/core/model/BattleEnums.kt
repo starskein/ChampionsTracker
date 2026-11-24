@@ -23,6 +23,13 @@ enum class GameLanguage(val code: String, val displayName: String) {
     JAPANESE("ja", "日本語"),
 }
 
+enum class ScreenState(val labelKo: String, val targetFps: Int) {
+    IDLE("대기 중", 1),
+    TEAM_PREVIEW("팀 프리뷰", 4),
+    BATTLE("배틀 중", 1),
+    RESULT("결과 화면", 4),
+}
+
 enum class RoiProfileType(val label: String) {
     AUTO("자동 감지"),
     RATIO_20_9("20:9 (Galaxy S 시리즈 등)"),

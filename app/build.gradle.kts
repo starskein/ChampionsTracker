@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "com.pokechampions.tracker"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,6 +35,10 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
+    implementation(projects.core.capture)
+    implementation(projects.core.overlay)
+    implementation(projects.feature.onboarding)
+    implementation(projects.feature.tracker)
     implementation(projects.feature.history)
     implementation(projects.feature.stats)
     implementation(projects.feature.settings)

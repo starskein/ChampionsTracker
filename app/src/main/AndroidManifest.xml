@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 다른 앱(게임) 위에 플로팅 위젯을 그리기 위한 권한 (설정 화면에서 사용자가 직접 허용) -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-
-    <!-- 포그라운드 서비스 실행 권한 -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Android 14+(targetSdk 34+)에서는 서비스 타입별 권한이 추가로 필요 -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- 화면 캡처(MediaProjection)용 포그라운드 서비스 타입 권한 -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
-
     <!-- Android 13+에서 포그라운드 서비스 알림을 표시하기 위한 런타임 권한 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -33,25 +23,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!--
-            플로팅 위젯 전용 포그라운드 서비스.
-            화면 캡처(MediaProjection)는 아래 별도 TrackerService(type=mediaProjection)가 담당.
-        -->
-        <service
-            android:name=".overlay.OverlayService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Floating overlay widget that shows battle tracking status above the game" />
-        </service>
-
-        <!-- Phase 0 PoC: 게임 화면 캡처 가능 여부(FLAG_SECURE) 검증 + 샘플 프레임 수집 -->
-        <service
-            android:name=".capture.TrackerService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
     </application>
 
 </manifest>

@@ -676,10 +676,10 @@ gantt
 - [x] GitHub Actions: lint, detekt, unit test, assembleDebug (`.github/workflows/android-ci.yml`)
 
 ### Phase 2 — 캡처 & 오버레이 (2주)
-- [ ] 온보딩: 오버레이/알림 권한 안내 플로우
-- [ ] `TrackerService` (Android 14+ 규칙 준수), 적응형 FPS `FrameSource`
-- [ ] 플로팅 버블 (드래그, 가장자리 스냅, 상태 색상), 퀵패널
-- [ ] 수동 승/패 기록 → **이 시점에서 이미 "반자동 트래커"로 사용 가능**
+- [x] 온보딩: 오버레이/알림 권한 안내 플로우 (`feature:onboarding`)
+- [x] `TrackerService` (Android 14+ 규칙 준수), 적응형 FPS `FrameSource` (`core:capture`)
+- [x] 플로팅 버블 (드래그, 가장자리 스냅, 상태 색상), 퀵패널 (`core:overlay`, ComposeView)
+- [x] 수동 승/패 기록 → **이 시점에서 이미 "반자동 트래커"로 사용 가능** (`OverlayService` 퀵패널 & `feature:tracker`)
 
 ### Phase 3 — 인식 파이프라인 (3~4주)
 - [ ] 해상도 정규화 + ROI 프로필 + 캘리브레이션 디버그 화면

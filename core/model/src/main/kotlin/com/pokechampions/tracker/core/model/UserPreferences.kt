@@ -5,6 +5,7 @@ data class UserPreferences(
     val gameLanguage: GameLanguage = GameLanguage.KOREAN,
     val roiProfile: RoiProfileType = RoiProfileType.AUTO,
     val saveDebugSnapshots: Boolean = false,
+    val onboardingCompleted: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CAPTURE_FPS = 2

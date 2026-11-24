@@ -14,6 +14,7 @@ interface UserPreferencesRepository {
     suspend fun setGameLanguage(language: GameLanguage)
     suspend fun setRoiProfile(profile: RoiProfileType)
     suspend fun setSaveDebugSnapshots(enabled: Boolean)
+    suspend fun setOnboardingCompleted(completed: Boolean)
 }
 
 @Singleton
@@ -31,4 +32,7 @@ class DefaultUserPreferencesRepository @Inject constructor(
 
     override suspend fun setSaveDebugSnapshots(enabled: Boolean) =
         dataSource.setSaveDebugSnapshots(enabled)
+
+    override suspend fun setOnboardingCompleted(completed: Boolean) =
+        dataSource.setOnboardingCompleted(completed)
 }

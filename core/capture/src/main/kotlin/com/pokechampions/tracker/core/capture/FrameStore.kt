@@ -1,4 +1,4 @@
-package com.pokechampions.tracker.capture
+package com.pokechampions.tracker.core.capture
 
 import android.content.ContentValues
 import android.content.Context
@@ -6,9 +6,8 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.util.Log
 import androidx.annotation.RequiresApi
-import com.pokechampions.tracker.R
+import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -16,17 +15,14 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 캡처 프레임을 PNG로 저장합니다.
- *
- * - Android 10+: MediaStore `Pictures/PokeChampionsTracker` → 갤러리에서 바로 확인 가능, 권한 불필요
- * - Android 8~9: 앱 전용 외부 저장소 (`WRITE_EXTERNAL_STORAGE` 권한을 피하기 위함)
- *   → `adb pull /sdcard/Android/data/com.pokechampions.tracker/files/Pictures`
+ * 디버그 스냅샷/샘플 프레임을 PNG로 저장합니다.
+ * - Android 10+: MediaStore `Pictures/PokeChampionsTracker`
+ * - Android 8~9: 앱 전용 외부 저장소
  */
 class FrameStore(private val context: Context) {
 
     private val nameFormat = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US)
 
-    /** @return 저장된 파일 이름, 실패 시 null (저장 실패가 캡처 세션을 중단시키지 않도록 예외를 삼킴) */
     fun save(frame: Bitmap): String? {
         val name = "pct_${nameFormat.format(Date())}.png"
         return try {
@@ -34,7 +30,7 @@ class FrameStore(private val context: Context) {
             else saveToAppDirectory(frame, name)
             name
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to save frame $name", e)
+            Timber.e(e, "Failed to save frame %s", name)
             null
         }
     }
@@ -57,7 +53,7 @@ class FrameStore(private val context: Context) {
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
         } catch (e: Exception) {
-            resolver.delete(uri, null, null) // 반쯤 쓰인 항목이 갤러리에 남지 않도록 정리
+            resolver.delete(uri, null, null)
             throw e
         }
     }
@@ -69,7 +65,6 @@ class FrameStore(private val context: Context) {
     }
 
     companion object {
-        private const val TAG = "FrameStore"
         const val ALBUM_NAME = "PokeChampionsTracker"
 
         fun locationLabel(context: Context): String = context.getString(
