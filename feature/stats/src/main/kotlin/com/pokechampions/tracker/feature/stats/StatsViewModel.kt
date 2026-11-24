@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pokechampions.tracker.core.data.repository.MatchRepository
 import com.pokechampions.tracker.core.data.repository.SpeciesRepository
+import com.pokechampions.tracker.core.data.repository.TeamRepository
 import com.pokechampions.tracker.core.data.repository.UserPreferencesRepository
 import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
@@ -13,6 +14,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+
+data class TeamWinRateItem(
+    val teamId: Long,
+    val teamName: String,
+    val wins: Int,
+    val losses: Int,
+) {
+    val total: Int get() = wins + losses
+    val winRatePercent: Int get() = if (total == 0) 0 else (wins * 100) / total
+}
 
 data class OpponentUsageItem(
     val speciesId: Int,
@@ -37,6 +48,7 @@ data class StatsUiState(
     val recentForm: List<BattleResult> = emptyList(),
     val singleRecord: FormatRecord = FormatRecord(),
     val doubleRecord: FormatRecord = FormatRecord(),
+    val teamWinRates: List<TeamWinRateItem> = emptyList(),
     val opponentUsage: List<OpponentUsageItem> = emptyList(),
     val speciesCount: Int = 0,
     val currentPoolCount: Int = 0,
@@ -52,6 +64,7 @@ data class StatsUiState(
 class StatsViewModel @Inject constructor(
     matchRepository: MatchRepository,
     speciesRepository: SpeciesRepository,
+    teamRepository: TeamRepository,
     preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
@@ -59,11 +72,22 @@ class StatsViewModel @Inject constructor(
         matchRepository.observeMatches(),
         matchRepository.observeOpponentUsage(),
         speciesRepository.observeAllSpecies(),
+        teamRepository.observeActiveTeams(),
         preferencesRepository.userPreferences,
-    ) { matches, usageRows, speciesList, prefs ->
+    ) { matches, usageRows, speciesList, teams, prefs ->
         val speciesMap = speciesList.associateBy { it.speciesId to it.formId }
         val single = matches.filter { it.format == BattleFormat.SINGLE }
         val double = matches.filter { it.format == BattleFormat.DOUBLE }
+
+        val teamStats = teams.map { team ->
+            val teamMatches = matches.filter { it.myTeamId == team.id }
+            TeamWinRateItem(
+                teamId = team.id,
+                teamName = team.name,
+                wins = teamMatches.count { it.result == BattleResult.WIN },
+                losses = teamMatches.count { it.result == BattleResult.LOSE },
+            )
+        }
 
         val topUsage = usageRows.take(TOP_OPPONENT_LIMIT).map { row ->
             val name = speciesMap[row.speciesId to row.formId]
@@ -91,6 +115,7 @@ class StatsViewModel @Inject constructor(
                 wins = double.count { it.result == BattleResult.WIN },
                 losses = double.count { it.result == BattleResult.LOSE },
             ),
+            teamWinRates = teamStats,
             opponentUsage = topUsage,
             speciesCount = speciesList.size,
             currentPoolCount = speciesList.count { it.inCurrentPool },

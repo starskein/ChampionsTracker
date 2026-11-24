@@ -43,6 +43,7 @@ import com.pokechampions.tracker.feature.history.HistoryRoute
 import com.pokechampions.tracker.feature.onboarding.OnboardingRoute
 import com.pokechampions.tracker.feature.settings.SettingsRoute
 import com.pokechampions.tracker.feature.stats.StatsRoute
+import com.pokechampions.tracker.feature.team.TeamRoute
 import com.pokechampions.tracker.feature.tracker.TrackerRoute
 import com.pokechampions.tracker.navigation.AppDestination
 import dagger.hilt.android.AndroidEntryPoint
@@ -231,6 +232,7 @@ private fun MainAppScaffold(
                     onOpenOnboarding = onOpenOnboarding,
                 )
             }
+            composable(AppDestination.TEAM.route) { TeamRoute() }
             composable(AppDestination.HISTORY.route) { HistoryRoute() }
             composable(AppDestination.STATS.route) { StatsRoute() }
             composable(AppDestination.SETTINGS.route) { SettingsRoute() }

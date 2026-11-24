@@ -63,6 +63,9 @@ fun StatsScreen(
 
         OverallSummaryCard(uiState = uiState)
         FormatBreakdownCard(single = uiState.singleRecord, double = uiState.doubleRecord)
+        if (uiState.teamWinRates.isNotEmpty()) {
+            TeamWinRateCard(teams = uiState.teamWinRates)
+        }
         OpponentUsageCard(items = uiState.opponentUsage)
 
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -172,6 +175,38 @@ private fun FormatRow(label: String, record: FormatRecord) {
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
+    }
+}
+
+@Composable
+private fun TeamWinRateCard(teams: List<TeamWinRateItem>) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = "내 파티별 승률",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(8.dp))
+            teams.forEachIndexed { index, team ->
+                if (index > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = team.teamName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = "${team.wins}승 ${team.losses}패 (${team.winRatePercent}%)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

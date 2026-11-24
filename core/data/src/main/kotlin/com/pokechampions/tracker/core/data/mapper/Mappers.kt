@@ -3,9 +3,14 @@ package com.pokechampions.tracker.core.data.mapper
 import com.pokechampions.tracker.core.database.dao.OpponentUsageRow
 import com.pokechampions.tracker.core.database.entity.MatchEntity
 import com.pokechampions.tracker.core.database.entity.MatchWithOpponents
+import com.pokechampions.tracker.core.database.entity.MyTeamEntity
+import com.pokechampions.tracker.core.database.entity.MyTeamMemberEntity
+import com.pokechampions.tracker.core.database.entity.MyTeamWithMembers
 import com.pokechampions.tracker.core.database.entity.OpponentPokemonEntity
 import com.pokechampions.tracker.core.database.entity.PokemonSpeciesEntity
 import com.pokechampions.tracker.core.model.Match
+import com.pokechampions.tracker.core.model.MyTeam
+import com.pokechampions.tracker.core.model.MyTeamMember
 import com.pokechampions.tracker.core.model.OpponentPokemon
 import com.pokechampions.tracker.core.model.OpponentUsageStat
 import com.pokechampions.tracker.core.model.PokemonSpecies
@@ -81,4 +86,39 @@ fun OpponentUsageRow.toDomain(): OpponentUsageStat = OpponentUsageStat(
     formId = formId,
     encounters = encounters,
     winRate = winRate,
+)
+
+fun MyTeamWithMembers.toDomain(): MyTeam = MyTeam(
+    id = team.id,
+    name = team.name,
+    createdAt = team.createdAt,
+    archived = team.archived,
+    members = members.sortedBy { it.slot }.map { it.toDomain() },
+)
+
+fun MyTeamMemberEntity.toDomain(): MyTeamMember = MyTeamMember(
+    id = id,
+    teamId = teamId,
+    slot = slot,
+    speciesId = speciesId,
+    formId = formId,
+    item = item,
+    ability = ability,
+)
+
+fun MyTeam.toEntity(): MyTeamEntity = MyTeamEntity(
+    id = id,
+    name = name,
+    createdAt = createdAt,
+    archived = archived,
+)
+
+fun MyTeamMember.toEntity(teamId: Long = this.teamId): MyTeamMemberEntity = MyTeamMemberEntity(
+    id = id,
+    teamId = teamId,
+    slot = slot,
+    speciesId = speciesId,
+    formId = formId,
+    item = item,
+    ability = ability,
 )

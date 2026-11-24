@@ -13,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -36,7 +37,7 @@ data class TrackerUiState(
 @HiltViewModel
 class TrackerViewModel @Inject constructor(
     private val matchRepository: MatchRepository,
-    preferencesRepository: UserPreferencesRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<TrackerUiState> = combine(
@@ -63,9 +64,11 @@ class TrackerViewModel @Inject constructor(
     fun recordManualResult(result: BattleResult) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
+            val activeTeamId = preferencesRepository.userPreferences.first().activeTeamId
             matchRepository.saveMatch(
                 Match(
                     sessionUuid = UUID.randomUUID().toString(),
+                    myTeamId = activeTeamId,
                     result = result,
                     startedAt = now,
                     endedAt = now,

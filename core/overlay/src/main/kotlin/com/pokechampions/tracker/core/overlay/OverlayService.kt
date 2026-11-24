@@ -26,6 +26,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.pokechampions.tracker.core.capture.CaptureSession
 import com.pokechampions.tracker.core.data.repository.MatchRepository
+import com.pokechampions.tracker.core.data.repository.UserPreferencesRepository
 import com.pokechampions.tracker.core.designsystem.R as DesignR
 import com.pokechampions.tracker.core.designsystem.theme.PokeChampionsTrackerTheme
 import com.pokechampions.tracker.core.model.BattleResult
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -59,6 +61,7 @@ import kotlin.math.roundToInt
 class OverlayService : Service() {
 
     @Inject lateinit var matchRepository: MatchRepository
+    @Inject lateinit var preferencesRepository: UserPreferencesRepository
 
     private lateinit var windowManager: WindowManager
     private lateinit var layoutParams: WindowManager.LayoutParams
@@ -203,9 +206,11 @@ class OverlayService : Service() {
     private fun recordManualResult(result: BattleResult) {
         serviceScope.launch {
             val now = System.currentTimeMillis()
+            val activeTeamId = preferencesRepository.userPreferences.first().activeTeamId
             matchRepository.saveMatch(
                 Match(
                     sessionUuid = UUID.randomUUID().toString(),
+                    myTeamId = activeTeamId,
                     result = result,
                     startedAt = now,
                     endedAt = now,

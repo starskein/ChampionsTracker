@@ -15,6 +15,7 @@ interface UserPreferencesRepository {
     suspend fun setRoiProfile(profile: RoiProfileType)
     suspend fun setSaveDebugSnapshots(enabled: Boolean)
     suspend fun setOnboardingCompleted(completed: Boolean)
+    suspend fun setActiveTeamId(teamId: Long?)
 }
 
 @Singleton
@@ -35,4 +36,7 @@ class DefaultUserPreferencesRepository @Inject constructor(
 
     override suspend fun setOnboardingCompleted(completed: Boolean) =
         dataSource.setOnboardingCompleted(completed)
+
+    override suspend fun setActiveTeamId(teamId: Long?) =
+        dataSource.setActiveTeamId(teamId)
 }

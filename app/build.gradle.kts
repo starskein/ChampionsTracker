@@ -42,6 +42,7 @@ dependencies {
     implementation(projects.feature.tracker)
     implementation(projects.feature.history)
     implementation(projects.feature.stats)
+    implementation(projects.feature.team)
     implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)

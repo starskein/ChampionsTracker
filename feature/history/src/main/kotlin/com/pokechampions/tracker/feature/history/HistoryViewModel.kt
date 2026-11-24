@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -25,7 +26,7 @@ data class HistoryUiState(
 class HistoryViewModel @Inject constructor(
     private val matchRepository: MatchRepository,
     speciesRepository: SpeciesRepository,
-    preferencesRepository: UserPreferencesRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<HistoryUiState> = combine(
@@ -46,9 +47,11 @@ class HistoryViewModel @Inject constructor(
     fun recordManualResult(result: BattleResult) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
+            val activeTeamId = preferencesRepository.userPreferences.first().activeTeamId
             matchRepository.saveMatch(
                 Match(
                     sessionUuid = UUID.randomUUID().toString(),
+                    myTeamId = activeTeamId,
                     result = result,
                     startedAt = now,
                     endedAt = now,

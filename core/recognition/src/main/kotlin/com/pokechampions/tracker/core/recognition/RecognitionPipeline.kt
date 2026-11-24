@@ -92,6 +92,7 @@ class RecognitionPipeline @Inject constructor(
         val matchId = matchRepository.saveMatch(
             Match(
                 sessionUuid = completed.sessionUuid,
+                myTeamId = prefs.activeTeamId,
                 result = completed.result,
                 format = completed.format,
                 startedAt = completed.startedAt,

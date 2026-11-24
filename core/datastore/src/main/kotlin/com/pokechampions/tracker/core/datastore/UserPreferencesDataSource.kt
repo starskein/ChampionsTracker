@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.pokechampions.tracker.core.model.GameLanguage
 import com.pokechampions.tracker.core.model.RoiProfileType
@@ -29,6 +30,7 @@ class UserPreferencesDataSource @Inject constructor(
                 ?: RoiProfileType.AUTO,
             saveDebugSnapshots = prefs[KEY_SAVE_DEBUG_SNAPSHOTS] ?: false,
             onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
+            activeTeamId = prefs[KEY_ACTIVE_TEAM_ID],
         )
     }
 
@@ -60,6 +62,12 @@ class UserPreferencesDataSource @Inject constructor(
         dataStore.edit { it[KEY_ONBOARDING_COMPLETED] = completed }
     }
 
+    suspend fun setActiveTeamId(teamId: Long?) {
+        dataStore.edit { prefs ->
+            if (teamId == null) prefs.remove(KEY_ACTIVE_TEAM_ID) else prefs[KEY_ACTIVE_TEAM_ID] = teamId
+        }
+    }
+
     private companion object {
         val KEY_CAPTURE_FPS = intPreferencesKey("capture_fps")
         val KEY_GAME_LANGUAGE = stringPreferencesKey("game_language")
@@ -67,5 +75,6 @@ class UserPreferencesDataSource @Inject constructor(
         val KEY_SAVE_DEBUG_SNAPSHOTS = booleanPreferencesKey("save_debug_snapshots")
         val KEY_SPECIES_SEED_VERSION = intPreferencesKey("species_seed_version")
         val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val KEY_ACTIVE_TEAM_ID = longPreferencesKey("active_team_id")
     }
 }
