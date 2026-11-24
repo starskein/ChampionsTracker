@@ -17,6 +17,8 @@ data class StateMachineConfig(
     val resultCooldownMs: Long = 10_000L,
     /** 승패 확정 최소 투표 프레임 수 */
     val minResultVotes: Int = 2,
+    /** RESULT 오탐 시 다른 화면이 연속 감지되면 이전 상태로 복귀할 프레임 수 */
+    val resultExitFrames: Int = 3,
 )
 
 data class MatchCompletedEvent(
@@ -38,8 +40,8 @@ data class StateUpdate(
  * `IDLE → TEAM_PREVIEW → BATTLE → RESULT → IDLE` 배틀 상태 머신 (README 4.6).
  *
  * - 연속 N프레임 디바운싱으로 단일 오탐 차단
- * - 배틀 컷신 중 `IDLE` 프레임이 들어와도 [StateMachineConfig.battleTimeoutMs] 동안 `BATTLE` 유지
- * - `RESULT`에서 다중 프레임 투표로 승패 확정 후 UUID 1회 발행 + 쿨다운
+ * - RESULT 진입은 유효한 승/패 예측(WIN/LOSE)이 동반될 때만 허용하며, 오탐 시 이전 상태로 자동 복귀
+ * - 새 TEAM_PREVIEW 진입 시(IDLE 또는 BATTLE에서) 항상 새 매치 세션 초기화
  */
 class BattleStateMachine(
     private val config: StateMachineConfig = StateMachineConfig(),
@@ -47,6 +49,8 @@ class BattleStateMachine(
     var currentState: ScreenState = ScreenState.IDLE
         private set
 
+    private var stateBeforeResult: ScreenState = ScreenState.IDLE
+    private var nonResultStreak = 0
     private var pendingState: ScreenState? = null
     private var pendingCount = 0
     private var lastActiveAt = 0L
@@ -73,7 +77,8 @@ class BattleStateMachine(
             lastActiveAt = timestampMs
         }
         return when {
-            currentState == ScreenState.RESULT -> handleResultState(timestampMs, resultPrediction)
+            currentState == ScreenState.RESULT ->
+                handleResultState(detectedState, timestampMs, resultPrediction)
             detectedState == ScreenState.IDLE -> handleIdleFrame(timestampMs)
             isInResultCooldown(detectedState, timestampMs) -> StateUpdate(currentState)
             else -> handleStateTransition(detectedState, timestampMs, resultPrediction)
@@ -81,9 +86,24 @@ class BattleStateMachine(
     }
 
     private fun handleResultState(
+        detectedState: ScreenState,
         timestampMs: Long,
         resultPrediction: ResultPrediction?,
     ): StateUpdate {
+        if (detectedState != ScreenState.RESULT) {
+            nonResultStreak++
+            if (nonResultStreak >= config.resultExitFrames) {
+                // RESULT 오탐 또는 결과 화면 이탈 시 이전 상태(BATTLE/IDLE)로 복귀
+                resultVotes.clear()
+                nonResultStreak = 0
+                currentState = stateBeforeResult
+                lastActiveAt = timestampMs
+                resetPending()
+            }
+            return StateUpdate(currentState)
+        }
+
+        nonResultStreak = 0
         if (resultPrediction != null && resultPrediction.result != BattleResult.UNKNOWN) {
             resultVotes.add(resultPrediction)
         }
@@ -117,7 +137,9 @@ class BattleStateMachine(
         timestampMs: Long,
         resultPrediction: ResultPrediction?,
     ): StateUpdate {
-        if (detectedState == currentState) {
+        val isUnconfirmedResult = detectedState == ScreenState.RESULT &&
+            (resultPrediction == null || resultPrediction.result == BattleResult.UNKNOWN)
+        if (detectedState == currentState || isUnconfirmedResult) {
             resetPending()
             return StateUpdate(currentState)
         }
@@ -135,7 +157,7 @@ class BattleStateMachine(
         if (pendingCount >= config.requiredConsecutiveFrames) {
             transitionTo(detectedState, timestampMs)
             if (currentState == ScreenState.RESULT) {
-                return handleResultState(timestampMs, resultPrediction)
+                return handleResultState(detectedState, timestampMs, resultPrediction)
             }
         }
         return StateUpdate(currentState)
@@ -143,6 +165,8 @@ class BattleStateMachine(
 
     fun reset() {
         currentState = ScreenState.IDLE
+        stateBeforeResult = ScreenState.IDLE
+        nonResultStreak = 0
         resetPending()
         resultVotes.clear()
         detectedOpponents.clear()
@@ -157,10 +181,13 @@ class BattleStateMachine(
     }
 
     private fun transitionTo(next: ScreenState, timestampMs: Long) {
-        if (currentState == ScreenState.IDLE && next != ScreenState.IDLE) {
+        if (next == ScreenState.RESULT) {
+            stateBeforeResult = currentState
+            nonResultStreak = 0
+            resultVotes.clear()
+        } else if (next == ScreenState.TEAM_PREVIEW || (currentState == ScreenState.IDLE && next != ScreenState.IDLE)) {
             currentSessionUuid = UUID.randomUUID().toString()
             matchStartedAt = timestampMs
-            // 새 TEAM_PREVIEW 시작 시에만 이전 상대 파티 초기화 (IDLE → RESULT 복구 시에는 유지)
             if (next == ScreenState.TEAM_PREVIEW) {
                 detectedOpponents.clear()
             }

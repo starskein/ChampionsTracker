@@ -40,6 +40,40 @@ class BattleStateMachineTest {
     }
 
     @Test
+    fun `rejects RESULT entry with UNKNOWN prediction and exits false RESULT back to BATTLE`() {
+        val sm = BattleStateMachine(
+            StateMachineConfig(requiredConsecutiveFrames = 2, minResultVotes = 2, resultExitFrames = 2)
+        )
+        // Enter BATTLE
+        sm.onFrame(ScreenState.BATTLE, 1_000L)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.BATTLE, 2_000L).currentState)
+
+        // RESULT with UNKNOWN prediction must not enter RESULT
+        val unknown = ResultPrediction(BattleResult.UNKNOWN, 0f)
+        sm.onFrame(ScreenState.RESULT, 3_000L, unknown)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.RESULT, 4_000L, unknown).currentState)
+
+        // Even if RESULT is entered on a 1-vote blip, consecutive non-RESULT frames recover back to BATTLE
+        val singleWin = ResultPrediction(BattleResult.WIN, 0.8f)
+        sm.onFrame(ScreenState.RESULT, 5_000L, singleWin)
+        assertEquals(ScreenState.RESULT, sm.onFrame(ScreenState.RESULT, 6_000L, singleWin).currentState)
+        sm.onFrame(ScreenState.BATTLE, 7_000L)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.BATTLE, 8_000L).currentState)
+    }
+
+    @Test
+    fun `resets match session when transitioning from BATTLE to new TEAM_PREVIEW`() {
+        val sm = BattleStateMachine(StateMachineConfig(requiredConsecutiveFrames = 2, minResultVotes = 2))
+        sm.onFrame(ScreenState.BATTLE, 1_000L)
+        sm.onFrame(ScreenState.BATTLE, 2_000L)
+        assertEquals(ScreenState.BATTLE, sm.currentState)
+
+        // Starting a new match from false BATTLE must transition cleanly to TEAM_PREVIEW
+        sm.onFrame(ScreenState.TEAM_PREVIEW, 3_000L)
+        assertEquals(ScreenState.TEAM_PREVIEW, sm.onFrame(ScreenState.TEAM_PREVIEW, 4_000L).currentState)
+    }
+
+    @Test
     fun `parses WIN and LOSE keywords and rejects ambiguous text`() {
         assertEquals(BattleResult.WIN, ResultTextParser.parse("WIN")?.result)
         assertEquals(BattleResult.LOSE, ResultTextParser.parse("LOSE")?.result)

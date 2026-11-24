@@ -9,21 +9,27 @@ data class ClassificationResult(
 )
 
 /**
- * 초저비용(<5ms) ROI 색상 비율 기반 화면 분류기.
+ * 초저비용(<5ms) 복합 ROI 구조 기반 화면 분류기.
  *
- * Phase 0 실기기 샘플(2400×1080)에서 검증된 특징:
- * - RESULT: 좌하단 파란 닉네임 배너(B >= 0.70) + 우하단 빨간 닉네임 배너(R >= 0.70)
+ * Phase 0 실기기 샘플(2400×1080) 실측 검증 기준:
+ * - RESULT: 좌하단 파란 배너(B >= 0.80) + 우하단 빨간 배너(R >= 0.80) + 화면 정중앙 검은 세로 분할선(>= 0.90)
  * - TEAM_PREVIEW: 좌측 파란 파티(B >= 0.40) + 우측 빨간 파티(R >= 0.35)
- * - BATTLE: 우하단 커맨드 버튼 영역(B >= 0.42)
+ * - BATTLE: 우하단 파란 액션 버튼(B >= 0.40) + 우상단 상대 포켓몬 빨간 이름 바(R >= 0.50)
  */
 object ScreenClassifier {
 
     private const val GRID_SAMPLES = 12
-    private const val RESULT_BANNER_MIN = 0.70f
+    private const val RESULT_BANNER_MIN = 0.80f
+    private const val RESULT_OPPOSITE_MAX = 0.05f
+    private const val RESULT_CENTER_DIVIDER_MIN = 0.90f
     private const val TP_LEFT_BLUE_MIN = 0.40f
     private const val TP_RIGHT_RED_MIN = 0.35f
     private const val TP_OPPOSITE_MAX = 0.18f
-    private const val BATTLE_BUTTON_BLUE_MIN = 0.42f
+    private const val BATTLE_BUTTON_BLUE_MIN = 0.40f
+    private const val BATTLE_OPP_BAR_RED_MIN = 0.50f
+    private const val DIVIDER_SAMPLES = 40
+    private const val DIVIDER_DARK_LUMA = 35
+    private const val DIVIDER_HALF_WIDTH_PX = 3
 
     fun classify(
         image: RgbImage,
@@ -34,7 +40,11 @@ object ScreenClassifier {
 
         val resLeft = measureColorRatios(image, profile.resultLeftBanner.toPixelRect(bounds))
         val resRight = measureColorRatios(image, profile.resultRightBanner.toPixelRect(bounds))
-        if (resLeft.blueRatio >= RESULT_BANNER_MIN && resRight.redRatio >= RESULT_BANNER_MIN) {
+        val isResultBanners = resLeft.blueRatio >= RESULT_BANNER_MIN &&
+            resLeft.redRatio <= RESULT_OPPOSITE_MAX &&
+            resRight.redRatio >= RESULT_BANNER_MIN &&
+            resRight.blueRatio <= RESULT_OPPOSITE_MAX
+        if (isResultBanners && measureCenterDividerRatio(image, bounds) >= RESULT_CENTER_DIVIDER_MIN) {
             val conf = ((resLeft.blueRatio + resRight.redRatio) / 2f).coerceIn(0f, 1f)
             return ClassificationResult(ScreenState.RESULT, conf)
         }
@@ -49,8 +59,10 @@ object ScreenClassifier {
         }
 
         val battleBtn = measureColorRatios(image, profile.battleActionButtons.toPixelRect(bounds))
-        if (battleBtn.blueRatio >= BATTLE_BUTTON_BLUE_MIN) {
-            return ClassificationResult(ScreenState.BATTLE, battleBtn.blueRatio.coerceIn(0f, 1f))
+        val oppTopBar = measureColorRatios(image, profile.battleOpponentName.toPixelRect(bounds))
+        if (battleBtn.blueRatio >= BATTLE_BUTTON_BLUE_MIN && oppTopBar.redRatio >= BATTLE_OPP_BAR_RED_MIN) {
+            val conf = ((battleBtn.blueRatio + oppTopBar.redRatio) / 2f).coerceIn(0f, 1f)
+            return ClassificationResult(ScreenState.BATTLE, conf)
         }
 
         return ClassificationResult(ScreenState.IDLE, 0f)
@@ -90,5 +102,23 @@ object ScreenClassifier {
             redRatio = red.toFloat() / total,
             goldRatio = gold.toFloat() / total,
         )
+    }
+
+    /** 결과 화면 정중앙(x = 0.50)을 가로지르는 검은 세로 분할선 비율 측정 */
+    internal fun measureCenterDividerRatio(image: RgbImage, bounds: PixelRect): Float {
+        if (bounds.width <= 10 || bounds.height <= 10) return 0f
+        val centerX = bounds.left + bounds.width / 2
+        var darkCount = 0
+
+        for (i in 0 until DIVIDER_SAMPLES) {
+            val y = bounds.top + ((0.05f + 0.90f * i / DIVIDER_SAMPLES) * bounds.height).toInt()
+            var minLuma = 255
+            for (dx in -DIVIDER_HALF_WIDTH_PX..DIVIDER_HALF_WIDTH_PX) {
+                val luma = rgbLuma(image.getRgb(centerX + dx, y))
+                if (luma < minLuma) minLuma = luma
+            }
+            if (minLuma < DIVIDER_DARK_LUMA) darkCount++
+        }
+        return darkCount.toFloat() / DIVIDER_SAMPLES
     }
 }
