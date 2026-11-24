@@ -32,6 +32,7 @@ data class RoiProfile(
     val type: RoiProfileType,
     val teamPreviewLeftParty: NormalizedRoi,
     val teamPreviewRightParty: NormalizedRoi,
+    val myPartyTextArea: NormalizedRoi,
     val opponentSlots: List<NormalizedRoi>,
     val battleActionButtons: NormalizedRoi,
     val battleOpponentName: NormalizedRoi,
@@ -47,6 +48,7 @@ object RoiProfiles {
         type = RoiProfileType.RATIO_20_9,
         teamPreviewLeftParty = NormalizedRoi(0.18f, 0.15f, 0.32f, 0.82f),
         teamPreviewRightParty = NormalizedRoi(0.75f, 0.15f, 0.87f, 0.82f),
+        myPartyTextArea = NormalizedRoi(0.135f, 0.14f, 0.295f, 0.84f),
         opponentSlots = List(6) { i ->
             NormalizedRoi(0.745f, 0.14f + i * 0.116f, 0.875f, 0.24f + i * 0.116f)
         },
@@ -61,6 +63,7 @@ object RoiProfiles {
         type = RoiProfileType.RATIO_16_9,
         teamPreviewLeftParty = NormalizedRoi(0.12f, 0.15f, 0.30f, 0.82f),
         teamPreviewRightParty = NormalizedRoi(0.72f, 0.15f, 0.88f, 0.82f),
+        myPartyTextArea = NormalizedRoi(0.08f, 0.14f, 0.26f, 0.84f),
     )
 
     fun resolve(preferred: RoiProfileType, width: Int, height: Int): RoiProfile = when (preferred) {

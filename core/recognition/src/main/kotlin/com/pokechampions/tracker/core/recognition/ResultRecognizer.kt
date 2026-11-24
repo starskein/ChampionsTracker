@@ -6,6 +6,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.pokechampions.tracker.core.model.BattleResult
+import com.pokechampions.tracker.core.model.GameLanguage
 import kotlinx.coroutines.tasks.await
 import timber.log.Timber
 import javax.inject.Inject
@@ -102,6 +103,28 @@ class MlKitResultRecognizer @Inject constructor() {
         } catch (e: Exception) {
             Timber.w(e, "ML Kit pokemon name OCR failed")
             null
+        } finally {
+            cropped.recycle()
+        }
+    }
+
+    suspend fun recognizeLines(
+        frame: Bitmap,
+        rect: PixelRect,
+        language: GameLanguage,
+    ): List<String> {
+        val cropped = cropSafely(frame, rect) ?: return emptyList()
+        val recognizer = if (language == GameLanguage.ENGLISH) latinRecognizer else koreanRecognizer
+        return try {
+            val visionText = recognizer.process(InputImage.fromBitmap(cropped, 0)).await()
+            visionText.textBlocks
+                .flatMap { it.lines }
+                .sortedBy { it.boundingBox?.top ?: Int.MAX_VALUE }
+                .map { it.text.trim() }
+                .filter { it.isNotEmpty() }
+        } catch (e: Exception) {
+            Timber.w(e, "ML Kit multi-line OCR failed")
+            emptyList()
         } finally {
             cropped.recycle()
         }
