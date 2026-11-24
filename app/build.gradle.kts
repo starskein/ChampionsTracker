@@ -36,6 +36,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.core.capture)
+    implementation(projects.core.recognition)
     implementation(projects.core.overlay)
     implementation(projects.feature.onboarding)
     implementation(projects.feature.tracker)

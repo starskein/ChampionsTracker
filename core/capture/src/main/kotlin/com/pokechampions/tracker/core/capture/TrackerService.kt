@@ -128,6 +128,7 @@ class TrackerService : Service() {
     override fun onDestroy() {
         captureHandler.post { releaseCapture() }
         captureThread.quitSafely()
+        CapturePipelineBridge.processor?.onSessionStopped()
         CaptureSession.onStopped()
         super.onDestroy()
     }
@@ -200,6 +201,9 @@ class TrackerService : Service() {
 
     private fun processFrame(frame: Bitmap) {
         val analysis = FrameAnalyzer.analyze(frame)
+        if (!analysis.isBlack) {
+            CapturePipelineBridge.processor?.onFrame(frame, System.currentTimeMillis())
+        }
         val shouldSave = saveSnapshots && !FrameAnalyzer.isDuplicate(lastSavedSignature, analysis.signature)
         val savedName = if (shouldSave) {
             frameStore.save(frame)?.also { lastSavedSignature = analysis.signature }

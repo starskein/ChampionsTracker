@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokechampions.tracker.core.model.GameLanguage
+import com.pokechampions.tracker.core.model.RoiProfileType
 import com.pokechampions.tracker.core.model.UserPreferences
 
 @Composable
@@ -33,6 +34,7 @@ fun SettingsRoute(
     SettingsScreen(
         preferences = preferences,
         onSelectLanguage = viewModel::setGameLanguage,
+        onSelectRoiProfile = viewModel::setRoiProfile,
         onToggleDebugSnapshots = viewModel::setSaveDebugSnapshots,
         modifier = modifier,
     )
@@ -42,6 +44,7 @@ fun SettingsRoute(
 fun SettingsScreen(
     preferences: UserPreferences,
     onSelectLanguage: (GameLanguage) -> Unit,
+    onSelectRoiProfile: (RoiProfileType) -> Unit,
     onToggleDebugSnapshots: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -71,6 +74,30 @@ fun SettingsScreen(
                             selected = preferences.gameLanguage == lang,
                             onClick = { onSelectLanguage(lang) },
                             label = { Text(lang.displayName) },
+                        )
+                    }
+                }
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    text = "화면 비율 (ROI 프로필)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        RoiProfileType.AUTO,
+                        RoiProfileType.RATIO_20_9,
+                        RoiProfileType.RATIO_16_9,
+                    ).forEach { profile ->
+                        FilterChip(
+                            selected = preferences.roiProfile == profile,
+                            onClick = { onSelectRoiProfile(profile) },
+                            label = { Text(profile.label.substringBefore(" ")) },
                         )
                     }
                 }

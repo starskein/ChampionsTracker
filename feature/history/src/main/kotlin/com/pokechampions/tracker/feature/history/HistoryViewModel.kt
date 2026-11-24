@@ -46,6 +46,19 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
+    fun toggleMatchResult(match: Match) {
+        viewModelScope.launch {
+            val toggled = if (match.result == BattleResult.WIN) BattleResult.LOSE else BattleResult.WIN
+            matchRepository.updateMatch(
+                match.copy(
+                    result = toggled,
+                    manuallyEdited = true,
+                    recognitionConfidence = 1.0f,
+                )
+            )
+        }
+    }
+
     fun deleteMatch(matchId: Long) {
         viewModelScope.launch {
             matchRepository.deleteMatch(matchId)

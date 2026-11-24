@@ -44,6 +44,7 @@ fun HistoryRoute(
     HistoryScreen(
         uiState = uiState,
         onRecordManual = viewModel::recordManualResult,
+        onToggleResult = viewModel::toggleMatchResult,
         onDeleteMatch = viewModel::deleteMatch,
         modifier = modifier,
     )
@@ -53,6 +54,7 @@ fun HistoryRoute(
 fun HistoryScreen(
     uiState: HistoryUiState,
     onRecordManual: (BattleResult) -> Unit,
+    onToggleResult: (Match) -> Unit,
     onDeleteMatch: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,7 +90,11 @@ fun HistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(uiState.matches, key = { it.id }) { match ->
-                    MatchHistoryCard(match = match, onDelete = { onDeleteMatch(match.id) })
+                    MatchHistoryCard(
+                        match = match,
+                        onToggleResult = { onToggleResult(match) },
+                        onDelete = { onDeleteMatch(match.id) },
+                    )
                 }
             }
         }
@@ -98,6 +104,7 @@ fun HistoryScreen(
 @Composable
 private fun MatchHistoryCard(
     match: Match,
+    onToggleResult: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val resultColor = when (match.result) {
@@ -105,6 +112,7 @@ private fun MatchHistoryCard(
         BattleResult.LOSE -> StatusLoseRed
         BattleResult.DRAW, BattleResult.UNKNOWN -> StatusNeutralGray
     }
+    val needsReview = !match.manuallyEdited && match.recognitionConfidence < 0.85f
     val dateFormat = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault())
 
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -115,13 +123,32 @@ private fun MatchHistoryCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column {
-                Text(
-                    text = match.result.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = resultColor,
-                )
+            Column(Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = match.result.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = resultColor,
+                    )
+                    if (needsReview) {
+                        Text(
+                            text = "확인 필요 (${(match.recognitionConfidence * 100).toInt()}%)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    } else if (match.manuallyEdited) {
+                        Text(
+                            text = "수동",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "${match.format.name} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
@@ -129,8 +156,13 @@ private fun MatchHistoryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onDelete) {
-                Text("삭제")
+            Row {
+                TextButton(onClick = onToggleResult) {
+                    Text("승패 보정")
+                }
+                TextButton(onClick = onDelete) {
+                    Text("삭제")
+                }
             }
         }
     }

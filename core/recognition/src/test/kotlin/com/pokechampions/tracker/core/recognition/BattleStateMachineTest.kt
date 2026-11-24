@@ -1,0 +1,85 @@
+package com.pokechampions.tracker.core.recognition
+
+import com.pokechampions.tracker.core.model.BattleResult
+import com.pokechampions.tracker.core.model.GameLanguage
+import com.pokechampions.tracker.core.model.PokemonSpecies
+import com.pokechampions.tracker.core.model.ScreenState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BattleStateMachineTest {
+
+    @Test
+    fun `debounces noisy single-frame classification`() {
+        val sm = BattleStateMachine(StateMachineConfig(requiredConsecutiveFrames = 3))
+        assertEquals(ScreenState.IDLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 1_000L).currentState)
+        assertEquals(ScreenState.IDLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 2_000L).currentState)
+        assertEquals(ScreenState.TEAM_PREVIEW, sm.onFrame(ScreenState.TEAM_PREVIEW, 3_000L).currentState)
+    }
+
+    @Test
+    fun `prevents duplicate match save during cooldown`() {
+        val sm = BattleStateMachine(
+            StateMachineConfig(requiredConsecutiveFrames = 2, minResultVotes = 2, resultCooldownMs = 10_000L)
+        )
+        val win = ResultPrediction(BattleResult.WIN, 0.95f)
+        sm.onFrame(ScreenState.RESULT, 1_000L, win)
+        val first = sm.onFrame(ScreenState.RESULT, 2_000L, win)
+        // Enter RESULT on 2nd frame (1 vote), commit on 3rd frame (2nd vote)
+        val committed = first.completedMatch ?: sm.onFrame(ScreenState.RESULT, 3_000L, win).completedMatch
+        assertNotNull(committed)
+        assertEquals(BattleResult.WIN, committed?.result)
+
+        // Immediately sending more RESULT frames within cooldown must not trigger a second save
+        assertNull(sm.onFrame(ScreenState.RESULT, 4_000L, win).completedMatch)
+        assertNull(sm.onFrame(ScreenState.RESULT, 5_000L, win).completedMatch)
+        assertNull(sm.onFrame(ScreenState.RESULT, 6_000L, win).completedMatch)
+    }
+
+    @Test
+    fun `parses WIN and LOSE keywords and rejects ambiguous text`() {
+        assertEquals(BattleResult.WIN, ResultTextParser.parse("WIN")?.result)
+        assertEquals(BattleResult.LOSE, ResultTextParser.parse("LOSE")?.result)
+        assertNull(ResultTextParser.parse("WIN LOSE"))
+    }
+
+    @Test
+    fun `fuzzy matcher corrects minor OCR typo and prefers current pool`() {
+        val candidates = listOf(
+            PokemonSpecies(428, 0, "이어롭", "Lopunny", "ミミロップ", "NORMAL", null, "", inCurrentPool = true),
+            PokemonSpecies(260, 0, "대짱이", "Swampert", "ラグラージ", "WATER", "GROUND", "", inCurrentPool = true),
+        )
+        val matched = FuzzyNameMatcher.match("이어름", candidates, GameLanguage.KOREAN)
+        assertNotNull(matched)
+        assertEquals(428, matched?.species?.speciesId)
+        assertTrue((matched?.confidence ?: 0f) >= 0.65f)
+    }
+
+    @Test
+    fun `perceptual hash similarity is 1 for identical images and low for inverted images`() {
+        val gradient = object : RgbImage {
+            override val width = 18
+            override val height = 16
+            override fun getRgb(x: Int, y: Int): Int {
+                val v = (x * 14).coerceIn(0, 255)
+                return (v shl 16) or (v shl 8) or v
+            }
+        }
+        val inverted = object : RgbImage {
+            override val width = 18
+            override val height = 16
+            override fun getRgb(x: Int, y: Int): Int {
+                val v = (255 - x * 14).coerceIn(0, 255)
+                return (v shl 16) or (v shl 8) or v
+            }
+        }
+        val rect = PixelRect(0, 0, 18, 16)
+        val h1 = PerceptualHash.computeDHash(gradient, rect)
+        val h2 = PerceptualHash.computeDHash(inverted, rect)
+        assertEquals(1f, PerceptualHash.similarity(h1, h1))
+        assertTrue(PerceptualHash.similarity(h1, h2) < 0.2f)
+    }
+}

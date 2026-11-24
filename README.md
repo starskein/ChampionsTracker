@@ -682,12 +682,12 @@ gantt
 - [x] 수동 승/패 기록 → **이 시점에서 이미 "반자동 트래커"로 사용 가능** (`OverlayService` 퀵패널 & `feature:tracker`)
 
 ### Phase 3 — 인식 파이프라인 (3~4주)
-- [ ] 해상도 정규화 + ROI 프로필 + 캘리브레이션 디버그 화면
-- [ ] 화면 분류기 (히스토그램 + 템플릿) & `BattleStateMachine`
-- [ ] 승패 인식 (ML Kit OCR + 배너 템플릿, 다중 프레임 투표)
-- [ ] 상대 파티 인식 (pHash Top-K → 정밀 매칭, OCR 융합)
-- [ ] 신뢰도 기반 "확인 필요" UX + 수동 보정 시트
-- [ ] 샘플 이미지 기반 **회귀 테스트 세트** (정확도 목표: 승패 ≥ 99%, 포켓몬 Top-1 ≥ 95%)
+- [x] 해상도 정규화(`LetterboxDetector`) + ROI 프로필(`20:9` / `16:9` / 자동 감지) + 설정 프로필 선택
+- [x] 화면 분류기(`ScreenClassifier`) & `BattleStateMachine` (연속 N프레임 디바운싱, 컷신 타임아웃, 쿨다운 중복 방지)
+- [x] 승패 자동 인식 (ML Kit OCR v2 + 좌측 배너 시각 특징 융합, 다중 프레임 투표 → 자동 DB 저장)
+- [x] 포켓몬 식별 기반 (`PerceptualHash` dHash + `FuzzyNameMatcher` 배틀 중 우상단 OCR 교차 검증) *(아이콘 템플릿 해시 에셋팩은 추가 보강 예정)*
+- [x] 신뢰도 기반 "확인 필요" UX + 전적 승패 보정 액션 (`feature:history`)
+- [x] 실제 `samples/` 11장 기반 **JVM 회귀 테스트 세트** (`SampleRegressionTest`, 100% 통과)
 
 ### Phase 4 — 분석 & 출시 준비 (2주)
 - [ ] 통계: 전체/시즌/파티별 승률, 상대 포켓몬 사용률 Top N, 조우 시 승률
