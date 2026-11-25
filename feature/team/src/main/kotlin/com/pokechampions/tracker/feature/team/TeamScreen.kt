@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokechampions.tracker.core.designsystem.component.EmptyStateBox
+import com.pokechampions.tracker.core.designsystem.component.PokemonIcon
 import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
 import com.pokechampions.tracker.core.model.GameLanguage
 import com.pokechampions.tracker.core.model.PokemonSpecies
@@ -166,14 +167,25 @@ private fun TeamPresetCard(
                 )
             }
 
-            if (item.memberNames.isNotEmpty()) {
+            if (item.members.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    item.memberNames.forEach { memberName ->
-                        AssistChip(onClick = {}, label = { Text(memberName) })
+                    item.members.forEach { member ->
+                        AssistChip(
+                            onClick = {},
+                            leadingIcon = {
+                                PokemonIcon(
+                                    speciesId = member.speciesId,
+                                    formId = member.formId,
+                                    contentDescription = member.displayName,
+                                    size = 24.dp,
+                                )
+                            },
+                            label = { Text(member.displayName) },
+                        )
                     }
                 }
             }
@@ -240,6 +252,14 @@ private fun CreateTeamDialog(
                             FilterChip(
                                 selected = true,
                                 onClick = { selectedMembers.remove(species) },
+                                leadingIcon = {
+                                    PokemonIcon(
+                                        speciesId = species.speciesId,
+                                        formId = species.formId,
+                                        contentDescription = species.localizedName(language),
+                                        size = 22.dp,
+                                    )
+                                },
                                 label = { Text("${species.localizedName(language)} ×") },
                             )
                         }
@@ -259,24 +279,13 @@ private fun CreateTeamDialog(
                         val alreadySelected = selectedMembers.any {
                             it.speciesId == species.speciesId && it.formId == species.formId
                         }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = species.localizedName(language),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            TextButton(
-                                enabled = !alreadySelected && selectedMembers.size < 6,
-                                onClick = { selectedMembers.add(species) },
-                            ) {
-                                Text(if (alreadySelected) "선택됨" else "추가")
-                            }
-                        }
+                        SpeciesSearchRow(
+                            species = species,
+                            language = language,
+                            alreadySelected = alreadySelected,
+                            canAdd = !alreadySelected && selectedMembers.size < 6,
+                            onAdd = { selectedMembers.add(species) },
+                        )
                     }
                 }
             }
@@ -295,4 +304,40 @@ private fun CreateTeamDialog(
             }
         },
     )
+}
+
+@Composable
+private fun SpeciesSearchRow(
+    species: PokemonSpecies,
+    language: GameLanguage,
+    alreadySelected: Boolean,
+    canAdd: Boolean,
+    onAdd: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PokemonIcon(
+                speciesId = species.speciesId,
+                formId = species.formId,
+                contentDescription = species.localizedName(language),
+                size = 28.dp,
+            )
+            Text(
+                text = species.localizedName(language),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        TextButton(enabled = canAdd, onClick = onAdd) {
+            Text(if (alreadySelected) "선택됨" else "추가")
+        }
+    }
 }

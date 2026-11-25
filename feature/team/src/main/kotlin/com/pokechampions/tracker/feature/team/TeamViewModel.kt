@@ -20,9 +20,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class TeamMemberDisplay(
+    val speciesId: Int,
+    val formId: Int,
+    val displayName: String,
+)
+
 data class TeamCardItem(
     val team: MyTeam,
-    val memberNames: List<String>,
+    val members: List<TeamMemberDisplay>,
     val isActive: Boolean,
     val wins: Int,
     val losses: Int,
@@ -63,10 +69,14 @@ class TeamViewModel @Inject constructor(
             val teamMatches = matches.filter { it.myTeamId == team.id }
             TeamCardItem(
                 team = team,
-                memberNames = team.members.map { member ->
-                    speciesMap[member.speciesId to member.formId]
-                        ?.localizedName(prefs.gameLanguage)
-                        ?: "#${member.speciesId}"
+                members = team.members.map { member ->
+                    TeamMemberDisplay(
+                        speciesId = member.speciesId,
+                        formId = member.formId,
+                        displayName = speciesMap[member.speciesId to member.formId]
+                            ?.localizedName(prefs.gameLanguage)
+                            ?: "#${member.speciesId}",
+                    )
                 },
                 isActive = prefs.activeTeamId == team.id,
                 wins = teamMatches.count { it.result == BattleResult.WIN },

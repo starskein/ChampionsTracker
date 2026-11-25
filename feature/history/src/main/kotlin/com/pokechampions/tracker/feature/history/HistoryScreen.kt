@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokechampions.tracker.core.designsystem.component.EmptyStateBox
+import com.pokechampions.tracker.core.designsystem.component.PokemonIcon
 import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
 import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
 import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
@@ -142,14 +143,9 @@ private fun MatchHistoryCard(
     }
     val needsReview = !match.manuallyEdited && match.recognitionConfidence < 0.85f
     val dateFormat = SimpleDateFormat("MM/dd HH:mm", Locale.getDefault())
-    val opponentSummary = match.opponents
-        .mapNotNull { speciesNames[it.speciesId to it.formId] }
-        .joinToString(", ")
-    val myPicksSummary = match.picks
+    val myPicks = match.picks
         .filter { it.side == PickSide.MINE }
         .sortedBy { it.order }
-        .mapNotNull { speciesNames[it.speciesId to 0] }
-        .joinToString(" → ")
 
     Card(
         modifier = Modifier
@@ -195,22 +191,13 @@ private fun MatchHistoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (myPicksSummary.isNotBlank()) {
-                    Text(
-                        text = "내 선출: $myPicksSummary",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-                if (opponentSummary.isNotBlank()) {
-                    Text(
-                        text = "상대: $opponentSummary",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                MatchSpeciesIconsSection(
+                    myPicks = myPicks,
+                    opponents = match.opponents,
+                    speciesNames = speciesNames,
+                )
                 if (!match.memo.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         text = match.memo.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
@@ -225,6 +212,65 @@ private fun MatchHistoryCard(
                 TextButton(onClick = onDelete) {
                     Text("삭제")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchSpeciesIconsSection(
+    myPicks: List<com.pokechampions.tracker.core.model.MatchPick>,
+    opponents: List<com.pokechampions.tracker.core.model.OpponentPokemon>,
+    speciesNames: Map<Pair<Int, Int>, String>,
+) {
+    if (myPicks.isNotEmpty()) {
+        Spacer(Modifier.height(6.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "선출",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.SemiBold,
+            )
+            myPicks.forEachIndexed { idx, pick ->
+                if (idx > 0) {
+                    Text(
+                        text = "→",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                PokemonIcon(
+                    speciesId = pick.speciesId,
+                    formId = 0,
+                    contentDescription = speciesNames[pick.speciesId to 0].orEmpty(),
+                    size = 32.dp,
+                    badgeNumber = pick.order,
+                )
+            }
+        }
+    }
+    if (opponents.isNotEmpty()) {
+        Spacer(Modifier.height(4.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "상대",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            opponents.forEach { opp ->
+                PokemonIcon(
+                    speciesId = opp.speciesId,
+                    formId = opp.formId,
+                    contentDescription = speciesNames[opp.speciesId to opp.formId].orEmpty(),
+                    size = 28.dp,
+                )
             }
         }
     }

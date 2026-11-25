@@ -19,6 +19,7 @@ import javax.inject.Inject
 data class TeamWinRateItem(
     val teamId: Long,
     val teamName: String,
+    val members: List<Pair<Int, Int>>,
     val wins: Int,
     val losses: Int,
 ) {
@@ -86,6 +87,7 @@ class StatsViewModel @Inject constructor(
             TeamWinRateItem(
                 teamId = team.id,
                 teamName = team.name,
+                members = team.members.map { it.speciesId to it.formId },
                 wins = teamMatches.count { it.result == BattleResult.WIN },
                 losses = teamMatches.count { it.result == BattleResult.LOSE },
             )

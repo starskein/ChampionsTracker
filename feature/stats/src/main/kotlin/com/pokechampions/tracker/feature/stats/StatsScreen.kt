@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pokechampions.tracker.core.designsystem.component.PokemonIcon
 import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
 import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
 import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
@@ -193,20 +194,34 @@ private fun TeamWinRateCard(teams: List<TeamWinRateItem>) {
             Spacer(Modifier.height(8.dp))
             teams.forEachIndexed { index, team ->
                 if (index > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = team.teamName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(
-                        text = "${team.wins}승 ${team.losses}패 (${team.winRatePercent}%)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = team.teamName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "${team.wins}승 ${team.losses}패 (${team.winRatePercent}%)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (team.members.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            team.members.forEach { (speciesId, formId) ->
+                                PokemonIcon(
+                                    speciesId = speciesId,
+                                    formId = formId,
+                                    size = 24.dp,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -230,11 +245,27 @@ private fun MyPickWinRateCard(items: List<OpponentUsageItem>) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = "${index + 1}. ${item.displayName}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "${index + 1}.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        PokemonIcon(
+                            speciesId = item.speciesId,
+                            formId = item.formId,
+                            contentDescription = item.displayName,
+                            size = 30.dp,
+                        )
+                        Text(
+                            text = item.displayName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                     Text(
                         text = "선출 ${item.encounters}회 · 승률 ${item.winRatePercent}%",
                         style = MaterialTheme.typography.bodySmall,
