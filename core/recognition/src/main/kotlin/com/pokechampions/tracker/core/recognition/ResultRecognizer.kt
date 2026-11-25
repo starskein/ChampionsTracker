@@ -130,6 +130,20 @@ class MlKitResultRecognizer @Inject constructor() {
         }
     }
 
+    /** 준비완료 화면 선출 순서 숫자(1~4) 인식 */
+    suspend fun recognizePickOrderDigit(frame: Bitmap, rect: PixelRect): Int? {
+        val cropped = cropSafely(frame, rect) ?: return null
+        return try {
+            val raw = latinRecognizer.process(InputImage.fromBitmap(cropped, 0)).await().text
+            raw.firstOrNull { it in '1'..'4' }?.digitToInt()
+        } catch (e: Exception) {
+            Timber.w(e, "ML Kit pick order digit OCR failed")
+            null
+        } finally {
+            cropped.recycle()
+        }
+    }
+
     private fun fusePredictions(ocr: ResultPrediction?, visual: ResultPrediction): ResultPrediction = when {
         ocr != null && ocr.result == visual.result -> ResultPrediction(ocr.result, 0.99f)
         ocr != null -> ocr

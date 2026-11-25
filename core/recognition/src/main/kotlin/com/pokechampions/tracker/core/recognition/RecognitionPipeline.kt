@@ -49,6 +49,7 @@ class RecognitionPipeline @Inject constructor(
     private val stateMachine = BattleStateMachine()
     private val mutex = Mutex()
     private var partySyncedInCurrentPreview = false
+    private var picksRecordedInCurrentPreview = false
 
     override fun onFrame(frame: Bitmap, timestampMs: Long) {
         // 이전 프레임 처리 중이면 즉시 스킵 (conflate 원칙: Bitmap 대기열/메모리 누적 방지)
@@ -73,6 +74,7 @@ class RecognitionPipeline @Inject constructor(
             mutex.withLock {
                 stateMachine.reset()
                 partySyncedInCurrentPreview = false
+                picksRecordedInCurrentPreview = false
                 CaptureSession.updateScreenState(ScreenState.IDLE)
             }
         }
@@ -103,10 +105,12 @@ class RecognitionPipeline @Inject constructor(
             handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
         } else if (update.currentState == ScreenState.IDLE) {
             partySyncedInCurrentPreview = false
+            picksRecordedInCurrentPreview = false
         }
 
         val completed = update.completedMatch ?: return
         partySyncedInCurrentPreview = false
+        picksRecordedInCurrentPreview = false
         val latestActiveTeamId = preferencesRepository.userPreferences.first().activeTeamId
         val matchId = matchRepository.saveMatch(
             Match(
@@ -118,14 +122,16 @@ class RecognitionPipeline @Inject constructor(
                 endedAt = completed.endedAt,
                 recognitionConfidence = completed.confidence,
                 opponents = completed.opponents,
+                picks = completed.picks,
             )
         )
         Timber.i(
-            "Auto-saved match id=%d teamId=%s result=%s opponents=%d",
+            "Auto-saved match id=%d teamId=%s result=%s opponents=%d picks=%d",
             matchId,
             latestActiveTeamId,
             completed.result,
             completed.opponents.size,
+            completed.picks.size,
         )
     }
 
@@ -151,9 +157,51 @@ class RecognitionPipeline @Inject constructor(
             opponents.forEach { stateMachine.recordDetectedOpponent(it.slot, it) }
         }
 
-        // 2) 내 파티 6마리 (OCR + 아이콘 매칭 융합 — 닉네임 설정 시에도 아이콘으로 보완)
+        // 2) 내 파티 6마리 (OCR + 준비완료 화면 타입/아이콘)
         if (!partySyncedInCurrentPreview) {
             syncMyPartyFromPreview(frame, rgb, profile, bounds, language, poolCandidates, signatures)
+        }
+
+        // 3) 내 선출(3~4마리) 자동 인식 ('준비완료' 화면 좌측 밝은/연두 카드 + 순서 숫자)
+        if (!picksRecordedInCurrentPreview &&
+            IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds) &&
+            signatures.isNotEmpty()
+        ) {
+            detectMyPicksFromReadyScreen(frame, rgb, profile, bounds, poolCandidates, signatures)
+        }
+    }
+
+    private suspend fun detectMyPicksFromReadyScreen(
+        frame: Bitmap,
+        rgb: RgbImage,
+        profile: RoiProfile,
+        bounds: PixelRect,
+        poolCandidates: List<PokemonSpecies>,
+        signatures: Map<Pair<Int, Int>, IconSignature>,
+    ) {
+        val selectedSlots = MyPickRecognizer.detectSelectedSlots(rgb, bounds)
+        if (selectedSlots.isEmpty()) return
+
+        val mySlots = IconPartyRecognizer.identifyMyPartyByIcons(
+            image = rgb,
+            profile = profile,
+            bounds = bounds,
+            candidates = poolCandidates,
+            signatures = signatures,
+        ).associate { it.slot to it.species.speciesId }
+
+        val orderBySlot = mutableMapOf<Int, Int>()
+        selectedSlots.forEach { slot ->
+            val digit = MyPickRecognizer.detectOrderDigit(rgb, slot, bounds)
+                ?: resultRecognizer.recognizePickOrderDigit(frame, MyPickRecognizer.orderDigitRect(slot, bounds))
+            if (digit != null) orderBySlot[slot] = digit
+        }
+
+        val picks = MyPickRecognizer.buildMyPicks(selectedSlots, mySlots, orderBySlot)
+        if (picks.isNotEmpty()) {
+            stateMachine.recordMyPicks(picks)
+            picksRecordedInCurrentPreview = true
+            Timber.i("Auto-detected my picks: %s", picks.map { "${it.order}:${it.speciesId}" })
         }
     }
 

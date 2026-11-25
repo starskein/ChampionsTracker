@@ -38,6 +38,7 @@ class DefaultMatchRepository @Inject constructor(
         matchDao.insertMatchWithOpponents(
             match = match.toEntity(),
             opponents = match.opponents.map { it.toEntity() },
+            picks = match.picks.map { it.toEntity() },
         )
 
     override suspend fun importMatches(matches: List<Match>): Int {

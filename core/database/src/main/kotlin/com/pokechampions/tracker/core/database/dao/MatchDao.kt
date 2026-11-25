@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.pokechampions.tracker.core.database.entity.MatchEntity
+import com.pokechampions.tracker.core.database.entity.MatchPickEntity
 import com.pokechampions.tracker.core.database.entity.MatchWithOpponents
 import com.pokechampions.tracker.core.database.entity.OpponentPokemonEntity
 import kotlinx.coroutines.flow.Flow
@@ -33,10 +34,16 @@ interface MatchDao {
     suspend fun insertMatchWithOpponents(
         match: MatchEntity,
         opponents: List<OpponentPokemonEntity>,
+        picks: List<MatchPickEntity> = emptyList(),
     ): Long {
         val id = insertMatch(match)
-        if (id != -1L && opponents.isNotEmpty()) {
-            insertOpponents(opponents.map { it.copy(matchId = id) })
+        if (id != -1L) {
+            if (opponents.isNotEmpty()) {
+                insertOpponents(opponents.map { it.copy(matchId = id) })
+            }
+            if (picks.isNotEmpty()) {
+                insertPicks(picks.map { it.copy(matchId = id) })
+            }
         }
         return id
     }
@@ -46,6 +53,9 @@ interface MatchDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOpponents(list: List<OpponentPokemonEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPicks(list: List<MatchPickEntity>)
 
     @Update
     suspend fun updateMatch(match: MatchEntity)

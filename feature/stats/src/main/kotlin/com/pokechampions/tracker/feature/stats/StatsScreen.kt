@@ -66,6 +66,9 @@ fun StatsScreen(
         if (uiState.teamWinRates.isNotEmpty()) {
             TeamWinRateCard(teams = uiState.teamWinRates)
         }
+        if (uiState.myPickWinRates.isNotEmpty()) {
+            MyPickWinRateCard(items = uiState.myPickWinRates)
+        }
         OpponentUsageCard(items = uiState.opponentUsage)
 
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -201,6 +204,39 @@ private fun TeamWinRateCard(teams: List<TeamWinRateItem>) {
                     )
                     Text(
                         text = "${team.wins}승 ${team.losses}패 (${team.winRatePercent}%)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MyPickWinRateCard(items: List<OpponentUsageItem>) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = "내 선출 포켓몬 승률 Top ${items.size.coerceAtLeast(10)}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(8.dp))
+            items.forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${index + 1}. ${item.displayName}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = "선출 ${item.encounters}회 · 승률 ${item.winRatePercent}%",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

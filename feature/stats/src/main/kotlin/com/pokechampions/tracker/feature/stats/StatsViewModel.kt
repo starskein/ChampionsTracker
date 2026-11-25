@@ -8,6 +8,7 @@ import com.pokechampions.tracker.core.data.repository.TeamRepository
 import com.pokechampions.tracker.core.data.repository.UserPreferencesRepository
 import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
+import com.pokechampions.tracker.core.model.PickSide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,7 @@ data class StatsUiState(
     val singleRecord: FormatRecord = FormatRecord(),
     val doubleRecord: FormatRecord = FormatRecord(),
     val teamWinRates: List<TeamWinRateItem> = emptyList(),
+    val myPickWinRates: List<OpponentUsageItem> = emptyList(),
     val opponentUsage: List<OpponentUsageItem> = emptyList(),
     val speciesCount: Int = 0,
     val currentPoolCount: Int = 0,
@@ -102,6 +104,29 @@ class StatsViewModel @Inject constructor(
             )
         }
 
+        val myPickStats = matches
+            .filter { it.result == BattleResult.WIN || it.result == BattleResult.LOSE }
+            .flatMap { match ->
+                match.picks
+                    .filter { it.side == PickSide.MINE }
+                    .distinctBy { it.speciesId }
+                    .map { pick -> pick.speciesId to match.result }
+            }
+            .groupBy({ it.first }, { it.second })
+            .map { (speciesId, results) ->
+                val wins = results.count { it == BattleResult.WIN }
+                val total = results.size
+                OpponentUsageItem(
+                    speciesId = speciesId,
+                    formId = 0,
+                    displayName = speciesMap[speciesId to 0]?.localizedName(prefs.gameLanguage) ?: "#$speciesId",
+                    encounters = total,
+                    winRatePercent = if (total == 0) 0 else (wins * 100) / total,
+                )
+            }
+            .sortedByDescending { it.encounters }
+            .take(TOP_OPPONENT_LIMIT)
+
         StatsUiState(
             totalMatches = matches.size,
             wins = matches.count { it.result == BattleResult.WIN },
@@ -116,6 +141,7 @@ class StatsViewModel @Inject constructor(
                 losses = double.count { it.result == BattleResult.LOSE },
             ),
             teamWinRates = teamStats,
+            myPickWinRates = myPickStats,
             opponentUsage = topUsage,
             speciesCount = speciesList.size,
             currentPoolCount = speciesList.count { it.inCurrentPool },

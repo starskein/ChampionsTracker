@@ -117,7 +117,9 @@ def format_form_name(base_name: str, form_name: str | None, identifier: str) -> 
     if form_name:
         cleaned = form_name.replace(",", " ").strip()
         if cleaned and cleaned.lower() != base_name.lower():
-            return cleaned
+            if base_name.lower() in cleaned.lower():
+                return cleaned
+            return f"{base_name} ({cleaned})"
     # Fallback suffix from identifier when localized form name is absent
     suffix = identifier.split("-", 1)[1] if "-" in identifier else ""
     return f"{base_name} ({suffix})" if suffix else base_name

@@ -2,6 +2,7 @@ package com.pokechampions.tracker.core.data.mapper
 
 import com.pokechampions.tracker.core.database.dao.OpponentUsageRow
 import com.pokechampions.tracker.core.database.entity.MatchEntity
+import com.pokechampions.tracker.core.database.entity.MatchPickEntity
 import com.pokechampions.tracker.core.database.entity.MatchWithOpponents
 import com.pokechampions.tracker.core.database.entity.MyTeamEntity
 import com.pokechampions.tracker.core.database.entity.MyTeamMemberEntity
@@ -9,6 +10,7 @@ import com.pokechampions.tracker.core.database.entity.MyTeamWithMembers
 import com.pokechampions.tracker.core.database.entity.OpponentPokemonEntity
 import com.pokechampions.tracker.core.database.entity.PokemonSpeciesEntity
 import com.pokechampions.tracker.core.model.Match
+import com.pokechampions.tracker.core.model.MatchPick
 import com.pokechampions.tracker.core.model.MyTeam
 import com.pokechampions.tracker.core.model.MyTeamMember
 import com.pokechampions.tracker.core.model.OpponentPokemon
@@ -30,6 +32,23 @@ fun MatchWithOpponents.toDomain(): Match = Match(
     manuallyEdited = match.manuallyEdited,
     memo = match.memo,
     opponents = opponents.sortedBy { it.slot }.map { it.toDomain() },
+    picks = picks.sortedBy { it.order }.map { it.toDomain() },
+)
+
+fun MatchPickEntity.toDomain(): MatchPick = MatchPick(
+    id = id,
+    matchId = matchId,
+    side = side,
+    speciesId = speciesId,
+    order = order,
+)
+
+fun MatchPick.toEntity(matchId: Long = this.matchId): MatchPickEntity = MatchPickEntity(
+    id = id,
+    matchId = matchId,
+    side = side,
+    speciesId = speciesId,
+    order = order,
 )
 
 fun OpponentPokemonEntity.toDomain(): OpponentPokemon = OpponentPokemon(

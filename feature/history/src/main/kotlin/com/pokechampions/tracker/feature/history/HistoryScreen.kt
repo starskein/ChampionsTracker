@@ -39,6 +39,7 @@ import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
 import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
 import com.pokechampions.tracker.core.model.Match
+import com.pokechampions.tracker.core.model.PickSide
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -144,6 +145,11 @@ private fun MatchHistoryCard(
     val opponentSummary = match.opponents
         .mapNotNull { speciesNames[it.speciesId to it.formId] }
         .joinToString(", ")
+    val myPicksSummary = match.picks
+        .filter { it.side == PickSide.MINE }
+        .sortedBy { it.order }
+        .mapNotNull { speciesNames[it.speciesId to 0] }
+        .joinToString(" → ")
 
     Card(
         modifier = Modifier
@@ -189,6 +195,14 @@ private fun MatchHistoryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (myPicksSummary.isNotBlank()) {
+                    Text(
+                        text = "내 선출: $myPicksSummary",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
                 if (opponentSummary.isNotBlank()) {
                     Text(
                         text = "상대: $opponentSummary",

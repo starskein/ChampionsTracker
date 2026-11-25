@@ -34,7 +34,7 @@ object TypeBadgeClassifier {
     private const val MIN_COVERAGE = 0.22f
     private const val MAX_COLOR_DISTANCE = 95.0
 
-    fun classify(image: RgbImage, badgeRect: PixelRect): String? {
+    fun classify(image: RgbImage, badgeRect: PixelRect, isLeftCard: Boolean = false): String? {
         if (badgeRect.width <= 1 || badgeRect.height <= 1) return null
 
         var sumR = 0L
@@ -56,7 +56,7 @@ object TypeBadgeClassifier {
                 val b = rgbBlue(rgb)
                 total++
 
-                if (!isWhiteSymbol(r, g, b) && !isCardBackground(r, g, b)) {
+                if (!isWhiteSymbol(r, g, b) && !isCardBackground(r, g, b, isLeftCard)) {
                     sumR += r
                     sumG += g
                     sumB += b
@@ -81,12 +81,14 @@ object TypeBadgeClassifier {
     private fun isWhiteSymbol(r: Int, g: Int, b: Int): Boolean =
         r > 215 && g > 215 && b > 215
 
-    private fun isCardBackground(r: Int, g: Int, b: Int): Boolean {
-        val isCrimson = r in 55..140 && g <= 38 && b in 18..80
-        val isBlueCard = b in 100..195 && r in 25..95 && g in 25..95
-        val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
-        return isCrimson || isBlueCard || isGreenSelected
-    }
+    private fun isCardBackground(r: Int, g: Int, b: Int, isLeftCard: Boolean): Boolean =
+        if (isLeftCard) {
+            val isBlueCard = b in 100..195 && r in 25..95 && g in 25..95
+            val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
+            isBlueCard || isGreenSelected
+        } else {
+            r in 55..140 && g <= 38 && b in 18..80
+        }
 
     private fun colorDistance(r1: Int, g1: Int, b1: Int, r2: Int, g2: Int, b2: Int): Double {
         val dr = (r1 - r2).toDouble()

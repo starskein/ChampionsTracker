@@ -1,0 +1,80 @@
+package com.pokechampions.tracker.core.recognition
+
+import com.pokechampions.tracker.core.model.PickSide
+import com.pokechampions.tracker.core.model.PokemonSpecies
+import com.pokechampions.tracker.core.model.RoiProfileType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class MyPickRecognizerTest {
+
+    private class ArrayRgbImage(
+        override val width: Int,
+        override val height: Int,
+        private val pixels: IntArray,
+    ) : RgbImage {
+        override fun getRgb(x: Int, y: Int): Int =
+            pixels[y.coerceIn(0, height - 1) * width + x.coerceIn(0, width - 1)] and 0x00FFFFFF
+    }
+
+    private fun readPng(file: File): RgbImage {
+        assertTrue("Sample not found: ${file.absolutePath}", file.exists())
+        val imageIo = Class.forName("javax.imageio.ImageIO")
+        val buffered = imageIo.getMethod("read", File::class.java).invoke(null, file)
+        assertNotNull(buffered)
+        val cls = buffered!!.javaClass
+        val w = cls.getMethod("getWidth").invoke(buffered) as Int
+        val h = cls.getMethod("getHeight").invoke(buffered) as Int
+        val pixels = IntArray(w * h)
+        val intType = Int::class.javaPrimitiveType
+        cls.getMethod("getRGB", intType, intType, intType, intType, IntArray::class.java, intType, intType)
+            .invoke(buffered, 0, 0, w, h, pixels, 0, w)
+        return ArrayRgbImage(w, h, pixels)
+    }
+
+    private fun loadChampionsPoolSpecies(): List<PokemonSpecies> {
+        val file = File("../database/src/main/assets/databases/species_seed.csv")
+        return file.readLines(Charsets.UTF_8)
+            .drop(1)
+            .mapNotNull { line ->
+                val p = line.split(",")
+                if (p.size < 9 || p[8] != "1") return@mapNotNull null
+                PokemonSpecies(p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5], p[6].ifBlank { null }, p[7], true)
+            }
+    }
+
+    @Test
+    fun `detects exact 3 selected slots and species on real ready preview samples`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+
+        listOf("매칭완료_준비완료_1.png", "매칭완료_준비완료_2.png").forEach { filename ->
+            val rgb = readPng(File("../../samples/team-preview/$filename"))
+            val bounds = LetterboxDetector.detectGameBounds(rgb)
+            val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+
+            val selectedSlots = MyPickRecognizer.detectSelectedSlots(rgb, bounds)
+            assertEquals("Expected slots 0, 1, 2 selected on $filename", listOf(0, 1, 2), selectedSlots)
+
+            val myBySlot = IconPartyRecognizer.identifyMyPartyByIcons(rgb, profile, bounds, pool, signatures)
+                .associate { it.slot to it.species.speciesId }
+            val orderBySlot = selectedSlots.mapNotNull { slot ->
+                MyPickRecognizer.detectOrderDigit(rgb, slot, bounds)?.let { slot to it }
+            }.toMap()
+            // 실제 샘플: slot 0 = 순번 3 (브리두라스 1018), slot 1 = 순번 2 (왕구리 186), slot 2 = 순번 1 (대짱이 260)
+            assertEquals("Expected exact order digits on $filename", mapOf(0 to 3, 1 to 2, 2 to 1), orderBySlot)
+
+            val picks = MyPickRecognizer.buildMyPicks(selectedSlots, myBySlot, orderBySlot)
+
+            assertEquals(3, picks.size)
+            assertTrue(picks.all { it.side == PickSide.MINE })
+            assertEquals(listOf(260, 186, 1018), picks.map { it.speciesId })
+            assertEquals(listOf(1, 2, 3), picks.map { it.order })
+        }
+    }
+}

@@ -22,7 +22,11 @@ object IconPartyRecognizer {
     private const val HIST_BINS = 15
     private const val HIST_WEIGHT = 0.72f
     private const val DHASH_WEIGHT = 0.28f
-    private const val MIN_SLOT_CONFIDENCE = 0.45f
+    private const val MIN_SLOT_CONFIDENCE = 0.20f
+    private const val EXACT_TYPE_BONUS = 0.65f
+    private const val PARTIAL_TYPE_BONUS = 0.15f
+    private const val MISMATCH_TYPE_PENALTY = -0.15f
+    private const val TOP_K_PER_SLOT = 4
 
     private val wideLeftCardProbe = NormalizedRoi(0.14f, 0.20f, 0.175f, 0.78f)
 
@@ -46,22 +50,21 @@ object IconPartyRecognizer {
         } else {
             profile.opponentSlotRois
         }
-        return slots.mapIndexedNotNull { slot, slotRoi ->
-            val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds))
-            val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds))
-            val detectedTypes = listOfNotNull(t1, t2)
-
-            val match = matchIconSlot(
+        val slotTopMatches = slots.mapIndexed { slot, slotRoi ->
+            val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds), isLeftCard = false)
+            val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds), isLeftCard = false)
+            slot to rankIconSlot(
                 image = image,
                 iconRect = slotRoi.icon.toPixelRect(bounds),
-                detectedTypes = detectedTypes,
+                detectedTypes = listOfNotNull(t1, t2),
                 candidates = candidates,
                 signatures = signatures,
                 isLeftBlueCard = false,
-            ) ?: return@mapIndexedNotNull null
-
+            )
+        }
+        return assignUniqueSlots(slotTopMatches).map { match ->
             OpponentPokemon(
-                slot = slot,
+                slot = match.slot,
                 speciesId = match.species.speciesId,
                 formId = match.species.formId,
                 confidence = match.confidence,
@@ -77,31 +80,31 @@ object IconPartyRecognizer {
         signatures: Map<Pair<Int, Int>, IconSignature>,
     ): List<SlotIconMatch> {
         if (isReadyPreviewLayout(image, bounds)) {
-            return profile.readyMyPartySlotRois.mapIndexedNotNull { slot, slotRoi ->
-                val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds))
-                val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds))
-                val match = matchIconSlot(
+            val slotTopMatches = profile.readyMyPartySlotRois.mapIndexed { slot, slotRoi ->
+                val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds), isLeftCard = true)
+                val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds), isLeftCard = true)
+                slot to rankIconSlot(
                     image = image,
                     iconRect = slotRoi.icon.toPixelRect(bounds),
                     detectedTypes = listOfNotNull(t1, t2),
                     candidates = candidates,
                     signatures = signatures,
                     isLeftBlueCard = true,
-                ) ?: return@mapIndexedNotNull null
-                SlotIconMatch(slot = slot, species = match.species, confidence = match.confidence)
+                )
             }
+            return assignUniqueSlots(slotTopMatches)
         }
-        return profile.myPartyIconSlots.mapIndexedNotNull { slot, iconRoi ->
-            val match = matchIconSlot(
+        val slotTopMatches = profile.myPartyIconSlots.mapIndexed { slot, iconRoi ->
+            slot to rankIconSlot(
                 image = image,
                 iconRect = iconRoi.toPixelRect(bounds),
                 detectedTypes = emptyList(),
                 candidates = candidates,
                 signatures = signatures,
                 isLeftBlueCard = true,
-            ) ?: return@mapIndexedNotNull null
-            SlotIconMatch(slot = slot, species = match.species, confidence = match.confidence)
+            )
         }
+        return assignUniqueSlots(slotTopMatches)
     }
 
     internal fun matchIconSlot(
@@ -111,55 +114,71 @@ object IconPartyRecognizer {
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
         isLeftBlueCard: Boolean,
-    ): SlotIconMatch? {
+    ): SlotIconMatch? = rankIconSlot(
+        image = image,
+        iconRect = iconRect,
+        detectedTypes = detectedTypes,
+        candidates = candidates,
+        signatures = signatures,
+        isLeftBlueCard = isLeftBlueCard,
+    ).firstOrNull()
+
+    private fun rankIconSlot(
+        image: RgbImage,
+        iconRect: PixelRect,
+        detectedTypes: List<String>,
+        candidates: List<PokemonSpecies>,
+        signatures: Map<Pair<Int, Int>, IconSignature>,
+        isLeftBlueCard: Boolean,
+    ): List<SlotIconMatch> {
         val (obsHash, obsHist) = extractForegroundSignature(image, iconRect, isLeftBlueCard)
-        if (obsHist.sum() == 0) return null
+        if (obsHist.sum() == 0) return emptyList()
 
-        val filtered = filterByTypes(candidates, detectedTypes)
-        var bestSpecies: PokemonSpecies? = null
-        var bestScore = 0f
+        val nonMega = candidates
+            .filterNot { it.formId > 0 && it.nameEn.contains("Mega", ignoreCase = true) }
+            .ifEmpty { candidates }
+        val expectedSet = detectedTypes.toSet()
 
-        for (species in filtered) {
-            val sig = signatures[species.speciesId to species.formId] ?: continue
+        return nonMega.mapNotNull { species ->
+            val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
             val histSim = histogramIntersection(obsHist, sig.hist15)
             val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
             val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT
-            val typeBonus = if (detectedTypes.isNotEmpty()) 0.12f else 0f
-            val totalScore = (visualScore + typeBonus).coerceAtMost(0.98f)
-            if (totalScore > bestScore) {
-                bestScore = totalScore
-                bestSpecies = species
+            val spSet = setOfNotNull(species.type1, species.type2)
+            val typeBonus = when {
+                expectedSet.isEmpty() -> 0f
+                spSet == expectedSet -> EXACT_TYPE_BONUS
+                spSet.intersect(expectedSet).isNotEmpty() -> PARTIAL_TYPE_BONUS
+                else -> MISMATCH_TYPE_PENALTY
             }
-        }
-
-        val winner = bestSpecies ?: return null
-        return if (bestScore >= MIN_SLOT_CONFIDENCE) {
-            SlotIconMatch(slot = 0, species = winner, confidence = bestScore)
-        } else {
-            null
-        }
+            val rawScore = visualScore + typeBonus
+            if (rawScore >= MIN_SLOT_CONFIDENCE) {
+                rawScore to SlotIconMatch(slot = 0, species = species, confidence = rawScore.coerceIn(0f, 0.98f))
+            } else {
+                null
+            }
+        }.sortedByDescending { it.first }.take(TOP_K_PER_SLOT).map { it.second }
     }
 
-    private fun filterByTypes(
-        candidates: List<PokemonSpecies>,
-        detectedTypes: List<String>,
-    ): List<PokemonSpecies> {
-        // 선출 창에는 메가진화 폼이 등장하지 않으므로 기본/리전 폼 후보만 우선 사용
-        val nonMega = candidates.filterNot { it.formId > 0 && it.nameEn.contains("Mega", ignoreCase = true) }
-            .ifEmpty { candidates }
-        if (detectedTypes.isEmpty()) return nonMega
-        val expectedSet = detectedTypes.toSet()
-        val exact = nonMega.filter { species ->
-            val spSet = setOfNotNull(species.type1, species.type2)
-            spSet == expectedSet
-        }
-        if (exact.isNotEmpty()) return exact
+    /**
+     * 6슬롯 간 동일 포켓몬(speciesId, formId) 중복 매칭을 줄이기 위해
+     * 최고 신뢰도 슬롯부터 우선 배정하고, 중복 시 차선 후보를 사용합니다.
+     */
+    private fun assignUniqueSlots(
+        slotCandidates: List<Pair<Int, List<SlotIconMatch>>>,
+    ): List<SlotIconMatch> {
+        val assigned = mutableMapOf<Int, SlotIconMatch>()
+        val usedKeys = mutableSetOf<Pair<Int, Int>>()
+        val ordered = slotCandidates.sortedByDescending { it.second.firstOrNull()?.confidence ?: 0f }
 
-        val partial = nonMega.filter { species ->
-            val spSet = setOfNotNull(species.type1, species.type2)
-            spSet.intersect(expectedSet).isNotEmpty()
+        for ((slot, list) in ordered) {
+            if (list.isEmpty()) continue
+            val pick = list.firstOrNull { (it.species.speciesId to it.species.formId) !in usedKeys }
+                ?: list.first()
+            usedKeys.add(pick.species.speciesId to pick.species.formId)
+            assigned[slot] = pick.copy(slot = slot)
         }
-        return partial.ifEmpty { nonMega }
+        return assigned.values.sortedBy { it.slot }
     }
 
     internal fun extractForegroundSignature(

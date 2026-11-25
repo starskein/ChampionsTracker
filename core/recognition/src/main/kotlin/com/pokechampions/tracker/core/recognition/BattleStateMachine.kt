@@ -2,6 +2,7 @@ package com.pokechampions.tracker.core.recognition
 
 import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
+import com.pokechampions.tracker.core.model.MatchPick
 import com.pokechampions.tracker.core.model.OpponentPokemon
 import com.pokechampions.tracker.core.model.ScreenState
 import java.util.UUID
@@ -29,6 +30,7 @@ data class MatchCompletedEvent(
     val endedAt: Long,
     val confidence: Float,
     val opponents: List<OpponentPokemon>,
+    val picks: List<MatchPick> = emptyList(),
 )
 
 data class StateUpdate(
@@ -60,11 +62,18 @@ class BattleStateMachine(
 
     private val resultVotes = mutableListOf<ResultPrediction>()
     private val detectedOpponents = LinkedHashMap<Int, OpponentPokemon>()
+    private var detectedMyPicks: List<MatchPick> = emptyList()
 
     fun recordDetectedOpponent(slot: Int, opponent: OpponentPokemon) {
         val existing = detectedOpponents[slot]
         if (existing == null || opponent.confidence >= existing.confidence) {
             detectedOpponents[slot] = opponent
+        }
+    }
+
+    fun recordMyPicks(picks: List<MatchPick>) {
+        if (picks.size >= detectedMyPicks.size) {
+            detectedMyPicks = picks
         }
     }
 
@@ -170,6 +179,7 @@ class BattleStateMachine(
         resetPending()
         resultVotes.clear()
         detectedOpponents.clear()
+        detectedMyPicks = emptyList()
         matchStartedAt = 0L
     }
 
@@ -190,6 +200,7 @@ class BattleStateMachine(
             matchStartedAt = timestampMs
             if (next == ScreenState.TEAM_PREVIEW) {
                 detectedOpponents.clear()
+                detectedMyPicks = emptyList()
             }
             resultVotes.clear()
         }
@@ -214,10 +225,12 @@ class BattleStateMachine(
             endedAt = timestampMs,
             confidence = avgConfidence,
             opponents = detectedOpponents.values.sortedBy { it.slot },
+            picks = detectedMyPicks,
         )
         lastCommittedAt = timestampMs
         resultVotes.clear()
         detectedOpponents.clear()
+        detectedMyPicks = emptyList()
         matchStartedAt = 0L
         return event
     }

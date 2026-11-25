@@ -149,6 +149,8 @@ data class MatchWithOpponents(
     @Embedded val match: MatchEntity,
     @Relation(parentColumn = "id", entityColumn = "matchId")
     val opponents: List<OpponentPokemonEntity>,
+    @Relation(parentColumn = "id", entityColumn = "matchId")
+    val picks: List<MatchPickEntity> = emptyList(),
 )
 
 data class MyTeamWithMembers(

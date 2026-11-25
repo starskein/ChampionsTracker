@@ -58,6 +58,7 @@ data class Match(
     val manuallyEdited: Boolean = false,
     val memo: String? = null,
     val opponents: List<OpponentPokemon> = emptyList(),
+    val picks: List<MatchPick> = emptyList(),
 )
 
 data class OpponentUsageStat(
