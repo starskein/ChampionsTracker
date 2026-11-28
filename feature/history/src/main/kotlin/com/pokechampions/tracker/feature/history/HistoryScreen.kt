@@ -152,14 +152,16 @@ private fun MatchHistoryCard(
             .fillMaxWidth()
             .clickable(onClick = onEdit),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(14.dp),
         ) {
-            Column(Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -185,33 +187,32 @@ private fun MatchHistoryCard(
                         )
                     }
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${match.format.name} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                MatchSpeciesIconsSection(
-                    myPicks = myPicks,
-                    opponents = match.opponents,
-                    speciesNames = speciesNames,
-                )
-                if (!match.memo.isNullOrBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = match.memo.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                Row {
+                    TextButton(onClick = onToggleResult) {
+                        Text("승패 보정")
+                    }
+                    TextButton(onClick = onDelete) {
+                        Text("삭제")
+                    }
                 }
             }
-            Row {
-                TextButton(onClick = onToggleResult) {
-                    Text("승패 보정")
-                }
-                TextButton(onClick = onDelete) {
-                    Text("삭제")
-                }
+            Text(
+                text = "${match.format.name} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            MatchSpeciesIconsSection(
+                myPicks = myPicks,
+                opponents = match.opponents,
+                speciesNames = speciesNames,
+            )
+            if (!match.memo.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = match.memo.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }

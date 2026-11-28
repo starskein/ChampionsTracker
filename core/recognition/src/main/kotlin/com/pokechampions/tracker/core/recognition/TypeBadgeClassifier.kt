@@ -11,30 +11,41 @@ object TypeBadgeClassifier {
     private data class TypeColor(val type: String, val r: Int, val g: Int, val b: Int)
 
     private val palette = listOf(
-        TypeColor("NORMAL", 166, 166, 166),
-        TypeColor("FIRE", 230, 80, 45),
-        TypeColor("WATER", 56, 134, 237),
+        TypeColor("NORMAL", 162, 162, 162),
+        TypeColor("FIRE", 212, 72, 58),
+        TypeColor("WATER", 72, 130, 216),
         TypeColor("ELECTRIC", 238, 198, 45),
-        TypeColor("GRASS", 80, 178, 72),
+        TypeColor("GRASS", 98, 160, 78),
         TypeColor("ICE", 95, 205, 228),
         TypeColor("FIGHTING", 215, 118, 38),
-        TypeColor("POISON", 150, 73, 200),
+        TypeColor("POISON", 150, 76, 194),
         TypeColor("GROUND", 156, 99, 58),
         TypeColor("FLYING", 136, 185, 237),
         TypeColor("PSYCHIC", 232, 82, 132),
-        TypeColor("BUG", 148, 175, 42),
-        TypeColor("ROCK", 178, 166, 120),
-        TypeColor("GHOST", 129, 86, 128),
+        TypeColor("BUG", 164, 160, 88),
+        TypeColor("ROCK", 189, 170, 148),
+        TypeColor("GHOST", 132, 90, 128),
         TypeColor("DRAGON", 108, 115, 219),
         TypeColor("DARK", 99, 83, 83),
-        TypeColor("STEEL", 117, 168, 189),
-        TypeColor("FAIRY", 235, 130, 220),
+        TypeColor("STEEL", 128, 170, 190),
+        TypeColor("FAIRY", 224, 131, 212),
     )
 
     private const val MIN_COVERAGE = 0.22f
     private const val MAX_COLOR_DISTANCE = 95.0
 
     fun classify(image: RgbImage, badgeRect: PixelRect, isLeftCard: Boolean = false): String? {
+        val (avgR, avgG, avgB) = measureAverageColor(image, badgeRect, isLeftCard) ?: return null
+        val best = palette.minByOrNull { colorDistance(avgR, avgG, avgB, it.r, it.g, it.b) } ?: return null
+        val dist = colorDistance(avgR, avgG, avgB, best.r, best.g, best.b)
+        return if (dist <= MAX_COLOR_DISTANCE) best.type else null
+    }
+
+    internal fun measureAverageColor(
+        image: RgbImage,
+        badgeRect: PixelRect,
+        isLeftCard: Boolean = false,
+    ): Triple<Int, Int, Int>? {
         if (badgeRect.width <= 1 || badgeRect.height <= 1) return null
 
         var sumR = 0L
@@ -68,14 +79,7 @@ object TypeBadgeClassifier {
         }
 
         if (total == 0 || count.toFloat() / total < MIN_COVERAGE) return null
-
-        val avgR = (sumR / count).toInt()
-        val avgG = (sumG / count).toInt()
-        val avgB = (sumB / count).toInt()
-
-        val best = palette.minByOrNull { colorDistance(avgR, avgG, avgB, it.r, it.g, it.b) } ?: return null
-        val dist = colorDistance(avgR, avgG, avgB, best.r, best.g, best.b)
-        return if (dist <= MAX_COLOR_DISTANCE) best.type else null
+        return Triple((sumR / count).toInt(), (sumG / count).toInt(), (sumB / count).toInt())
     }
 
     private fun isWhiteSymbol(r: Int, g: Int, b: Int): Boolean =

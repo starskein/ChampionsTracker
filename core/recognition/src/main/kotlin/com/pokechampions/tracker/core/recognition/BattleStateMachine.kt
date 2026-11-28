@@ -66,8 +66,27 @@ class BattleStateMachine(
 
     fun recordDetectedOpponent(slot: Int, opponent: OpponentPokemon) {
         val existing = detectedOpponents[slot]
-        if (existing == null || opponent.confidence >= existing.confidence) {
+        if (existing == null || opponent.confidence > existing.confidence) {
             detectedOpponents[slot] = opponent
+        }
+    }
+
+    /**
+     * 프레임 단위 전체 상대 파티(최대 6마리, 중복 제거 완료)를 원자적으로 갱신합니다.
+     * 서로 다른 프레임의 슬롯이 섞여 동일 포켓몬이 중복 기록되는 현상을 방지합니다.
+     */
+    fun recordOpponentParty(opponents: List<OpponentPokemon>) {
+        if (opponents.isEmpty()) return
+        val currentSize = detectedOpponents.size
+        val currentAvg = if (currentSize == 0) {
+            0f
+        } else {
+            detectedOpponents.values.map { it.confidence }.average().toFloat()
+        }
+        val nextAvg = opponents.map { it.confidence }.average().toFloat()
+        if (opponents.size > currentSize || (opponents.size == currentSize && nextAvg > currentAvg)) {
+            detectedOpponents.clear()
+            opponents.forEach { detectedOpponents[it.slot] = it }
         }
     }
 

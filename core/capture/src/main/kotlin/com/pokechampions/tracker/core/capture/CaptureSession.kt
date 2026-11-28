@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
 data class CaptureStats(
     val isRunning: Boolean = false,
     val screenState: ScreenState = ScreenState.IDLE,
+    val isOverlayExpanded: Boolean = false,
     val analyzedFrames: Int = 0,
     val savedFrames: Int = 0,
     val blackFrames: Int = 0,
@@ -41,6 +42,10 @@ object CaptureSession {
 
     fun updateScreenState(state: ScreenState) {
         _stats.update { it.copy(screenState = state) }
+    }
+
+    fun updateOverlayExpanded(expanded: Boolean) {
+        _stats.update { it.copy(isOverlayExpanded = expanded) }
     }
 
     internal fun onFrameProcessed(isBlack: Boolean, savedName: String?) {

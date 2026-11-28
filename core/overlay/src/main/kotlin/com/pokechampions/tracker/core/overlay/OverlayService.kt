@@ -31,6 +31,7 @@ import com.pokechampions.tracker.core.designsystem.R as DesignR
 import com.pokechampions.tracker.core.designsystem.theme.PokeChampionsTrackerTheme
 import com.pokechampions.tracker.core.model.BattleResult
 import com.pokechampions.tracker.core.model.Match
+import com.pokechampions.tracker.core.model.ScreenState
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +115,7 @@ class OverlayService : Service() {
         lifecycleOwner?.onDestroy()
         lifecycleOwner = null
         _isRunning.value = false
+        CaptureSession.updateOverlayExpanded(false)
         super.onDestroy()
     }
 
@@ -131,13 +133,21 @@ class OverlayService : Service() {
                     todayMatches.count { it.result == BattleResult.LOSE },
                 )
             }.collect { (captureStats, wins, losses) ->
+                val enteredPreview = captureStats.screenState == ScreenState.TEAM_PREVIEW &&
+                    uiState.value.screenState != ScreenState.TEAM_PREVIEW
+                val shouldCollapse = enteredPreview && uiState.value.isExpanded
                 uiState.update {
                     it.copy(
                         isCapturing = captureStats.isRunning,
                         screenState = captureStats.screenState,
+                        isExpanded = if (shouldCollapse) false else it.isExpanded,
                         todayWins = wins,
                         todayLosses = losses,
                     )
+                }
+                if (shouldCollapse) {
+                    CaptureSession.updateOverlayExpanded(false)
+                    composeView?.post { snapToEdge(animate = true) }
                 }
             }
         }
@@ -185,9 +195,11 @@ class OverlayService : Service() {
     }
 
     private fun toggleExpanded() {
-        uiState.update { it.copy(isExpanded = !it.isExpanded) }
+        val nextExpanded = !uiState.value.isExpanded
+        uiState.update { it.copy(isExpanded = nextExpanded) }
+        CaptureSession.updateOverlayExpanded(nextExpanded)
         composeView?.post {
-            if (!uiState.value.isExpanded) {
+            if (!nextExpanded) {
                 snapToEdge(animate = true)
             } else {
                 clampInsideScreen()
@@ -345,7 +357,7 @@ class OverlayService : Service() {
         private const val NOTIFICATION_ID = 1001
         private const val REQUEST_OPEN_APP = 0
         private const val REQUEST_STOP = 1
-        private const val INITIAL_Y_RATIO = 0.3f
+        private const val INITIAL_Y_RATIO = 0.04f
         private const val SNAP_DURATION_MS = 250L
         private const val FEEDBACK_DURATION_MS = 2_000L
 

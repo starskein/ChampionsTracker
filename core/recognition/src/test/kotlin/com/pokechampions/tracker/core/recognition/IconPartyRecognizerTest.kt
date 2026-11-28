@@ -135,4 +135,40 @@ class IconPartyRecognizerTest {
             }
         }
     }
+
+    @Test
+    fun `identifies opponent party on ready sample 3 with overlay covering left side`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        val rgb = readPng(File("../../samples/team-preview/매칭완료_준비완료_3.jpg"))
+        val bounds = LetterboxDetector.detectGameBounds(rgb)
+        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+        val isReady = IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds)
+        val opponents = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+
+        val expectedOppIds = listOf(970, 637, 1000, 812, 768, 730)
+        val oppCorrect = opponents.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+        val oppStr = opponents.joinToString(", ") {
+            "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+        }
+        val slots = if (isReady) profile.readyOpponentSlotRois else profile.opponentSlotRois
+        val typesStr = slots.mapIndexed { idx, s ->
+            val r1 = s.type1.toPixelRect(bounds)
+            val r2 = s.type2.toPixelRect(bounds)
+            val t1 = TypeBadgeClassifier.classify(rgb, r1, isLeftCard = false)
+            val t2 = TypeBadgeClassifier.classify(rgb, r2, isLeftCard = false)
+            val c1 = TypeBadgeClassifier.measureAverageColor(rgb, r1, isLeftCard = false)
+            val c2 = TypeBadgeClassifier.measureAverageColor(rgb, r2, isLeftCard = false)
+            "$idx:[$t1$c1, $t2$c2]"
+        }.joinToString(" | ")
+        println("[매칭완료_준비완료_3.jpg] bounds=$bounds isReady=$isReady types=$typesStr")
+        println("  OPP ($oppCorrect/6): $oppStr")
+
+        assertEquals(6, opponents.size)
+        assertTrue("Opponent accuracy too low on 매칭완료_준비완료_3.jpg: $oppCorrect/6 ($oppStr) types=$typesStr", oppCorrect >= 5)
+    }
 }

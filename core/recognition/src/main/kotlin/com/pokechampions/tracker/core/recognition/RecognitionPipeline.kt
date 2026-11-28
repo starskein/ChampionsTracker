@@ -145,7 +145,7 @@ class RecognitionPipeline @Inject constructor(
         val poolCandidates = speciesRepository.observeCurrentPoolSpecies().first()
         val signatures = iconSignatureStore.allSignatures()
 
-        // 1) 상대 파티 6마리 (타입 배지 + 아이콘 매칭 — 닉네임/조기 항복 무관)
+        // 1) 상대 파티 6마리 (타입 배지 + 아이콘 매칭 — 닉네임/조기 항복 무관, 프레임 단위 원자적 갱신)
         if (signatures.isNotEmpty() && poolCandidates.isNotEmpty()) {
             val opponents = IconPartyRecognizer.identifyOpponentParty(
                 image = rgb,
@@ -154,8 +154,11 @@ class RecognitionPipeline @Inject constructor(
                 candidates = poolCandidates,
                 signatures = signatures,
             )
-            opponents.forEach { stateMachine.recordDetectedOpponent(it.slot, it) }
+            stateMachine.recordOpponentParty(opponents)
         }
+
+        // 플로팅 퀵패널이 펼쳐져 좌측 슬롯을 가리고 있으면 좌측 내 파티/선출 인식은 스킵
+        if (CaptureSession.stats.value.isOverlayExpanded) return
 
         // 2) 내 파티 6마리 (OCR + 준비완료 화면 타입/아이콘)
         if (!partySyncedInCurrentPreview) {
