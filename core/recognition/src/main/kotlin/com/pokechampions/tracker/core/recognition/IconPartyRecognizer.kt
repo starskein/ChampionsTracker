@@ -28,16 +28,16 @@ object IconPartyRecognizer {
     private const val MISMATCH_TYPE_PENALTY = -0.15f
     private const val TOP_K_PER_SLOT = 4
 
-    // 우측 상대 카드의 외곽(x: 0.835..0.865)은 '준비단계'에서만 빨간 카드가 차지하고
-    // '준비완료'에서는 카드가 좌측으로 이동해 배경이 드러납니다. (좌측 플로팅 오버레이 간섭 방지)
-    private val selectRightCardEdgeProbe = NormalizedRoi(0.835f, 0.20f, 0.865f, 0.78f)
+    // 우측 상대 카드의 외곽(x: 0.840..0.872)은 '준비단계'에서만 빨간 카드가 차지하고
+    // '준비완료'에서는 카드가 좌측(0.810 이하)으로 이동해 어두운 배경(redRatio ≈ 0.0)이 드러납니다.
+    private val selectRightCardEdgeProbe = NormalizedRoi(0.840f, 0.20f, 0.872f, 0.78f)
 
     /**
-     * 팀 프리뷰가 '준비단계'(우측 카드가 0.865까지 확장)인지 '준비완료'(카드가 중앙쪽으로 이동)인지 판별합니다.
+     * 팀 프리뷰가 '준비단계'(우측 카드가 0.872까지 확장)인지 '준비완료'(카드가 중앙쪽으로 이동)인지 판별합니다.
      */
     fun isReadyPreviewLayout(image: RgbImage, bounds: PixelRect): Boolean {
         val ratios = ScreenClassifier.measureColorRatios(image, selectRightCardEdgeProbe.toPixelRect(bounds))
-        return ratios.redRatio < 0.25f
+        return ratios.redRatio < 0.12f
     }
 
     fun identifyOpponentParty(

@@ -10,7 +10,7 @@ class AdaptiveFpsPolicyTest {
     fun `returns state-specific adaptive intervals`() {
         assertEquals(1_000L, AdaptiveFpsPolicy.intervalMs(ScreenState.IDLE))
         assertEquals(250L, AdaptiveFpsPolicy.intervalMs(ScreenState.TEAM_PREVIEW))
-        assertEquals(1_000L, AdaptiveFpsPolicy.intervalMs(ScreenState.BATTLE))
+        assertEquals(500L, AdaptiveFpsPolicy.intervalMs(ScreenState.BATTLE))
         assertEquals(250L, AdaptiveFpsPolicy.intervalMs(ScreenState.RESULT))
     }
 

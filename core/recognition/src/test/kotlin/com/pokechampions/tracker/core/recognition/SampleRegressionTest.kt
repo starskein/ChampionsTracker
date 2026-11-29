@@ -68,16 +68,23 @@ class SampleRegressionTest {
     @Test
     fun `classifies all result samples as RESULT and WIN`() {
         val dir = File(samplesRoot, "result")
-        val pngs = dir.listFiles { f -> f.extension == "png" }?.sortedBy { it.name }.orEmpty()
-        assertTrue("Expected result samples", pngs.isNotEmpty())
+        val files = dir.listFiles { f -> f.extension in setOf("png", "jpg") }?.sortedBy { it.name }.orEmpty()
+        assertTrue("Expected result samples", files.isNotEmpty())
 
-        pngs.forEach { file ->
+        files.forEach { file ->
             val rgb = readPng(file)
-            val classified = ScreenClassifier.classify(rgb, RoiProfileType.AUTO)
-            assertEquals("Failed screen classification on ${file.name}", ScreenState.RESULT, classified.state)
-
             val bounds = LetterboxDetector.detectGameBounds(rgb)
             val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+            val resLeft = ScreenClassifier.measureColorRatios(rgb, profile.resultLeftBanner.toPixelRect(bounds))
+            val resRight = ScreenClassifier.measureColorRatios(rgb, profile.resultRightBanner.toPixelRect(bounds))
+            val divider = ScreenClassifier.measureCenterDividerRatio(rgb, bounds)
+            val classified = ScreenClassifier.classify(rgb, RoiProfileType.AUTO)
+            assertEquals(
+                "Failed screen classification on ${file.name} (left=$resLeft right=$resRight divider=$divider)",
+                ScreenState.RESULT,
+                classified.state,
+            )
+
             val visual = ResultVisualClassifier.classify(rgb, profile.myResultBadge.toPixelRect(bounds))
             assertEquals("Failed WIN visual check on ${file.name}", BattleResult.WIN, visual.result)
         }
@@ -139,5 +146,27 @@ class SampleRegressionTest {
         val match = committed.single()
         assertNotNull(match.sessionUuid)
         assertEquals(BattleResult.WIN, match.result)
+    }
+
+    @Test
+    fun `classifies VS intro screen as BATTLE and entrance cutscene as IDLE`() {
+        val vsRgb = loadSample("battle/배틀_시작_VS.jpg")
+        val vsClassified = ScreenClassifier.classify(vsRgb, RoiProfileType.AUTO)
+        assertEquals("Expected VS intro screen to be BATTLE", ScreenState.BATTLE, vsClassified.state)
+
+        val cutsceneRgb = loadSample("other/배틀_입장_연출.jpg")
+        val cutsceneClassified = ScreenClassifier.classify(cutsceneRgb, RoiProfileType.AUTO)
+        assertEquals("Expected entrance cutscene to be IDLE", ScreenState.IDLE, cutsceneClassified.state)
+
+        // TEAM_PREVIEW → IDLE(컷신) → VS(BATTLE 2프레임) → IDLE(입장 연출) 시 즉시 BATTLE 진입 및 유지
+        val sm = BattleStateMachine()
+        repeat(3) { i -> sm.onFrame(ScreenState.TEAM_PREVIEW, (i + 1) * 250L) }
+        assertEquals(ScreenState.TEAM_PREVIEW, sm.currentState)
+        sm.onFrame(ScreenState.IDLE, 1_000L)
+        sm.onFrame(vsClassified.state, 1_250L)
+        sm.onFrame(vsClassified.state, 1_500L)
+        assertEquals("Should transition TEAM_PREVIEW -> BATTLE on VS screen", ScreenState.BATTLE, sm.currentState)
+        sm.onFrame(cutsceneClassified.state, 2_500L)
+        assertEquals("Should stay BATTLE during entrance cutscene", ScreenState.BATTLE, sm.currentState)
     }
 }

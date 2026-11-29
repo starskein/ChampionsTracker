@@ -22,6 +22,9 @@ object ScreenClassifier {
     private const val RESULT_BANNER_MIN = 0.80f
     private const val RESULT_OPPOSITE_MAX = 0.05f
     private const val RESULT_CENTER_DIVIDER_MIN = 0.90f
+    private const val VS_BANNER_MIN = 0.45f
+    private const val VS_OPPOSITE_MAX = 0.12f
+    private const val VS_CENTER_DIVIDER_MAX = 0.70f
     private const val TP_LEFT_BLUE_MIN = 0.40f
     private const val TP_RIGHT_RED_MIN = 0.35f
     private const val TP_OPPOSITE_MAX = 0.18f
@@ -38,34 +41,56 @@ object ScreenClassifier {
         val bounds = LetterboxDetector.detectGameBounds(image)
         val profile = RoiProfiles.resolve(preferredProfile, bounds.width, bounds.height)
 
-        val resLeft = measureColorRatios(image, profile.resultLeftBanner.toPixelRect(bounds))
-        val resRight = measureColorRatios(image, profile.resultRightBanner.toPixelRect(bounds))
-        val isResultBanners = resLeft.blueRatio >= RESULT_BANNER_MIN &&
-            resLeft.redRatio <= RESULT_OPPOSITE_MAX &&
-            resRight.redRatio >= RESULT_BANNER_MIN &&
-            resRight.blueRatio <= RESULT_OPPOSITE_MAX
-        if (isResultBanners && measureCenterDividerRatio(image, bounds) >= RESULT_CENTER_DIVIDER_MIN) {
-            val conf = ((resLeft.blueRatio + resRight.redRatio) / 2f).coerceIn(0f, 1f)
-            return ClassificationResult(ScreenState.RESULT, conf)
-        }
+        classifyBottomBanners(image, profile, bounds)?.let { return it }
 
         val tpLeft = measureColorRatios(image, profile.teamPreviewLeftParty.toPixelRect(bounds))
         val tpRight = measureColorRatios(image, profile.teamPreviewRightParty.toPixelRect(bounds))
         val isLeftPartyBlue = tpLeft.blueRatio >= TP_LEFT_BLUE_MIN && tpLeft.redRatio <= TP_OPPOSITE_MAX
         val isRightPartyRed = tpRight.redRatio >= TP_RIGHT_RED_MIN && tpRight.blueRatio <= TP_OPPOSITE_MAX
         if (isLeftPartyBlue && isRightPartyRed) {
-            val conf = ((tpLeft.blueRatio + tpRight.redRatio) / 2f).coerceIn(0f, 1f)
-            return ClassificationResult(ScreenState.TEAM_PREVIEW, conf)
+            return ClassificationResult(
+                ScreenState.TEAM_PREVIEW,
+                ((tpLeft.blueRatio + tpRight.redRatio) / 2f).coerceIn(0f, 1f),
+            )
         }
 
         val battleBtn = measureColorRatios(image, profile.battleActionButtons.toPixelRect(bounds))
         val oppTopBar = measureColorRatios(image, profile.battleOpponentName.toPixelRect(bounds))
-        if (battleBtn.blueRatio >= BATTLE_BUTTON_BLUE_MIN && oppTopBar.redRatio >= BATTLE_OPP_BAR_RED_MIN) {
-            val conf = ((battleBtn.blueRatio + oppTopBar.redRatio) / 2f).coerceIn(0f, 1f)
-            return ClassificationResult(ScreenState.BATTLE, conf)
+        return if (battleBtn.blueRatio >= BATTLE_BUTTON_BLUE_MIN && oppTopBar.redRatio >= BATTLE_OPP_BAR_RED_MIN) {
+            ClassificationResult(
+                ScreenState.BATTLE,
+                ((battleBtn.blueRatio + oppTopBar.redRatio) / 2f).coerceIn(0f, 1f),
+            )
+        } else {
+            ClassificationResult(ScreenState.IDLE, 0f)
         }
+    }
 
-        return ClassificationResult(ScreenState.IDLE, 0f)
+    private fun classifyBottomBanners(
+        image: RgbImage,
+        profile: RoiProfile,
+        bounds: PixelRect,
+    ): ClassificationResult? {
+        val resLeft = measureColorRatios(image, profile.resultLeftBanner.toPixelRect(bounds))
+        val resRight = measureColorRatios(image, profile.resultRightBanner.toPixelRect(bounds))
+        if (resLeft.blueRatio < VS_BANNER_MIN || resRight.redRatio < VS_BANNER_MIN) return null
+
+        val centerDivider = measureCenterDividerRatio(image, bounds)
+        val isResultBanners = resLeft.blueRatio >= RESULT_BANNER_MIN &&
+            resLeft.redRatio <= RESULT_OPPOSITE_MAX &&
+            resRight.redRatio >= RESULT_BANNER_MIN &&
+            resRight.blueRatio <= RESULT_OPPOSITE_MAX
+        val isVsBanners = resLeft.redRatio <= VS_OPPOSITE_MAX &&
+            resRight.blueRatio <= VS_OPPOSITE_MAX &&
+            centerDivider < VS_CENTER_DIVIDER_MAX
+        val conf = ((resLeft.blueRatio + resRight.redRatio) / 2f).coerceIn(0f, 1f)
+        return when {
+            isResultBanners && centerDivider >= RESULT_CENTER_DIVIDER_MIN ->
+                ClassificationResult(ScreenState.RESULT, conf)
+            isVsBanners ->
+                ClassificationResult(ScreenState.BATTLE, conf)
+            else -> null
+        }
     }
 
     internal data class ColorRatios(

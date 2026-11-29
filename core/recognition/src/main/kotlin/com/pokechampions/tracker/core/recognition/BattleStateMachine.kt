@@ -182,7 +182,14 @@ class BattleStateMachine(
             pendingCount = 1
         }
 
-        if (pendingCount >= config.requiredConsecutiveFrames) {
+        val isFastTransition = (currentState == ScreenState.TEAM_PREVIEW && detectedState == ScreenState.BATTLE) ||
+            (currentState == ScreenState.BATTLE && detectedState == ScreenState.RESULT)
+        val requiredFrames = if (isFastTransition) {
+            config.requiredConsecutiveFrames.coerceAtMost(2)
+        } else {
+            config.requiredConsecutiveFrames
+        }
+        if (pendingCount >= requiredFrames) {
             transitionTo(detectedState, timestampMs)
             if (currentState == ScreenState.RESULT) {
                 return handleResultState(detectedState, timestampMs, resultPrediction)

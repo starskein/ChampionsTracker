@@ -26,7 +26,7 @@ enum class GameLanguage(val code: String, val displayName: String) {
 enum class ScreenState(val labelKo: String, val targetFps: Int) {
     IDLE("대기 중", 1),
     TEAM_PREVIEW("팀 프리뷰", 4),
-    BATTLE("배틀 중", 1),
+    BATTLE("배틀 중", 2),
     RESULT("결과 화면", 4),
 }
 
