@@ -49,6 +49,7 @@ data class RoiProfile(
     val resultLeftBanner: NormalizedRoi,
     val resultRightBanner: NormalizedRoi,
     val myResultBadge: NormalizedRoi,
+    val oppResultBadge: NormalizedRoi,
 )
 
 object RoiProfiles {
@@ -94,6 +95,7 @@ object RoiProfiles {
         resultLeftBanner = NormalizedRoi(0.18f, 0.86f, 0.37f, 0.96f),
         resultRightBanner = NormalizedRoi(0.62f, 0.86f, 0.81f, 0.96f),
         myResultBadge = NormalizedRoi(0.14f, 0.48f, 0.39f, 0.82f),
+        oppResultBadge = NormalizedRoi(0.61f, 0.48f, 0.86f, 0.82f),
     )
 
     val profile16x9 = profile20x9.copy(

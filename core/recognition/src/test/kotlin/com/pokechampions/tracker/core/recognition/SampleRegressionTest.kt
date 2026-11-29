@@ -66,7 +66,7 @@ class SampleRegressionTest {
     }
 
     @Test
-    fun `classifies all result samples as RESULT and WIN`() {
+    fun `classifies all result samples as RESULT and WIN or LOSE`() {
         val dir = File(samplesRoot, "result")
         val files = dir.listFiles { f -> f.extension in setOf("png", "jpg") }?.sortedBy { it.name }.orEmpty()
         assertTrue("Expected result samples", files.isNotEmpty())
@@ -85,8 +85,18 @@ class SampleRegressionTest {
                 classified.state,
             )
 
-            val visual = ResultVisualClassifier.classify(rgb, profile.myResultBadge.toPixelRect(bounds))
-            assertEquals("Failed WIN visual check on ${file.name}", BattleResult.WIN, visual.result)
+            val expectedResult = if (file.name.contains("패배")) BattleResult.LOSE else BattleResult.WIN
+            val badgeRatios = ScreenClassifier.measureColorRatios(rgb, profile.myResultBadge.toPixelRect(bounds))
+            val visual = ResultVisualClassifier.classifySymmetric(
+                rgb,
+                profile.myResultBadge.toPixelRect(bounds),
+                profile.oppResultBadge.toPixelRect(bounds),
+            )
+            assertEquals(
+                "Failed $expectedResult visual check on ${file.name} (badgeRatios=$badgeRatios)",
+                expectedResult,
+                visual.result,
+            )
         }
     }
 

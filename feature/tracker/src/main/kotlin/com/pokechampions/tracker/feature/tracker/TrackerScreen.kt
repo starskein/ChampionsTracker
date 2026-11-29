@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,15 +26,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pokechampions.tracker.core.capture.CaptureStats
 import com.pokechampions.tracker.core.capture.FrameStore
+import com.pokechampions.tracker.core.capture.RecognitionDebugLog
 import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
 import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
 import com.pokechampions.tracker.core.designsystem.theme.StatusWinGreen
@@ -114,6 +123,74 @@ fun TrackerScreen(
             onStart = onStartCapture,
             onStop = onStopCapture,
         )
+
+        DebugLogCard()
+    }
+}
+
+@Composable
+private fun DebugLogCard() {
+    val entries by RecognitionDebugLog.entries.collectAsStateWithLifecycle()
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "개발자 인식 로그 (${entries.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Row {
+                    TextButton(
+                        enabled = entries.isNotEmpty(),
+                        onClick = {
+                            clipboard.setText(AnnotatedString(RecognitionDebugLog.exportText()))
+                            copied = true
+                        },
+                    ) {
+                        Text(if (copied) "복사됨" else "복사")
+                    }
+                    TextButton(
+                        enabled = entries.isNotEmpty(),
+                        onClick = {
+                            RecognitionDebugLog.clear()
+                            copied = false
+                        },
+                    ) {
+                        Text("초기화")
+                    }
+                }
+            }
+            if (entries.isEmpty()) {
+                Text(
+                    text = "화면 캡처 중 인식 상태·배너 비율·오류가 여기에 실시간 기록됩니다.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Spacer(Modifier.height(6.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    Text(
+                        text = entries.takeLast(80).joinToString("\n"),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        lineHeight = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

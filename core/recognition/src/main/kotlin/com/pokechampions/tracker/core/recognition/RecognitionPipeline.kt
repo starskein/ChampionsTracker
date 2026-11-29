@@ -3,6 +3,7 @@ package com.pokechampions.tracker.core.recognition
 import android.graphics.Bitmap
 import com.pokechampions.tracker.core.capture.CaptureSession
 import com.pokechampions.tracker.core.capture.FrameProcessor
+import com.pokechampions.tracker.core.capture.RecognitionDebugLog
 import com.pokechampions.tracker.core.common.AppDispatchers
 import com.pokechampions.tracker.core.common.Dispatcher
 import com.pokechampions.tracker.core.data.repository.MatchRepository
@@ -62,6 +63,9 @@ class RecognitionPipeline @Inject constructor(
         scope.launch {
             try {
                 processFrameLocked(snapshot, timestampMs)
+            } catch (e: Exception) {
+                Timber.e(e, "processFrameLocked failed")
+                RecognitionDebugLog.log("ERROR: ${e.javaClass.simpleName}: ${e.message}")
             } finally {
                 snapshot.recycle()
                 mutex.unlock()
@@ -76,6 +80,7 @@ class RecognitionPipeline @Inject constructor(
                 partySyncedInCurrentPreview = false
                 picksRecordedInCurrentPreview = false
                 CaptureSession.updateScreenState(ScreenState.IDLE)
+                RecognitionDebugLog.log("SESSION STOPPED")
             }
         }
     }
@@ -88,11 +93,16 @@ class RecognitionPipeline @Inject constructor(
         val classification = ScreenClassifier.classify(rgb, prefs.roiProfile)
 
         val resultPrediction = if (classification.state == ScreenState.RESULT) {
-            resultRecognizer.recognizeResult(frame, profile.myResultBadge.toPixelRect(bounds))
+            resultRecognizer.recognizeResult(
+                frame = frame,
+                badgeRect = profile.myResultBadge.toPixelRect(bounds),
+                oppBadgeRect = profile.oppResultBadge.toPixelRect(bounds),
+            )
         } else {
             null
         }
 
+        val prevState = stateMachine.currentState
         // 상태 전이를 먼저 실행해 IDLE → TEAM_PREVIEW 초기화 후 상대 6마리를 기록
         val update = stateMachine.onFrame(
             detectedState = classification.state,
@@ -100,6 +110,7 @@ class RecognitionPipeline @Inject constructor(
             resultPrediction = resultPrediction,
         )
         CaptureSession.updateScreenState(update.currentState)
+        logFrameDiagnostics(rgb, profile, bounds, classification, prevState, update.currentState, resultPrediction)
 
         if (classification.state == ScreenState.TEAM_PREVIEW) {
             handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
@@ -125,6 +136,10 @@ class RecognitionPipeline @Inject constructor(
                 picks = completed.picks,
             )
         )
+        RecognitionDebugLog.log(
+            "SAVED match#$matchId result=${completed.result} " +
+                "opp=${completed.opponents.size} picks=${completed.picks.size}"
+        )
         Timber.i(
             "Auto-saved match id=%d teamId=%s result=%s opponents=%d picks=%d",
             matchId,
@@ -134,6 +149,46 @@ class RecognitionPipeline @Inject constructor(
             completed.picks.size,
         )
     }
+
+    private fun logFrameDiagnostics(
+        rgb: RgbImage,
+        profile: RoiProfile,
+        bounds: PixelRect,
+        classification: ClassificationResult,
+        prevState: ScreenState,
+        nextState: ScreenState,
+        pred: ResultPrediction?,
+    ) {
+        val resL = ScreenClassifier.measureColorRatios(rgb, profile.resultLeftBanner.toPixelRect(bounds))
+        val resR = ScreenClassifier.measureColorRatios(rgb, profile.resultRightBanner.toPixelRect(bounds))
+        val hasBannerHint = resL.blueRatio >= 0.35f || resR.redRatio >= 0.35f
+        val stateChanged = prevState != nextState
+        if (!stateChanged && classification.state == ScreenState.IDLE && !hasBannerHint) return
+
+        val div = if (hasBannerHint || classification.state == ScreenState.RESULT) {
+            ScreenClassifier.measureCenterDividerRatio(rgb, bounds)
+        } else {
+            0f
+        }
+        val myG = if (hasBannerHint || classification.state == ScreenState.RESULT) {
+            ScreenClassifier.measureColorRatios(rgb, profile.myResultBadge.toPixelRect(bounds)).goldRatio
+        } else {
+            0f
+        }
+        val oppG = if (hasBannerHint || classification.state == ScreenState.RESULT) {
+            ScreenClassifier.measureColorRatios(rgb, profile.oppResultBadge.toPixelRect(bounds)).goldRatio
+        } else {
+            0f
+        }
+        val predStr = pred?.let { "${it.result}(${(it.confidence * 100).toInt()}%)" } ?: "-"
+        RecognitionDebugLog.log(
+            "${rgb.width}x${rgb.height} cls=${classification.state} sm=$prevState->$nextState " +
+                "L=${pct(resL.blueRatio)} R=${pct(resR.redRatio)} div=${pct(div)} " +
+                "gL=${pct(myG)} gR=${pct(oppG)} pred=$predStr"
+        )
+    }
+
+    private fun pct(v: Float): Int = (v * 100).toInt()
 
     private suspend fun handleTeamPreviewFrame(
         frame: Bitmap,
@@ -185,11 +240,30 @@ class RecognitionPipeline @Inject constructor(
         val selectedSlots = MyPickRecognizer.detectSelectedSlots(rgb, bounds)
         if (selectedSlots.isEmpty()) return
 
+        // 활성 내 파티(6마리)가 있으면 후보를 내 파티 6마리로 좁혀 동타입 오인식(에이스번→부스터, 핫삼→쏘콘 등) 방지
+        val activeTeamId = preferencesRepository.userPreferences.first().activeTeamId
+        val activeTeamMemberKeys = if (activeTeamId != null) {
+            teamRepository.observeActiveTeams().first()
+                .firstOrNull { it.id == activeTeamId }
+                ?.members
+                ?.map { it.speciesId to it.formId }
+                ?.toSet()
+                .orEmpty()
+        } else {
+            emptySet()
+        }
+        val restrictedCandidates = if (activeTeamMemberKeys.isNotEmpty()) {
+            poolCandidates.filter { (it.speciesId to it.formId) in activeTeamMemberKeys }
+                .ifEmpty { poolCandidates }
+        } else {
+            poolCandidates
+        }
+
         val mySlots = IconPartyRecognizer.identifyMyPartyByIcons(
             image = rgb,
             profile = profile,
             bounds = bounds,
-            candidates = poolCandidates,
+            candidates = restrictedCandidates,
             signatures = signatures,
         ).associate { it.slot to it.species.speciesId }
 
@@ -203,8 +277,14 @@ class RecognitionPipeline @Inject constructor(
         val picks = MyPickRecognizer.buildMyPicks(selectedSlots, mySlots, orderBySlot)
         if (picks.isNotEmpty()) {
             stateMachine.recordMyPicks(picks)
-            picksRecordedInCurrentPreview = true
+            if (picks.size >= MIN_COMPLETE_PICKS) {
+                picksRecordedInCurrentPreview = true
+            }
             Timber.i("Auto-detected my picks: %s", picks.map { "${it.order}:${it.speciesId}" })
+            RecognitionDebugLog.log(
+                "PICKS(${if (activeTeamMemberKeys.isNotEmpty()) "team6" else "pool"}): " +
+                    picks.joinToString("->") { "${it.order}:${it.speciesId}" }
+            )
         }
     }
 
@@ -255,5 +335,9 @@ class RecognitionPipeline @Inject constructor(
             partySyncedInCurrentPreview = true
             Timber.i("Auto-created and selected new team id=%d (%s)", newId, autoName)
         }
+    }
+
+    private companion object {
+        const val MIN_COMPLETE_PICKS = 3
     }
 }

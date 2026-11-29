@@ -38,16 +38,16 @@ object ResultTextParser {
 }
 
 /**
- * 결과 화면 좌측 내 배너 ROI의 시각적 색상 특징 기반 승패 보조 판정기.
- * - WIN: 황금 월계관 + 연두 텍스트 + 빨간 리본 (goldRatio >= 0.15 && redRatio >= 0.18)
- * - LOSE: 무채색 은회색 텍스트 (goldRatio < 0.08 && redRatio < 0.15)
+ * 결과 화면 좌/우 배너 ROI의 시각적 색상 특징 기반 승패 판정기.
+ * - 승리 측: 황금 월계관 + 연두 WIN 텍스트 + 빨간 리본 (goldRatio >= 0.12)
+ * - 패배 측: 무채색 은회색 LOSE 텍스트 (goldRatio <= 0.09, 바닥 빨간 조명과 무관)
  */
 object ResultVisualClassifier {
 
-    private const val WIN_GOLD_MIN = 0.14f
-    private const val WIN_RED_MIN = 0.18f
-    private const val LOSE_GOLD_MAX = 0.08f
-    private const val LOSE_RED_MAX = 0.15f
+    private const val WIN_GOLD_MIN = 0.12f
+    private const val WIN_RED_MIN = 0.16f
+    private const val LOSE_GOLD_MAX = 0.09f
+    private const val GOLD_DIFF_MIN = 0.05f
 
     fun classify(image: RgbImage, myResultBadgeRect: PixelRect): ResultPrediction {
         val ratios = ScreenClassifier.measureColorRatios(image, myResultBadgeRect)
@@ -56,9 +56,26 @@ object ResultVisualClassifier {
                 val conf = (0.75f + ratios.goldRatio).coerceAtMost(0.95f)
                 ResultPrediction(BattleResult.WIN, conf)
             }
-            ratios.goldRatio <= LOSE_GOLD_MAX && ratios.redRatio <= LOSE_RED_MAX -> {
+            ratios.goldRatio <= LOSE_GOLD_MAX -> {
                 ResultPrediction(BattleResult.LOSE, 0.78f)
             }
+            else -> ResultPrediction(BattleResult.UNKNOWN, 0f)
+        }
+    }
+
+    /** 좌측(나)과 우측(상대) 황금 월계관 비율을 대칭 비교해 바닥 조명의 영향을 제거합니다. */
+    fun classifySymmetric(
+        image: RgbImage,
+        myResultBadgeRect: PixelRect,
+        oppResultBadgeRect: PixelRect,
+    ): ResultPrediction {
+        val myRatios = ScreenClassifier.measureColorRatios(image, myResultBadgeRect)
+        val oppRatios = ScreenClassifier.measureColorRatios(image, oppResultBadgeRect)
+        return when {
+            myRatios.goldRatio >= WIN_GOLD_MIN && myRatios.goldRatio >= oppRatios.goldRatio + GOLD_DIFF_MIN ->
+                ResultPrediction(BattleResult.WIN, (0.80f + myRatios.goldRatio).coerceAtMost(0.96f))
+            oppRatios.goldRatio >= WIN_GOLD_MIN && oppRatios.goldRatio >= myRatios.goldRatio + GOLD_DIFF_MIN ->
+                ResultPrediction(BattleResult.LOSE, (0.80f + oppRatios.goldRatio).coerceAtMost(0.96f))
             else -> ResultPrediction(BattleResult.UNKNOWN, 0f)
         }
     }
@@ -79,8 +96,17 @@ class MlKitResultRecognizer @Inject constructor() {
         TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
     }
 
-    suspend fun recognizeResult(frame: Bitmap, badgeRect: PixelRect): ResultPrediction {
-        val visual = ResultVisualClassifier.classify(frame.asRgbImage(), badgeRect)
+    suspend fun recognizeResult(
+        frame: Bitmap,
+        badgeRect: PixelRect,
+        oppBadgeRect: PixelRect? = null,
+    ): ResultPrediction {
+        val rgb = frame.asRgbImage()
+        val visual = if (oppBadgeRect != null) {
+            ResultVisualClassifier.classifySymmetric(rgb, badgeRect, oppBadgeRect)
+        } else {
+            ResultVisualClassifier.classify(rgb, badgeRect)
+        }
         val cropped = cropSafely(frame, badgeRect) ?: return visual
         return try {
             val text = latinRecognizer.process(InputImage.fromBitmap(cropped, 0)).await().text

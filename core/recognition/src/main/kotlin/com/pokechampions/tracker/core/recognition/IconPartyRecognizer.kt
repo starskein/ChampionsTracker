@@ -26,6 +26,7 @@ object IconPartyRecognizer {
     private const val EXACT_TYPE_BONUS = 0.65f
     private const val PARTIAL_TYPE_BONUS = 0.15f
     private const val MISMATCH_TYPE_PENALTY = -0.15f
+    private const val MAX_RAW_SCORE = 1.65f
     private const val TOP_K_PER_SLOT = 4
 
     // 우측 상대 카드의 외곽(x: 0.840..0.872)은 '준비단계'에서만 빨간 카드가 차지하고
@@ -155,7 +156,8 @@ object IconPartyRecognizer {
             }
             val rawScore = visualScore + typeBonus
             if (rawScore >= MIN_SLOT_CONFIDENCE) {
-                rawScore to SlotIconMatch(slot = 0, species = species, confidence = rawScore.coerceIn(0f, 0.98f))
+                val normalizedConfidence = (rawScore / MAX_RAW_SCORE).coerceIn(0.05f, 0.99f)
+                rawScore to SlotIconMatch(slot = 0, species = species, confidence = normalizedConfidence)
             } else {
                 null
             }
@@ -233,7 +235,7 @@ object IconPartyRecognizer {
         if (isLeftBlueCard) {
             val isBlueCard = b in 105..230 && r in 30..130 && g in 30..135
             val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
-            val isWhiteBorder = r > 230 && g > 230 && b > 230
+            val isWhiteBorder = r > 246 && g > 246 && b > 246
             isBlueCard || isGreenSelected || isWhiteBorder
         } else {
             r in 55..155 && g <= 42 && b in 15..90
