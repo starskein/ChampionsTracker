@@ -42,7 +42,7 @@ class BattleStateMachineTest {
     @Test
     fun `rejects RESULT entry with UNKNOWN prediction and exits false RESULT back to BATTLE`() {
         val sm = BattleStateMachine(
-            StateMachineConfig(requiredConsecutiveFrames = 2, minResultVotes = 2, resultExitFrames = 2)
+            StateMachineConfig(requiredConsecutiveFrames = 2, minResultVotes = 3, resultExitFrames = 2)
         )
         // Enter BATTLE
         sm.onFrame(ScreenState.BATTLE, 1_000L)
@@ -53,12 +53,28 @@ class BattleStateMachineTest {
         sm.onFrame(ScreenState.RESULT, 3_000L, unknown)
         assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.RESULT, 4_000L, unknown).currentState)
 
-        // Even if RESULT is entered on a 1-vote blip, consecutive non-RESULT frames recover back to BATTLE
+        // Even if RESULT is entered with fewer than minResultVotes, consecutive non-RESULT frames recover to BATTLE
         val singleWin = ResultPrediction(BattleResult.WIN, 0.8f)
         sm.onFrame(ScreenState.RESULT, 5_000L, singleWin)
         assertEquals(ScreenState.RESULT, sm.onFrame(ScreenState.RESULT, 6_000L, singleWin).currentState)
         sm.onFrame(ScreenState.BATTLE, 7_000L)
         assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.BATTLE, 8_000L).currentState)
+    }
+
+    @Test
+    fun `commits LOSE immediately on 2nd consecutive confirmed RESULT frame even at slow FPS`() {
+        val sm = BattleStateMachine()
+        // Enter BATTLE
+        repeat(3) { i -> sm.onFrame(ScreenState.BATTLE, (i + 1) * 1_000L) }
+        assertEquals(ScreenState.BATTLE, sm.currentState)
+
+        // 2 consecutive LOSE(99%) frames (1.75s apart, matching real log) must commit on 2nd frame
+        val lose = ResultPrediction(BattleResult.LOSE, 0.99f)
+        assertNull(sm.onFrame(ScreenState.RESULT, 10_000L, lose).completedMatch)
+        val second = sm.onFrame(ScreenState.RESULT, 11_750L, lose)
+        assertNotNull("Expected immediate commit on 2nd confirmed RESULT frame", second.completedMatch)
+        assertEquals(BattleResult.LOSE, second.completedMatch?.result)
+        assertEquals(ScreenState.IDLE, second.currentState)
     }
 
     @Test

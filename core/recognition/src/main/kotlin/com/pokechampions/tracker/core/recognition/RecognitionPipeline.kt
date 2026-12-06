@@ -209,7 +209,12 @@ class RecognitionPipeline @Inject constructor(
                 candidates = poolCandidates,
                 signatures = signatures,
             )
-            stateMachine.recordOpponentParty(opponents)
+            if (stateMachine.recordOpponentParty(opponents)) {
+                val nameMap = poolCandidates.associate { (it.speciesId to it.formId) to it.nameKo }
+                val avgPct = (opponents.map { it.confidence }.average() * 100).toInt()
+                val names = opponents.joinToString(",") { nameMap[it.speciesId to it.formId] ?: "#${it.speciesId}" }
+                RecognitionDebugLog.log("OPP(${opponents.size}, $avgPct%): $names")
+            }
         }
 
         // 플로팅 퀵패널이 펼쳐져 좌측 슬롯을 가리고 있으면 좌측 내 파티/선출 인식은 스킵

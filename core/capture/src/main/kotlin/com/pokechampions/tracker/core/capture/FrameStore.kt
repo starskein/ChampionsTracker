@@ -24,7 +24,7 @@ class FrameStore(private val context: Context) {
     private val nameFormat = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US)
 
     fun save(frame: Bitmap): String? {
-        val name = "pct_${nameFormat.format(Date())}.png"
+        val name = "pct_${nameFormat.format(Date())}.jpg"
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToMediaStore(frame, name)
             else saveToAppDirectory(frame, name)
@@ -40,14 +40,14 @@ class FrameStore(private val context: Context) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
             put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM_NAME")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
             ?: throw IOException("MediaStore insert returned null")
         try {
-            resolver.openOutputStream(uri)?.use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            resolver.openOutputStream(uri)?.use { frame.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
                 ?: throw IOException("Cannot open output stream for $uri")
             values.clear()
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
@@ -61,11 +61,12 @@ class FrameStore(private val context: Context) {
     private fun saveToAppDirectory(frame: Bitmap, name: String) {
         val dir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
             ?: throw IOException("External files dir unavailable")
-        File(dir, name).outputStream().use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(dir, name).outputStream().use { frame.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
     }
 
     companion object {
         const val ALBUM_NAME = "PokeChampionsTracker"
+        private const val JPEG_QUALITY = 88
 
         fun locationLabel(context: Context): String = context.getString(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) R.string.capture_location_gallery
