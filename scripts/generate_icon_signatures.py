@@ -23,6 +23,9 @@ from pathlib import Path
 
 SEED_CSV = Path("core/database/src/main/assets/databases/species_seed.csv")
 POKEAPI_POKEMON_CSV = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon.csv"
+CHAMPIONS_SPRITE_URL = (
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ix/champions/{pid}.webp"
+)
 HOME_SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/{pid}.png"
 FALLBACK_SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pid}.png"
 OUTPUT_PATH = Path("core/recognition/src/main/assets/recognition/species_icon_signatures.csv")
@@ -200,14 +203,29 @@ def build_species_to_pokeapi_ids() -> dict[tuple[int, int], int]:
     return mapping
 
 
-def process_one(item: tuple[int, int, int]) -> list[str] | None:
+def decode_image_rgba(data: bytes) -> tuple[int, int, bytearray]:
+    """Decode PNG or WebP bytes to (width, height, rgba bytearray)."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return decode_png_rgba(data)
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as img:
+        rgba_img = img.convert("RGBA")
+        return rgba_img.width, rgba_img.height, bytearray(rgba_img.tobytes())
+
+
+def process_one(item: tuple[int, int, int]) -> tuple[list[str], str] | None:
     sid, fid, pid = item
-    for template in (HOME_SPRITE_URL, FALLBACK_SPRITE_URL):
+    for source_name, template in (
+        ("champions", CHAMPIONS_SPRITE_URL),
+        ("home", HOME_SPRITE_URL),
+        ("default", FALLBACK_SPRITE_URL),
+    ):
         try:
             raw = fetch_bytes(template.format(pid=pid))
-            w, h, rgba = decode_png_rgba(raw)
+            w, h, rgba = decode_image_rgba(raw)
             dhash_hex, hist = compute_signature(w, h, rgba)
-            return [str(sid), str(fid), dhash_hex, ";".join(map(str, hist))]
+            return [str(sid), str(fid), dhash_hex, ";".join(map(str, hist))], source_name
         except Exception:
             continue
     return None
@@ -226,12 +244,15 @@ def main() -> None:
         if pid is not None:
             tasks.append((sid, fid, pid))
 
-    print(f"Downloading & hashing {len(tasks)} official sprites in parallel...")
+    print(f"Downloading & hashing {len(tasks)} official Champions sprites in parallel...")
     results: list[list[str]] = []
+    source_counts: dict[str, int] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
         for res in pool.map(process_one, tasks):
             if res is not None:
-                results.append(res)
+                row, src = res
+                results.append(row)
+                source_counts[src] = source_counts.get(src, 0) + 1
 
     results.sort(key=lambda x: (int(x[0]), int(x[1])))
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -241,7 +262,7 @@ def main() -> None:
         writer.writerows(results)
 
     size_kb = OUTPUT_PATH.stat().st_size / 1024
-    print(f"Wrote {len(results)} icon signatures to {OUTPUT_PATH} ({size_kb:.1f} KB)")
+    print(f"Wrote {len(results)} icon signatures to {OUTPUT_PATH} ({size_kb:.1f} KB), sources={source_counts}")
 
 
 if __name__ == "__main__":

@@ -137,12 +137,18 @@ object IconPartyRecognizer {
         val (obsHash, obsHist) = extractForegroundSignature(image, iconRect, isLeftBlueCard)
         if (obsHist.sum() == 0) return emptyList()
 
-        val nonMega = candidates
-            .filterNot { it.formId > 0 && it.nameEn.contains("Mega", ignoreCase = true) }
+        val previewEligible = candidates
+            .filterNot {
+                it.formId > 0 && (
+                    it.nameEn.contains("Mega", ignoreCase = true) ||
+                        it.nameEn.contains("Blade", ignoreCase = true) ||
+                        it.nameEn.contains("Hero", ignoreCase = true)
+                    )
+            }
             .ifEmpty { candidates }
         val expectedSet = detectedTypes.toSet()
 
-        return nonMega.mapNotNull { species ->
+        return previewEligible.mapNotNull { species ->
             val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
             val histSim = histogramIntersection(obsHist, sig.hist15)
             val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
