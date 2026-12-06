@@ -409,18 +409,18 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 323,1,메가폭타,Mega Camerupt,メガバクーダ,FIRE,GROUND,species_323_1.png,1
 324,0,코터스,Torkoal,コータス,FIRE,,species_324_0.png,1
 325,0,피그점프,Spoink,バネブー,PSYCHIC,,species_325_0.png,0
-326,0,피그킹,Grumpig,ブーピッグ,PSYCHIC,,species_326_0.png,0
+326,0,피그킹,Grumpig,ブーピッグ,PSYCHIC,,species_326_0.png,1
 327,0,얼루기,Spinda,パッチール,NORMAL,,species_327_0.png,0
 328,0,톱치,Trapinch,ナックラー,GROUND,,species_328_0.png,0
 329,0,비브라바,Vibrava,ビブラーバ,GROUND,DRAGON,species_329_0.png,0
-330,0,플라이곤,Flygon,フライゴン,GROUND,DRAGON,species_330_0.png,0
+330,0,플라이곤,Flygon,フライゴン,GROUND,DRAGON,species_330_0.png,1
 331,0,선인왕,Cacnea,サボネア,GRASS,,species_331_0.png,0
 332,0,밤선인,Cacturne,ノクタス,GRASS,DARK,species_332_0.png,0
 333,0,파비코,Swablu,チルット,NORMAL,FLYING,species_333_0.png,0
 334,0,파비코리,Altaria,チルタリス,DRAGON,FLYING,species_334_0.png,1
 334,1,메가파비코리,Mega Altaria,メガチルタリス,DRAGON,FAIRY,species_334_1.png,1
-335,0,쟝고,Zangoose,ザングース,NORMAL,,species_335_0.png,0
-336,0,세비퍼,Seviper,ハブネーク,POISON,,species_336_0.png,0
+335,0,쟝고,Zangoose,ザングース,NORMAL,,species_335_0.png,1
+336,0,세비퍼,Seviper,ハブネーク,POISON,,species_336_0.png,1
 337,0,루나톤,Lunatone,ルナトーン,ROCK,PSYCHIC,species_337_0.png,0
 338,0,솔록,Solrock,ソルロック,ROCK,PSYCHIC,species_338_0.png,0
 339,0,미꾸리,Barboach,ドジョッチ,WATER,GROUND,species_339_0.png,0
@@ -439,7 +439,7 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 351,1,캐스퐁 (태양의 모습),Sunny Castform,ポワルン (たいようのすがた),FIRE,,species_351_1.png,1
 351,2,캐스퐁 (빗방울의 모습),Rainy Castform,ポワルン (あまみずのすがた),WATER,,species_351_2.png,1
 351,3,캐스퐁 (설운의 모습),Snowy Castform,ポワルン (ゆきぐものすがた),ICE,,species_351_3.png,1
-352,0,켈리몬,Kecleon,カクレオン,NORMAL,,species_352_0.png,0
+352,0,켈리몬,Kecleon,カクレオン,NORMAL,,species_352_0.png,1
 353,0,어둠대신,Shuppet,カゲボウズ,GHOST,,species_353_0.png,0
 354,0,다크펫,Banette,ジュペッタ,GHOST,,species_354_0.png,1
 354,1,메가다크펫,Mega Banette,メガジュペッタ,GHOST,,species_354_1.png,1
@@ -471,13 +471,13 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 375,0,메탕구,Metang,メタング,STEEL,PSYCHIC,species_375_0.png,0
 376,0,메타그로스,Metagross,メタグロス,STEEL,PSYCHIC,species_376_0.png,1
 376,1,메가메타그로스,Mega Metagross,メガメタグロス,STEEL,PSYCHIC,species_376_1.png,1
-377,0,레지락,Regirock,レジロック,ROCK,,species_377_0.png,0
-378,0,레지아이스,Regice,レジアイス,ICE,,species_378_0.png,0
-379,0,레지스틸,Registeel,レジスチル,STEEL,,species_379_0.png,0
-380,0,라티아스,Latias,ラティアス,DRAGON,PSYCHIC,species_380_0.png,0
-380,1,메가라티아스,Mega Latias,メガラティアス,DRAGON,PSYCHIC,species_380_1.png,0
-381,0,라티오스,Latios,ラティオス,DRAGON,PSYCHIC,species_381_0.png,0
-381,1,메가라티오스,Mega Latios,メガラティオス,DRAGON,PSYCHIC,species_381_1.png,0
+377,0,레지락,Regirock,レジロック,ROCK,,species_377_0.png,1
+378,0,레지아이스,Regice,レジアイス,ICE,,species_378_0.png,1
+379,0,레지스틸,Registeel,レジスチル,STEEL,,species_379_0.png,1
+380,0,라티아스,Latias,ラティアス,DRAGON,PSYCHIC,species_380_0.png,1
+380,1,메가라티아스,Mega Latias,メガラティアス,DRAGON,PSYCHIC,species_380_1.png,1
+381,0,라티오스,Latios,ラティオス,DRAGON,PSYCHIC,species_381_0.png,1
+381,1,메가라티오스,Mega Latios,メガラティオス,DRAGON,PSYCHIC,species_381_1.png,1
 382,0,가이오가,Kyogre,カイオーガ,WATER,,species_382_0.png,0
 383,0,그란돈,Groudon,グラードン,GROUND,,species_383_0.png,0
 384,0,레쿠쟈,Rayquaza,レックウザ,DRAGON,FLYING,species_384_0.png,0
@@ -578,7 +578,7 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 471,0,글레이시아,Glaceon,グレイシア,ICE,,species_471_0.png,1
 472,0,글라이온,Gliscor,グライオン,GROUND,FLYING,species_472_0.png,1
 473,0,맘모꾸리,Mamoswine,マンムー,ICE,GROUND,species_473_0.png,1
-474,0,폴리곤Z,Porygon-Z,ポリゴンＺ,NORMAL,,species_474_0.png,0
+474,0,폴리곤Z,Porygon-Z,ポリゴンＺ,NORMAL,,species_474_0.png,1
 475,0,엘레이드,Gallade,エルレイド,PSYCHIC,FIGHTING,species_475_0.png,1
 475,1,메가엘레이드,Mega Gallade,メガエルレイド,PSYCHIC,FIGHTING,species_475_1.png,1
 476,0,대코파스,Probopass,ダイノーズ,ROCK,STEEL,species_476_0.png,0
@@ -598,9 +598,9 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 483,1,디아루가 (origin),Origin Dialga,ディアルガ (オリジンフォルム),STEEL,DRAGON,species_483_1.png,0
 484,0,펄기아,Palkia,パルキア,WATER,DRAGON,species_484_0.png,0
 484,1,펄기아 (origin),Origin Palkia,パルキア (オリジンフォルム),WATER,DRAGON,species_484_1.png,0
-485,0,히드런,Heatran,ヒードラン,FIRE,STEEL,species_485_0.png,0
-485,1,히드런 (mega),Mega Heatran,メガヒードラン,FIRE,STEEL,species_485_1.png,0
-486,0,레지기가스,Regigigas,レジギガス,NORMAL,,species_486_0.png,0
+485,0,히드런,Heatran,ヒードラン,FIRE,STEEL,species_485_0.png,1
+485,1,히드런 (mega),Mega Heatran,メガヒードラン,FIRE,STEEL,species_485_1.png,1
+486,0,레지기가스,Regigigas,レジギガス,NORMAL,,species_486_0.png,1
 487,0,기라티나,Giratina,ギラティナ,GHOST,DRAGON,species_487_0.png,0
 487,1,기라티나 (오리진폼),Origin Giratina,ギラティナ (オリジンフォルム),GHOST,DRAGON,species_487_1.png,0
 488,0,크레세리아,Cresselia,クレセリア,PSYCHIC,,species_488_0.png,0
@@ -746,7 +746,7 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 612,0,액스라이즈,Haxorus,オノノクス,DRAGON,,species_612_0.png,0
 613,0,코고미,Cubchoo,クマシュン,ICE,,species_613_0.png,0
 614,0,툰베어,Beartic,ツンベアー,ICE,,species_614_0.png,1
-615,0,프리지오,Cryogonal,フリージオ,ICE,,species_615_0.png,0
+615,0,프리지오,Cryogonal,フリージオ,ICE,,species_615_0.png,1
 616,0,쪼마리,Shelmet,チョボマキ,BUG,,species_616_0.png,0
 617,0,어지리더,Accelgor,アギルダー,BUG,,species_617_0.png,0
 618,0,메더,Stunfisk,マッギョ,GROUND,ELECTRIC,species_618_0.png,1
@@ -772,9 +772,9 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 635,0,삼삼드래,Hydreigon,サザンドラ,DARK,DRAGON,species_635_0.png,1
 636,0,활화르바,Larvesta,メラルバ,BUG,FIRE,species_636_0.png,0
 637,0,불카모스,Volcarona,ウルガモス,BUG,FIRE,species_637_0.png,1
-638,0,코바르온,Cobalion,コバルオン,STEEL,FIGHTING,species_638_0.png,0
-639,0,테라키온,Terrakion,テラキオン,ROCK,FIGHTING,species_639_0.png,0
-640,0,비리디온,Virizion,ビリジオン,GRASS,FIGHTING,species_640_0.png,0
+638,0,코바르온,Cobalion,コバルオン,STEEL,FIGHTING,species_638_0.png,1
+639,0,테라키온,Terrakion,テラキオン,ROCK,FIGHTING,species_639_0.png,1
+640,0,비리디온,Virizion,ビリジオン,GRASS,FIGHTING,species_640_0.png,1
 641,0,토네로스,Tornadus,トルネロス,FLYING,,species_641_0.png,0
 641,1,토네로스 (영물폼),Therian Tornadus,トルネロス (れいじゅうフォルム),FLYING,,species_641_1.png,0
 642,0,볼트로스,Thundurus,ボルトロス,ELECTRIC,FLYING,species_642_0.png,0
@@ -1065,8 +1065,8 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 892,0,우라오스,Urshifu,ウーラオス,FIGHTING,DARK,species_892_0.png,0
 892,1,우라오스 (연격의 태세),Rapid Strike Urshifu,ウーラオス (れんげきのかた),FIGHTING,WATER,species_892_1.png,0
 893,0,자루도,Zarude,ザルード,DARK,GRASS,species_893_0.png,0
-894,0,레지에레키,Regieleki,レジエレキ,ELECTRIC,,species_894_0.png,0
-895,0,레지드래고,Regidrago,レジドラゴ,DRAGON,,species_895_0.png,0
+894,0,레지에레키,Regieleki,レジエレキ,ELECTRIC,,species_894_0.png,1
+895,0,레지드래고,Regidrago,レジドラゴ,DRAGON,,species_895_0.png,1
 896,0,블리자포스,Glastrier,ブリザポス,ICE,,species_896_0.png,0
 897,0,레이스포스,Spectrier,レイスポス,GHOST,,species_897_0.png,0
 898,0,버드렉스,Calyrex,バドレックス,PSYCHIC,GRASS,species_898_0.png,0
@@ -1118,7 +1118,7 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 942,0,오라티프,Maschiff,オラチフ,DARK,,species_942_0.png,0
 943,0,마피티프,Mabosstiff,マフィティフ,DARK,,species_943_0.png,1
 944,0,땃쭈르,Shroodle,シルシュルー,POISON,NORMAL,species_944_0.png,0
-945,0,태깅구르,Grafaiai,タギングル,POISON,NORMAL,species_945_0.png,0
+945,0,태깅구르,Grafaiai,タギングル,POISON,NORMAL,species_945_0.png,1
 946,0,그푸리,Bramblin,アノクサ,GRASS,GHOST,species_946_0.png,0
 947,0,공푸리,Brambleghast,アノホラグサ,GRASS,GHOST,species_947_0.png,0
 948,0,들눈해,Toedscool,ノノクラゲ,GROUND,GRASS,species_948_0.png,0
@@ -1148,15 +1148,17 @@ speciesId,formId,nameKo,nameEn,nameJa,type1,type2,iconAsset,inCurrentPool
 970,1,킬라플로르 (mega),Mega Glimmora,メガキラフロル,ROCK,POISON,species_970_1.png,1
 971,0,망망이,Greavard,ボチ,GHOST,,species_971_0.png,0
 972,0,묘두기,Houndstone,ハカドッグ,GHOST,,species_972_0.png,1
-973,0,꼬이밍고,Flamigo,カラミンゴ,FLYING,FIGHTING,species_973_0.png,0
+973,0,꼬이밍고,Flamigo,カラミンゴ,FLYING,FIGHTING,species_973_0.png,1
 974,0,터벅고래,Cetoddle,アルクジラ,ICE,,species_974_0.png,0
 975,0,우락고래,Cetitan,ハルクジラ,ICE,,species_975_0.png,0
 976,0,가비루사,Veluza,ミガルーサ,WATER,PSYCHIC,species_976_0.png,0
-977,0,어써러셔,Dondozo,ヘイラッシャ,WATER,,species_977_0.png,0
-978,0,싸리용,Tatsugiri,シャリタツ,DRAGON,WATER,species_978_0.png,0
-978,1,싸리용 (curly-mega),Mega Curly Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_1.png,0
-978,2,싸리용 (droopy-mega),Mega Droopy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_2.png,0
-978,3,싸리용 (stretchy-mega),Mega Stretchy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_3.png,0
+977,0,어써러셔,Dondozo,ヘイラッシャ,WATER,,species_977_0.png,1
+978,0,싸리용,Tatsugiri,シャリタツ,DRAGON,WATER,species_978_0.png,1
+978,1,싸리용 (droopy),Droopy Form Tatsugiri,シャリタツ (たれたすがた),DRAGON,WATER,species_978_1.png,1
+978,2,싸리용 (stretchy),Stretchy Form Tatsugiri,シャリタツ (のびたすがた),DRAGON,WATER,species_978_2.png,1
+978,3,싸리용 (curly-mega),Mega Curly Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_3.png,1
+978,4,싸리용 (droopy-mega),Mega Droopy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_4.png,1
+978,5,싸리용 (stretchy-mega),Mega Stretchy Tatsugiri,メガシャリタツ,DRAGON,WATER,species_978_5.png,1
 979,0,저승갓숭,Annihilape,コノヨザル,FIGHTING,GHOST,species_979_0.png,1
 980,0,토오,Clodsire,ドオー,POISON,GROUND,species_980_0.png,0
 981,0,키키링,Farigiraf,リキキリン,NORMAL,PSYCHIC,species_981_0.png,1

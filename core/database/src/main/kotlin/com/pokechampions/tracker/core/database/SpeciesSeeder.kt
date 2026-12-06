@@ -36,6 +36,6 @@ class SpeciesSeeder @Inject constructor(
 
     companion object {
         /** `species_seed.csv` 패치/풀 갱신 시 이 값을 1씩 증가시킵니다. */
-        const val CURRENT_SEED_VERSION = 3
+        const val CURRENT_SEED_VERSION = 4
     }
 }
