@@ -22,6 +22,10 @@ object IconPartyRecognizer {
     private const val HIST_BINS = 15
     private const val HIST_WEIGHT = 0.72f
     private const val DHASH_WEIGHT = 0.28f
+    private const val SOFT_GRAY_WEIGHT = 0.80f
+    private const val CRIMSON_BLEED_MAX_DELTA = 0.28f
+    private const val CRIMSON_BLEED_MAX_SAT = 0.58f
+    private val CRIMSON_BLEED_BINS = setOf(0, 11)
     private const val MIN_SLOT_CONFIDENCE = 0.20f
     private const val EXACT_TYPE_BONUS = 0.65f
     private const val PARTIAL_TYPE_BONUS = 0.15f
@@ -221,7 +225,7 @@ object IconPartyRecognizer {
                     maxX = max(maxX, x)
                     minY = min(minY, y)
                     maxY = max(maxY, y)
-                    bins[classifyColorBin(r, g, b)]++
+                    bins[classifyColorBin(r, g, b, isLeftBlueCard)]++
                     fgCount++
                 }
                 x += stepX
@@ -233,7 +237,9 @@ object IconPartyRecognizer {
 
         val normBins = IntArray(HIST_BINS) { (bins[it] * 1000) / fgCount }
         val fgRect = PixelRect(minX, minY, maxX + 1, maxY + 1)
-        val dhash = PerceptualHash.computeDHash(image, fgRect)
+        val dhash = PerceptualHash.computeDHash(image, fgRect) { r, g, b ->
+            isSlotBackground(r, g, b, isLeftBlueCard)
+        }
         return dhash to normBins
     }
 
@@ -244,10 +250,10 @@ object IconPartyRecognizer {
             val isWhiteBorder = r > 246 && g > 246 && b > 246
             isBlueCard || isGreenSelected || isWhiteBorder
         } else {
-            r in 55..155 && g <= 42 && b in 15..90
+            r in 35..185 && g <= 52 && b in 8..110 && r >= g + 30 && r >= b + 15
         }
 
-    private fun classifyColorBin(r: Int, g: Int, b: Int): Int {
+    private fun classifyColorBin(r: Int, g: Int, b: Int, isLeftBlueCard: Boolean): Int {
         val rf = r / 255f
         val gf = g / 255f
         val bf = b / 255f
@@ -255,29 +261,38 @@ object IconPartyRecognizer {
         val minC = min(rf, min(gf, bf))
         val delta = maxC - minC
         val sat = if (maxC == 0f) 0f else delta / maxC
-
-        if (sat < 0.18f || maxC < 0.16f) {
-            return when {
-                maxC < 0.30f -> 12
-                maxC < 0.72f -> 13
-                else -> 14
-            }
+        val achromaticBin = when {
+            maxC < 0.30f -> 12
+            maxC < 0.72f -> 13
+            else -> 14
         }
-        val hue = when {
-            delta == 0f -> 0f
-            maxC == rf -> ((gf - bf) / delta) % 6f
-            maxC == gf -> ((bf - rf) / delta) + 2f
+
+        if (sat < 0.18f || maxC < 0.16f) return achromaticBin
+        val rawHue = when (maxC) {
+            rf -> ((gf - bf) / delta) % 6f
+            gf -> ((bf - rf) / delta) + 2f
             else -> ((rf - gf) / delta) + 4f
         } / 6f
-        val normalizedHue = if (hue < 0f) hue + 1f else hue
-        return ((normalizedHue * 12f).toInt() % 12).coerceIn(0, 11)
+        val bin = ((((rawHue + 1f) % 1f) * 12f).toInt() % 12).coerceIn(0, 11)
+        val isCrimsonBleed = !isLeftBlueCard &&
+            bin in CRIMSON_BLEED_BINS &&
+            delta < CRIMSON_BLEED_MAX_DELTA &&
+            sat < CRIMSON_BLEED_MAX_SAT
+        return if (isCrimsonBleed) achromaticBin else bin
     }
 
     private fun histogramIntersection(a: IntArray, b: IntArray): Float {
-        var sum = 0
+        var sum = 0f
+        var m12 = 0
+        var m13 = 0
         for (i in 0 until HIST_BINS) {
-            sum += min(a[i], b[i])
+            val m = min(a[i], b[i])
+            if (i == 12) m12 = m
+            if (i == 13) m13 = m
+            sum += m
         }
+        val softGray = min(a[12] - m12, b[13] - m13) + min(a[13] - m13, b[12] - m12)
+        sum += softGray * SOFT_GRAY_WEIGHT
         return (sum / 1000f).coerceIn(0f, 1f)
     }
 }

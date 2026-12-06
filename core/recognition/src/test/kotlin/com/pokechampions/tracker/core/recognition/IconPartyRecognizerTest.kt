@@ -208,4 +208,52 @@ class IconPartyRecognizerTest {
         assertEquals(6, opponents.size)
         assertTrue("Opponent accuracy too low on 매칭완료_준비단계_3.jpg: $oppCorrect/6 ($oppStr) types=$typesStr", oppCorrect >= 5)
     }
+
+    @Test
+    fun `identifies opponent party with Staraptor and Pelipper on sample 4`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 상대: 패리퍼(279), 대짱이(260), 브리두라스(1018), 찌르호크(398), 따라큐(778), 샤로다(497)
+        val expectedOppIds = listOf(279, 260, 1018, 398, 778, 497)
+
+        val selectRgb = readPng(File("../../samples/team-preview/매칭완료_준비단계_4.jpg"))
+        val selectBounds = LetterboxDetector.detectGameBounds(selectRgb)
+        val selectProfile = RoiProfiles.resolve(RoiProfileType.AUTO, selectBounds.width, selectBounds.height)
+        val selectOpps = IconPartyRecognizer.identifyOpponentParty(
+            selectRgb, selectProfile, selectBounds, pool, signatures,
+        )
+        val selectCorrect = selectOpps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+        val selectStr = selectOpps.joinToString(", ") {
+            "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+        }
+        println("[매칭완료_준비단계_4.jpg] OPP ($selectCorrect/6): $selectStr")
+        assertEquals("Expected Pelipper(279) at slot 0 on select 4 ($selectStr)", 279, selectOpps[0].speciesId)
+        assertTrue("Opponent accuracy too low on select 4: $selectCorrect/6 ($selectStr)", selectCorrect >= 5)
+
+        val readyRgb = readPng(File("../../samples/team-preview/매칭완료_준비완료_4.jpg"))
+        val readyBounds = LetterboxDetector.detectGameBounds(readyRgb)
+        val readyProfile = RoiProfiles.resolve(RoiProfileType.AUTO, readyBounds.width, readyBounds.height)
+        val readyOpps = IconPartyRecognizer.identifyOpponentParty(
+            readyRgb, readyProfile, readyBounds, pool, signatures,
+        )
+        val readyCorrect = readyOpps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+        val readyStr = readyOpps.joinToString(", ") {
+            "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+        }
+        println("[매칭완료_준비완료_4.jpg] OPP ($readyCorrect/6): $readyStr")
+        assertEquals("Expected Staraptor(398) at slot 3 on ready 4 ($readyStr)", 398, readyOpps[3].speciesId)
+        assertEquals("Expected 6/6 on ready 4 ($readyStr)", 6, readyCorrect)
+
+        // 내 파티 슬롯 4(라티오스) 에스퍼(PSYCHIC) 배지 검증
+        val latiosType2 = TypeBadgeClassifier.classify(
+            readyRgb,
+            readyProfile.readyMyPartySlotRois[4].type2.toPixelRect(readyBounds),
+            isLeftCard = true,
+        )
+        assertEquals("Expected PSYCHIC badge on Latios", "PSYCHIC", latiosType2)
+    }
 }

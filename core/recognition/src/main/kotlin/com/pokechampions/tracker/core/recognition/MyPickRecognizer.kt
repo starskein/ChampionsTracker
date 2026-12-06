@@ -194,13 +194,30 @@ object MyPickRecognizer {
     }
 
     private fun diceSimilarity(a: BooleanArray, b: BooleanArray): Float {
+        var best = 0f
+        for (dy in -1..1) {
+            for (dx in -1..1) {
+                val score = shiftedDice(a, b, dx, dy)
+                if (score > best) best = score
+            }
+        }
+        return best
+    }
+
+    private fun shiftedDice(a: BooleanArray, b: BooleanArray, dx: Int, dy: Int): Float {
         var inter = 0
         var sumA = 0
         var sumB = 0
-        for (i in a.indices) {
-            if (a[i]) sumA++
-            if (b[i]) sumB++
-            if (a[i] && b[i]) inter++
+        for (y in 0 until GRID_SIZE) {
+            val ty = y + dy
+            for (x in 0 until GRID_SIZE) {
+                val tx = x + dx
+                val va = a[y * GRID_SIZE + x]
+                val vb = ty in 0 until GRID_SIZE && tx in 0 until GRID_SIZE && b[ty * GRID_SIZE + tx]
+                if (va) sumA++
+                if (vb) sumB++
+                if (va && vb) inter++
+            }
         }
         val denom = sumA + sumB
         return if (denom == 0) 0f else (2f * inter) / denom

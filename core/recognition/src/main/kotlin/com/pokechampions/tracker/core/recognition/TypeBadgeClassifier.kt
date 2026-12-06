@@ -20,8 +20,8 @@ object TypeBadgeClassifier {
         TypeColor("FIGHTING", 217, 144, 88),
         TypeColor("POISON", 150, 76, 194),
         TypeColor("GROUND", 156, 99, 58),
-        TypeColor("FLYING", 136, 185, 237),
-        TypeColor("PSYCHIC", 232, 82, 132),
+        TypeColor("FLYING", 144, 181, 227),
+        TypeColor("PSYCHIC", 228, 110, 140),
         TypeColor("BUG", 164, 160, 88),
         TypeColor("ROCK", 189, 170, 148),
         TypeColor("GHOST", 132, 90, 128),
@@ -91,7 +91,7 @@ object TypeBadgeClassifier {
             val isGreenSelected = g in 165..235 && r in 100..185 && b <= 75
             isBlueCard || isGreenSelected
         } else {
-            r in 55..140 && g <= 38 && b in 18..80
+            r in 35..185 && g <= 48 && b in 8..105
         }
 
     private fun colorDistance(r1: Int, g1: Int, b1: Int, r2: Int, g2: Int, b2: Int): Double {

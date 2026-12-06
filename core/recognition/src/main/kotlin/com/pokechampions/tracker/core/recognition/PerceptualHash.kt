@@ -11,14 +11,26 @@ object PerceptualHash {
     private const val HASH_ROWS = 8
     private const val TOTAL_BITS = 64
 
-    fun computeDHash(image: RgbImage, rect: PixelRect): Long {
+    fun computeDHash(image: RgbImage, rect: PixelRect): Long =
+        computeDHash(image, rect) { _, _, _ -> false }
+
+    fun computeDHash(
+        image: RgbImage,
+        rect: PixelRect,
+        isBackground: (r: Int, g: Int, b: Int) -> Boolean,
+    ): Long {
         if (rect.width <= 0 || rect.height <= 0) return 0L
         val grid = IntArray(HASH_ROWS * HASH_COLS)
         for (row in 0 until HASH_ROWS) {
             val y = rect.top + (rect.height * row) / HASH_ROWS
             for (col in 0 until HASH_COLS) {
                 val x = rect.left + (rect.width * col) / HASH_COLS
-                grid[row * HASH_COLS + col] = rgbLuma(image.getRgb(x, y))
+                val rgb = image.getRgb(x, y)
+                grid[row * HASH_COLS + col] = if (isBackground(rgbRed(rgb), rgbGreen(rgb), rgbBlue(rgb))) {
+                    0
+                } else {
+                    rgbLuma(rgb)
+                }
             }
         }
         var hash = 0L

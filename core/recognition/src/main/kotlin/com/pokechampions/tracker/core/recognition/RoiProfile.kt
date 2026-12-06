@@ -77,7 +77,7 @@ object RoiProfiles {
         opponentSlotRois = List(6) { i ->
             val yTop = 0.145f + i * 0.116f
             OpponentSlotRoi(
-                icon = NormalizedRoi(0.768f, yTop, 0.825f, yTop + 0.095f),
+                icon = NormalizedRoi(0.774f, yTop, 0.825f, yTop + 0.095f),
                 type1 = NormalizedRoi(0.827f, 0.156f + i * 0.116f, 0.847f, 0.194f + i * 0.116f),
                 type2 = NormalizedRoi(0.848f, 0.156f + i * 0.116f, 0.868f, 0.194f + i * 0.116f),
             )
@@ -85,7 +85,7 @@ object RoiProfiles {
         readyOpponentSlotRois = List(6) { i ->
             val yTop = 0.178f + i * 0.116f
             OpponentSlotRoi(
-                icon = NormalizedRoi(0.710f, yTop, 0.766f, yTop + 0.095f),
+                icon = NormalizedRoi(0.716f, yTop, 0.762f, yTop + 0.095f),
                 type1 = NormalizedRoi(0.766f, 0.191f + i * 0.116f, 0.786f, 0.229f + i * 0.116f),
                 type2 = NormalizedRoi(0.787f, 0.191f + i * 0.116f, 0.807f, 0.229f + i * 0.116f),
             )
