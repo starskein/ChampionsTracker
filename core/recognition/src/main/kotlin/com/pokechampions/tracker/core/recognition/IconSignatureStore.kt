@@ -11,19 +11,22 @@ data class IconSignature(
     val formId: Int,
     val dhash: Long,
     val hist15: IntArray,
+    val aspect100: Int = 100,
 ) {
     override fun equals(other: Any?): Boolean =
         other is IconSignature &&
             speciesId == other.speciesId &&
             formId == other.formId &&
             dhash == other.dhash &&
-            hist15.contentEquals(other.hist15)
+            hist15.contentEquals(other.hist15) &&
+            aspect100 == other.aspect100
 
     override fun hashCode(): Int {
         var result = speciesId
         result = 31 * result + formId
         result = 31 * result + dhash.hashCode()
         result = 31 * result + hist15.contentHashCode()
+        result = 31 * result + aspect100
         return result
     }
 }
@@ -32,6 +35,7 @@ object IconSignatureParser {
 
     private const val EXPECTED_COLS = 4
     private const val HIST_BINS = 15
+    private const val DEFAULT_ASPECT_100 = 100
 
     fun parse(csvContent: String): List<IconSignature> =
         csvContent
@@ -47,7 +51,8 @@ object IconSignatureParser {
                 val dhash = parts[2].toULongOrNull(16)?.toLong() ?: return@mapNotNull null
                 val hist = parts[3].split(";").mapNotNull { it.toIntOrNull() }.toIntArray()
                 if (hist.size != HIST_BINS) return@mapNotNull null
-                IconSignature(sid, fid, dhash, hist)
+                val aspect100 = parts.getOrNull(4)?.toIntOrNull() ?: DEFAULT_ASPECT_100
+                IconSignature(sid, fid, dhash, hist, aspect100)
             }
             .toList()
 }

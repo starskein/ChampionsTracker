@@ -20,9 +20,17 @@ data class SlotIconMatch(
 object IconPartyRecognizer {
 
     private const val HIST_BINS = 15
+    private const val HUE_BINS = 12
     private const val HIST_WEIGHT = 0.72f
     private const val DHASH_WEIGHT = 0.28f
     private const val SOFT_GRAY_WEIGHT = 0.80f
+    private const val MISSING_HUE_SIG_MIN = 120
+    private const val MISSING_HUE_OBS_MAX = 15
+    private const val MISSING_HUE_PENALTY = 0.14f
+    private const val WIDE_OBS_ASPECT_MIN = 185
+    private const val COMPACT_SIG_ASPECT_MAX = 130
+    private const val WIDE_ASPECT_PENALTY = 0.35f
+    private const val CASTFORM_SPECIES_ID = 351
     private const val CRIMSON_BLEED_MAX_DELTA = 0.28f
     private const val CRIMSON_BLEED_MAX_SAT = 0.58f
     private val CRIMSON_BLEED_BINS = setOf(0, 11)
@@ -138,13 +146,14 @@ object IconPartyRecognizer {
         signatures: Map<Pair<Int, Int>, IconSignature>,
         isLeftBlueCard: Boolean,
     ): List<SlotIconMatch> {
-        val (obsHash, obsHist) = extractForegroundSignature(image, iconRect, isLeftBlueCard)
+        val (obsHash, obsHist, obsAspect100) = extractForegroundSignature(image, iconRect, isLeftBlueCard)
         if (obsHist.sum() == 0) return emptyList()
 
         val previewEligible = candidates
             .filterNot {
                 it.formId > 0 && (
-                    it.nameEn.contains("Mega", ignoreCase = true) ||
+                    it.speciesId == CASTFORM_SPECIES_ID ||
+                        it.nameEn.contains("Mega", ignoreCase = true) ||
                         it.nameEn.contains("Blade", ignoreCase = true) ||
                         it.nameEn.contains("Hero", ignoreCase = true)
                     )
@@ -156,7 +165,12 @@ object IconPartyRecognizer {
             val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
             val histSim = histogramIntersection(obsHist, sig.hist15)
             val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
-            val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT
+            val aspectPenalty = if (obsAspect100 >= WIDE_OBS_ASPECT_MIN && sig.aspect100 < COMPACT_SIG_ASPECT_MAX) {
+                WIDE_ASPECT_PENALTY
+            } else {
+                0f
+            }
+            val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT - aspectPenalty
             val spSet = setOfNotNull(species.type1, species.type2)
             val typeBonus = when {
                 expectedSet.isEmpty() -> 0f
@@ -199,8 +213,8 @@ object IconPartyRecognizer {
         image: RgbImage,
         rect: PixelRect,
         isLeftBlueCard: Boolean,
-    ): Pair<Long, IntArray> {
-        if (rect.width <= 2 || rect.height <= 2) return 0L to IntArray(HIST_BINS)
+    ): Triple<Long, IntArray, Int> {
+        if (rect.width <= 2 || rect.height <= 2) return Triple(0L, IntArray(HIST_BINS), 100)
 
         val bins = IntArray(HIST_BINS)
         var fgCount = 0
@@ -208,6 +222,11 @@ object IconPartyRecognizer {
         var maxX = rect.left
         var minY = rect.bottom
         var maxY = rect.top
+        var aMinX = rect.right
+        var aMaxX = rect.left
+        var aMinY = rect.bottom
+        var aMaxY = rect.top
+        val yPad = (rect.height / 14).coerceAtLeast(2)
 
         val stepX = (rect.width / 24).coerceAtLeast(1)
         val stepY = (rect.height / 24).coerceAtLeast(1)
@@ -215,32 +234,46 @@ object IconPartyRecognizer {
         var y = rect.top
         while (y < rect.bottom) {
             var x = rect.left
+            val inInnerY = y >= rect.top + yPad && y < rect.bottom - yPad
             while (x < rect.right) {
                 val rgb = image.getRgb(x, y)
                 val r = rgbRed(rgb)
                 val g = rgbGreen(rgb)
                 val b = rgbBlue(rgb)
-                if (!isSlotBackground(r, g, b, isLeftBlueCard)) {
-                    minX = min(minX, x)
-                    maxX = max(maxX, x)
-                    minY = min(minY, y)
-                    maxY = max(maxY, y)
-                    bins[classifyColorBin(r, g, b, isLeftBlueCard)]++
-                    fgCount++
+                if (isSlotBackground(r, g, b, isLeftBlueCard)) {
+                    x += stepX
+                    continue
                 }
+                minX = min(minX, x)
+                maxX = max(maxX, x)
+                minY = min(minY, y)
+                maxY = max(maxY, y)
+                if (inInnerY) {
+                    aMinX = min(aMinX, x)
+                    aMaxX = max(aMaxX, x)
+                    aMinY = min(aMinY, y)
+                    aMaxY = max(aMaxY, y)
+                }
+                bins[classifyColorBin(r, g, b, isLeftBlueCard)]++
+                fgCount++
                 x += stepX
             }
             y += stepY
         }
 
-        if (fgCount == 0 || maxX <= minX || maxY <= minY) return 0L to IntArray(HIST_BINS)
+        if (fgCount == 0 || maxX <= minX || maxY <= minY) return Triple(0L, IntArray(HIST_BINS), 100)
 
         val normBins = IntArray(HIST_BINS) { (bins[it] * 1000) / fgCount }
         val fgRect = PixelRect(minX, minY, maxX + 1, maxY + 1)
         val dhash = PerceptualHash.computeDHash(image, fgRect) { r, g, b ->
             isSlotBackground(r, g, b, isLeftBlueCard)
         }
-        return dhash to normBins
+        val aspect100 = if (aMaxX > aMinX && aMaxY > aMinY) {
+            ((aMaxX - aMinX + 1) * 100) / (aMaxY - aMinY + 1)
+        } else {
+            100
+        }
+        return Triple(dhash, normBins, aspect100)
     }
 
     private fun isSlotBackground(r: Int, g: Int, b: Int, isLeftBlueCard: Boolean): Boolean =
@@ -281,18 +314,27 @@ object IconPartyRecognizer {
         return if (isCrimsonBleed) achromaticBin else bin
     }
 
-    private fun histogramIntersection(a: IntArray, b: IntArray): Float {
+    private fun histogramIntersection(obs: IntArray, sig: IntArray): Float {
         var sum = 0f
         var m12 = 0
         var m13 = 0
         for (i in 0 until HIST_BINS) {
-            val m = min(a[i], b[i])
+            val m = min(obs[i], sig[i])
             if (i == 12) m12 = m
             if (i == 13) m13 = m
             sum += m
         }
-        val softGray = min(a[12] - m12, b[13] - m13) + min(a[13] - m13, b[12] - m12)
+        val softGray = min(obs[12] - m12, sig[13] - m13) + min(obs[13] - m13, sig[12] - m12)
         sum += softGray * SOFT_GRAY_WEIGHT
-        return (sum / 1000f).coerceIn(0f, 1f)
+        var penalty = 0f
+        for (i in 0 until HUE_BINS) {
+            if (sig[i] >= MISSING_HUE_SIG_MIN) {
+                val neighborSum = obs[i] + obs[(i + HUE_BINS - 1) % HUE_BINS] + obs[(i + 1) % HUE_BINS]
+                if (neighborSum < MISSING_HUE_OBS_MAX) {
+                    penalty += MISSING_HUE_PENALTY
+                }
+            }
+        }
+        return ((sum / 1000f).coerceIn(0f, 1f) - penalty).coerceAtLeast(0f)
     }
 }

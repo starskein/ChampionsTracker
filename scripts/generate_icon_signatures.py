@@ -118,7 +118,7 @@ def decode_png_rgba(data: bytes) -> tuple[int, int, bytearray]:
     return width, height, rgba
 
 
-def compute_signature(w: int, h: int, rgba: bytearray) -> tuple[str, list[int]]:
+def compute_signature(w: int, h: int, rgba: bytearray) -> tuple[str, list[int], int]:
     # 1) Find foreground bounding box (alpha > 40)
     min_x, min_y, max_x, max_y = w, h, -1, -1
     step = max(1, min(w, h) // 64)
@@ -155,13 +155,14 @@ def compute_signature(w: int, h: int, rgba: bytearray) -> tuple[str, list[int]]:
             fg_count += 1
 
     if fg_count == 0 or max_x <= min_x or max_y <= min_y:
-        return "0" * 16, [0] * 15
+        return "0" * 16, [0] * 15, 100
 
     norm_bins = [int(round(c * 1000 / fg_count)) for c in bins]
 
     # 2) Compute 64-bit dHash on foreground bounding box (9x8 grid)
     bw = max_x - min_x + 1
     bh = max_y - min_y + 1
+    aspect100 = max(20, min(400, int(round(bw * 100 / bh))))
     grid = [0] * 72
     for row in range(8):
         sy = min_y + (bh * row) // 8
@@ -183,7 +184,7 @@ def compute_signature(w: int, h: int, rgba: bytearray) -> tuple[str, list[int]]:
                 dhash |= 1 << bit
             bit += 1
 
-    return f"{dhash:016x}", norm_bins
+    return f"{dhash:016x}", norm_bins, aspect100
 
 
 def build_species_to_pokeapi_ids() -> dict[tuple[int, int], int]:
@@ -224,8 +225,8 @@ def process_one(item: tuple[int, int, int]) -> tuple[list[str], str] | None:
         try:
             raw = fetch_bytes(template.format(pid=pid))
             w, h, rgba = decode_image_rgba(raw)
-            dhash_hex, hist = compute_signature(w, h, rgba)
-            return [str(sid), str(fid), dhash_hex, ";".join(map(str, hist))], source_name
+            dhash_hex, hist, aspect100 = compute_signature(w, h, rgba)
+            return [str(sid), str(fid), dhash_hex, ";".join(map(str, hist)), str(aspect100)], source_name
         except Exception:
             continue
     return None
@@ -258,7 +259,7 @@ def main() -> None:
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT_PATH.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["speciesId", "formId", "dhashHex", "hist15"])
+        writer.writerow(["speciesId", "formId", "dhashHex", "hist15", "aspect100"])
         writer.writerows(results)
 
     size_kb = OUTPUT_PATH.stat().st_size / 1024
