@@ -38,6 +38,7 @@ object ScreenClassifier {
         image: RgbImage,
         preferredProfile: RoiProfileType = RoiProfileType.AUTO,
     ): ClassificationResult {
+        if (image.width < image.height) return ClassificationResult(ScreenState.IDLE, 0f)
         val bounds = LetterboxDetector.detectGameBounds(image)
         val profile = RoiProfiles.resolve(preferredProfile, bounds.width, bounds.height)
 

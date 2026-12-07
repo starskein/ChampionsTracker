@@ -297,4 +297,30 @@ class IconPartyRecognizerTest {
         assertEquals("Expected Regieleki(894) at slot 3 on ready 5 ($readyStr)", 894, readyOpps[3].speciesId)
         assertTrue("Opponent accuracy too low on ready 5: $readyCorrect/6 ($readyStr)", readyCorrect >= 5)
     }
+
+    @Test
+    fun `identifies Regieleki and Milotic on sample 6 select and ready`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 상대: 플라엣테(670), 레지에레키(894), 망나뇽(149), 히드런(485), 밀로틱(350), 갑주무사(768)
+        val expectedOppIds = listOf(670, 894, 149, 485, 350, 768)
+        listOf("매칭완료_준비단계_6.jpg", "매칭완료_준비완료_6.jpg").forEach { filename ->
+            val rgb = readPng(File("../../samples/team-preview/$filename"))
+            val bounds = LetterboxDetector.detectGameBounds(rgb)
+            val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+            val opps = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+            val correct = opps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+            val oppStr = opps.joinToString(", ") {
+                "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+            }
+            println("[$filename] OPP ($correct/6): $oppStr")
+            assertEquals("Expected Regieleki(894) at slot 1 on $filename ($oppStr)", 894, opps[1].speciesId)
+            assertEquals("Expected Milotic(350) at slot 4 on $filename ($oppStr)", 350, opps[4].speciesId)
+            assertEquals("Expected 6/6 on $filename ($oppStr)", 6, correct)
+        }
+    }
 }

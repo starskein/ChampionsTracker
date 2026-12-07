@@ -26,6 +26,8 @@ object IconPartyRecognizer {
     private const val SOFT_GRAY_WEIGHT = 0.80f
     private const val MISSING_HUE_SIG_MIN = 120
     private const val MISSING_HUE_OBS_MAX = 15
+    private const val DOMINANT_HUE_SIG_MIN = 350
+    private const val DOMINANT_HUE_OBS_MAX = 100
     private const val MISSING_HUE_PENALTY = 0.14f
     private const val WIDE_OBS_ASPECT_MIN = 185
     private const val COMPACT_SIG_ASPECT_MAX = 130
@@ -163,7 +165,7 @@ object IconPartyRecognizer {
 
         return previewEligible.mapNotNull { species ->
             val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
-            val histSim = histogramIntersection(obsHist, sig.hist15)
+            val histSim = histogramIntersection(obsHist, sig.hist15, isLeftBlueCard)
             val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
             val aspectPenalty = if (obsAspect100 >= WIDE_OBS_ASPECT_MIN && sig.aspect100 < COMPACT_SIG_ASPECT_MAX) {
                 WIDE_ASPECT_PENALTY
@@ -222,11 +224,9 @@ object IconPartyRecognizer {
         var maxX = rect.left
         var minY = rect.bottom
         var maxY = rect.top
-        var aMinX = rect.right
-        var aMaxX = rect.left
-        var aMinY = rect.bottom
-        var aMaxY = rect.top
         val yPad = (rect.height / 14).coerceAtLeast(2)
+        val rowCounts = IntArray(rect.height)
+        val colCounts = IntArray(rect.width)
 
         val stepX = (rect.width / 24).coerceAtLeast(1)
         val stepY = (rect.height / 24).coerceAtLeast(1)
@@ -249,10 +249,8 @@ object IconPartyRecognizer {
                 minY = min(minY, y)
                 maxY = max(maxY, y)
                 if (inInnerY) {
-                    aMinX = min(aMinX, x)
-                    aMaxX = max(aMaxX, x)
-                    aMinY = min(aMinY, y)
-                    aMaxY = max(aMaxY, y)
+                    rowCounts[y - rect.top]++
+                    colCounts[x - rect.left]++
                 }
                 bins[classifyColorBin(r, g, b, isLeftBlueCard)]++
                 fgCount++
@@ -268,11 +266,7 @@ object IconPartyRecognizer {
         val dhash = PerceptualHash.computeDHash(image, fgRect) { r, g, b ->
             isSlotBackground(r, g, b, isLeftBlueCard)
         }
-        val aspect100 = if (aMaxX > aMinX && aMaxY > aMinY) {
-            ((aMaxX - aMinX + 1) * 100) / (aMaxY - aMinY + 1)
-        } else {
-            100
-        }
+        val aspect100 = computeRobustAspect100(rowCounts, colCounts)
         return Triple(dhash, normBins, aspect100)
     }
 
@@ -314,7 +308,7 @@ object IconPartyRecognizer {
         return if (isCrimsonBleed) achromaticBin else bin
     }
 
-    private fun histogramIntersection(obs: IntArray, sig: IntArray): Float {
+    private fun histogramIntersection(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
         var sum = 0f
         var m12 = 0
         var m13 = 0
@@ -328,13 +322,32 @@ object IconPartyRecognizer {
         sum += softGray * SOFT_GRAY_WEIGHT
         var penalty = 0f
         for (i in 0 until HUE_BINS) {
-            if (sig[i] >= MISSING_HUE_SIG_MIN) {
-                val neighborSum = obs[i] + obs[(i + HUE_BINS - 1) % HUE_BINS] + obs[(i + 1) % HUE_BINS]
-                if (neighborSum < MISSING_HUE_OBS_MAX) {
-                    penalty += MISSING_HUE_PENALTY
-                }
+            val neighborSum = obs[i] + obs[(i + HUE_BINS - 1) % HUE_BINS] + obs[(i + 1) % HUE_BINS]
+            val isMissing = sig[i] >= MISSING_HUE_SIG_MIN && neighborSum < MISSING_HUE_OBS_MAX
+            val isDominantMismatch = !isLeftBlueCard &&
+                sig[i] >= DOMINANT_HUE_SIG_MIN &&
+                neighborSum < DOMINANT_HUE_OBS_MAX
+            if (isMissing || isDominantMismatch) {
+                penalty += MISSING_HUE_PENALTY
             }
         }
         return ((sum / 1000f).coerceIn(0f, 1f) - penalty).coerceAtLeast(0f)
+    }
+}
+
+private fun computeRobustAspect100(rowCounts: IntArray, colCounts: IntArray): Int {
+    val rowPeak = rowCounts.maxOrNull() ?: 0
+    val colPeak = colCounts.maxOrNull() ?: 0
+    if (rowPeak <= 0 || colPeak <= 0) return 100
+    val rowThr = (rowPeak * 0.20f).toInt().coerceAtLeast(2)
+    val colThr = (colPeak * 0.20f).toInt().coerceAtLeast(2)
+    val firstY = rowCounts.indexOfFirst { it >= rowThr }
+    val lastY = rowCounts.indexOfLast { it >= rowThr }
+    val firstX = colCounts.indexOfFirst { it >= colThr }
+    val lastX = colCounts.indexOfLast { it >= colThr }
+    return if (firstX in 0..lastX && firstY in 0..lastY) {
+        ((lastX - firstX + 1) * 100) / (lastY - firstY + 1)
+    } else {
+        100
     }
 }
