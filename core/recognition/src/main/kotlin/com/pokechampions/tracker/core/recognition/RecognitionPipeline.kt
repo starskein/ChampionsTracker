@@ -313,14 +313,22 @@ class RecognitionPipeline @Inject constructor(
             val allSpecies = speciesRepository.observeAllSpecies().first()
             MyPartyDetector.extractPartyFromOcrLines(lines, allSpecies, language)
         }
-        if (merged.size < MyPartyDetector.MIN_MATCH_FOR_EXISTING_TEAM) return
+        // '준비단계'에서는 6마리 전원이 OCR로 읽힐 때만 확정(부분 OCR로 구 파티에 잘못 매칭되는 것 방지)
+        val minRequired = if (isReadyLayout) {
+            MyPartyDetector.MIN_MATCH_FOR_EXISTING_TEAM
+        } else {
+            MyPartyDetector.FULL_PARTY_SIZE
+        }
+        if (merged.size < minRequired) return
 
         val existingTeams = teamRepository.observeActiveTeams().first()
         val matched = MyPartyDetector.findMatchingTeam(merged, existingTeams)
+        val partyNames = merged.joinToString(",") { it.nameKo }
         if (matched != null) {
             preferencesRepository.setActiveTeamId(matched.id)
             partySyncedInCurrentPreview = true
             Timber.i("Auto-selected existing team id=%d (%s)", matched.id, matched.name)
+            RecognitionDebugLog.log("MY_TEAM(existing #${matched.id}): $partyNames")
         } else if (merged.size >= MyPartyDetector.FULL_PARTY_SIZE) {
             val autoName = MyPartyDetector.buildAutoTeamName(merged, language)
             val newId = teamRepository.createTeam(
@@ -339,6 +347,7 @@ class RecognitionPipeline @Inject constructor(
             preferencesRepository.setActiveTeamId(newId)
             partySyncedInCurrentPreview = true
             Timber.i("Auto-created and selected new team id=%d (%s)", newId, autoName)
+            RecognitionDebugLog.log("MY_TEAM(new #$newId): $partyNames")
         }
     }
 

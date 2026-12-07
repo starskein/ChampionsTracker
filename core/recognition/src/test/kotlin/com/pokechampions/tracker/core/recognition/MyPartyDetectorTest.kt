@@ -74,7 +74,7 @@ class MyPartyDetectorTest {
     }
 
     @Test
-    fun `matches existing team when 5 or 6 members overlap`() {
+    fun `matches existing team only when all 6 members match and creates new team on 1-member swap`() {
         val existing = MyTeam(
             id = 42L,
             name = "비파티",
@@ -83,19 +83,15 @@ class MyPartyDetectorTest {
                 MyTeamMember(slot = i, speciesId = id)
             },
         )
-        val detected = candidates.take(6)
-
-        val matched = MyPartyDetector.findMatchingTeam(detected, listOf(existing))
+        // 동일 6마리(순서 무관) -> 기존 파티 매칭
+        val sameMembersReordered = candidates.take(6).reversed()
+        val matched = MyPartyDetector.findMatchingTeam(sameMembersReordered, listOf(existing))
         assertNotNull(matched)
         assertEquals(42L, matched?.id)
 
-        val differentTeam = MyTeam(
-            id = 99L,
-            name = "다른 파티",
-            createdAt = 2_000L,
-            members = listOf(373).mapIndexed { i, id -> MyTeamMember(slot = i, speciesId = id) },
-        )
-        assertNull(MyPartyDetector.findMatchingTeam(detected, listOf(differentTeam)))
+        // 1마리만 교체(5/6 일치: 핫삼212 -> 보만다373) -> 새 파티 등록 대상(null)
+        val swappedOne = candidates.take(5) + candidates[6]
+        assertNull(MyPartyDetector.findMatchingTeam(swappedOne, listOf(existing)))
     }
 
     @Test

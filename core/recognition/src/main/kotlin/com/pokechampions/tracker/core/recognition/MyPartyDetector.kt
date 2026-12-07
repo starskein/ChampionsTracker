@@ -29,7 +29,7 @@ object MyPartyDetector {
 
     /**
      * 감지된 포켓몬 조합과 일치하는 기존 [MyTeam]을 찾습니다.
-     * - 6마리 감지: 기존 파티와 5마리 이상 일치 시 동일 파티로 판정
+     * - 6마리 감지: 기존 파티와 6마리 전원 일치 시에만 동일 파티로 판정 (1마리라도 교체되면 새 파티 등록)
      * - 4~5마리 감지: 감지된 전원이 기존 파티에 포함되는 경우 일치 판정
      */
     fun findMatchingTeam(
@@ -47,7 +47,7 @@ object MyPartyDetector {
             }
             .filter { (_, overlap) ->
                 if (detectedIds.size >= FULL_PARTY_SIZE) {
-                    overlap >= FULL_PARTY_SIZE - 1
+                    overlap == FULL_PARTY_SIZE
                 } else {
                     overlap == detectedIds.size
                 }
