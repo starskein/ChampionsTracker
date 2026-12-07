@@ -53,7 +53,8 @@ fun TeamRoute(
         onSearchQueryChanged = viewModel::onSearchQueryChanged,
         onCreateTeam = viewModel::createTeam,
         onSelectActiveTeam = viewModel::selectActiveTeam,
-        onArchiveTeam = viewModel::archiveTeam,
+        onRenameTeam = viewModel::renameTeam,
+        onDeleteTeam = viewModel::archiveTeam,
         modifier = modifier,
     )
 }
@@ -64,10 +65,13 @@ fun TeamScreen(
     onSearchQueryChanged: (String) -> Unit,
     onCreateTeam: (String, List<PokemonSpecies>) -> Unit,
     onSelectActiveTeam: (Long?) -> Unit,
-    onArchiveTeam: (Long) -> Unit,
+    onRenameTeam: (Long, String) -> Unit,
+    onDeleteTeam: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
+    var renamingTeam by remember { mutableStateOf<TeamCardItem?>(null) }
+    var deletingTeam by remember { mutableStateOf<TeamCardItem?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -103,7 +107,8 @@ fun TeamScreen(
                         onToggleActive = {
                             onSelectActiveTeam(if (item.isActive) null else item.team.id)
                         },
-                        onArchive = { onArchiveTeam(item.team.id) },
+                        onRename = { renamingTeam = item },
+                        onDelete = { deletingTeam = item },
                     )
                 }
             }
@@ -126,6 +131,28 @@ fun TeamScreen(
             },
         )
     }
+
+    renamingTeam?.let { target ->
+        RenameTeamDialog(
+            currentName = target.team.name,
+            onDismiss = { renamingTeam = null },
+            onConfirm = { newName ->
+                onRenameTeam(target.team.id, newName)
+                renamingTeam = null
+            },
+        )
+    }
+
+    deletingTeam?.let { target ->
+        DeleteTeamConfirmDialog(
+            teamName = target.team.name,
+            onDismiss = { deletingTeam = null },
+            onConfirm = {
+                onDeleteTeam(target.team.id)
+                deletingTeam = null
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -133,7 +160,8 @@ fun TeamScreen(
 private fun TeamPresetCard(
     item: TeamCardItem,
     onToggleActive: () -> Unit,
-    onArchive: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
@@ -204,12 +232,73 @@ private fun TeamPresetCard(
                         Text("이 파티 사용")
                     }
                 }
-                TextButton(onClick = onArchive) {
-                    Text("보관")
+                TextButton(onClick = onRename) {
+                    Text("이름 수정")
+                }
+                TextButton(onClick = onDelete) {
+                    Text("삭제", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun RenameTeamDialog(
+    currentName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by remember(currentName) { mutableStateOf(currentName) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("파티 이름 수정") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("파티 이름") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            Button(
+                enabled = name.isNotBlank() && name.trim() != currentName,
+                onClick = { onConfirm(name) },
+            ) {
+                Text("저장")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("취소")
+            }
+        },
+    )
+}
+
+@Composable
+private fun DeleteTeamConfirmDialog(
+    teamName: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("파티 삭제") },
+        text = { Text("'$teamName' 파티를 목록에서 삭제할까요? 기존 매치 전적은 유지됩니다.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("삭제", color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("취소")
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -283,8 +372,15 @@ private fun CreateTeamDialog(
                             species = species,
                             language = language,
                             alreadySelected = alreadySelected,
-                            canAdd = !alreadySelected && selectedMembers.size < 6,
-                            onAdd = { selectedMembers.add(species) },
+                            canAdd = !alreadySelected && selectedMembers.size < MAX_TEAM_MEMBERS,
+                            onAdd = {
+                                val exists = selectedMembers.any {
+                                    it.speciesId == species.speciesId && it.formId == species.formId
+                                }
+                                if (!exists && selectedMembers.size < MAX_TEAM_MEMBERS) {
+                                    selectedMembers.add(species)
+                                }
+                            },
                         )
                     }
                 }
@@ -292,8 +388,8 @@ private fun CreateTeamDialog(
         },
         confirmButton = {
             Button(
-                enabled = teamName.isNotBlank() && selectedMembers.isNotEmpty(),
-                onClick = { onCreate(teamName, selectedMembers.toList()) },
+                enabled = teamName.isNotBlank() && selectedMembers.size in 1..MAX_TEAM_MEMBERS,
+                onClick = { onCreate(teamName, selectedMembers.take(MAX_TEAM_MEMBERS)) },
             ) {
                 Text("저장")
             }
@@ -341,3 +437,5 @@ private fun SpeciesSearchRow(
         }
     }
 }
+
+private const val MAX_TEAM_MEMBERS = 6

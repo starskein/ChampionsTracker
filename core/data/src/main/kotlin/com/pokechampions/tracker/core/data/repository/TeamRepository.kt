@@ -12,6 +12,7 @@ import javax.inject.Singleton
 interface TeamRepository {
     fun observeActiveTeams(): Flow<List<MyTeam>>
     suspend fun createTeam(team: MyTeam): Long
+    suspend fun renameTeam(teamId: Long, name: String)
     suspend fun archiveTeam(teamId: Long)
 }
 
@@ -28,6 +29,10 @@ class DefaultTeamRepository @Inject constructor(
             team = team.toEntity(),
             members = team.members.map { it.toEntity() },
         )
+
+    override suspend fun renameTeam(teamId: Long, name: String) {
+        teamDao.renameTeam(teamId, name)
+    }
 
     override suspend fun archiveTeam(teamId: Long) {
         teamDao.archiveTeam(teamId)

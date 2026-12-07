@@ -85,16 +85,16 @@ class TeamViewModel @Inject constructor(
         }
 
         val trimmed = query.trim().lowercase()
+        val eligiblePool = speciesList.filter { s -> s.inCurrentPool && !isBattleOnlyForm(s) }
         val filteredSpecies = if (trimmed.isEmpty()) {
-            speciesList.filter { it.inCurrentPool }.take(SEARCH_LIMIT)
+            eligiblePool.take(SEARCH_LIMIT)
         } else {
-            speciesList
+            eligiblePool
                 .filter { s ->
                     s.nameKo.lowercase().contains(trimmed) ||
                         s.nameEn.lowercase().contains(trimmed) ||
                         s.nameJa.lowercase().contains(trimmed)
                 }
-                .sortedByDescending { it.inCurrentPool }
                 .take(SEARCH_LIMIT)
         }
 
@@ -142,6 +142,14 @@ class TeamViewModel @Inject constructor(
         }
     }
 
+    fun renameTeam(teamId: Long, newName: String) {
+        val trimmedName = newName.trim()
+        if (trimmedName.isEmpty()) return
+        viewModelScope.launch {
+            teamRepository.renameTeam(teamId, trimmedName)
+        }
+    }
+
     fun archiveTeam(teamId: Long) {
         viewModelScope.launch {
             teamRepository.archiveTeam(teamId)
@@ -151,9 +159,18 @@ class TeamViewModel @Inject constructor(
         }
     }
 
+    private fun isBattleOnlyForm(species: PokemonSpecies): Boolean =
+        species.formId > 0 && (
+            species.speciesId == CASTFORM_SPECIES_ID ||
+                species.nameEn.contains("Mega", ignoreCase = true) ||
+                species.nameEn.contains("Blade", ignoreCase = true) ||
+                species.nameEn.contains("Hero", ignoreCase = true)
+            )
+
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
         const val SEARCH_LIMIT = 24
         const val MAX_PARTY_SIZE = 6
+        const val CASTFORM_SPECIES_ID = 351
     }
 }

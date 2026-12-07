@@ -35,6 +35,9 @@ interface TeamDao {
         return teamId
     }
 
+    @Query("UPDATE my_team SET name = :name WHERE id = :teamId")
+    suspend fun renameTeam(teamId: Long, name: String)
+
     @Query("UPDATE my_team SET archived = 1 WHERE id = :teamId")
     suspend fun archiveTeam(teamId: Long)
 }
