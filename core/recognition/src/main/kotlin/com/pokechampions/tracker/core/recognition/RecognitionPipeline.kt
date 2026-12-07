@@ -112,7 +112,7 @@ class RecognitionPipeline @Inject constructor(
         CaptureSession.updateScreenState(update.currentState)
         logFrameDiagnostics(rgb, profile, bounds, classification, prevState, update.currentState, resultPrediction)
 
-        if (classification.state == ScreenState.TEAM_PREVIEW) {
+        if (classification.state == ScreenState.TEAM_PREVIEW && update.currentState != ScreenState.BATTLE) {
             handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
         } else if (update.currentState == ScreenState.IDLE) {
             partySyncedInCurrentPreview = false

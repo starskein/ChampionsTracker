@@ -2,6 +2,9 @@ package com.pokechampions.tracker.core.recognition
 
 import com.pokechampions.tracker.core.model.BattleResult
 import com.pokechampions.tracker.core.model.GameLanguage
+import com.pokechampions.tracker.core.model.MatchPick
+import com.pokechampions.tracker.core.model.OpponentPokemon
+import com.pokechampions.tracker.core.model.PickSide
 import com.pokechampions.tracker.core.model.PokemonSpecies
 import com.pokechampions.tracker.core.model.ScreenState
 import org.junit.Assert.assertEquals
@@ -87,6 +90,43 @@ class BattleStateMachineTest {
         // Starting a new match from false BATTLE must transition cleanly to TEAM_PREVIEW
         sm.onFrame(ScreenState.TEAM_PREVIEW, 3_000L)
         assertEquals(ScreenState.TEAM_PREVIEW, sm.onFrame(ScreenState.TEAM_PREVIEW, 4_000L).currentState)
+    }
+
+    @Test
+    fun `ignores false TEAM_PREVIEW frames during active BATTLE and preserves opponents and picks`() {
+        val sm = BattleStateMachine()
+        // 1) Normal TEAM_PREVIEW: record 6 opponents and 3 picks
+        repeat(3) { i -> sm.onFrame(ScreenState.TEAM_PREVIEW, (i + 1) * 1_000L) }
+        assertEquals(ScreenState.TEAM_PREVIEW, sm.currentState)
+
+        val realOpponents = listOf(448, 380, 908, 130, 902, 479).mapIndexed { slot, sid ->
+            OpponentPokemon(slot = slot, speciesId = sid, formId = 0, confidence = 0.78f)
+        }
+        val realPicks = listOf(812, 768, 730).mapIndexed { idx, sid ->
+            MatchPick(side = PickSide.MINE, speciesId = sid, order = idx + 1)
+        }
+        assertTrue(sm.recordOpponentParty(realOpponents))
+        sm.recordMyPicks(realPicks)
+
+        // 2) Enter BATTLE
+        sm.onFrame(ScreenState.BATTLE, 10_000L)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.BATTLE, 10_500L).currentState)
+
+        // 3) Mid-battle switch/status screen misclassified as TEAM_PREVIEW for 3+ frames right after BATTLE
+        sm.onFrame(ScreenState.BATTLE, 60_000L)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 60_500L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 61_000L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 61_500L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 62_000L).currentState)
+
+        // 4) Match ends with LOSE: original 6 opponents and 3 picks must be preserved intact
+        val lose = ResultPrediction(BattleResult.LOSE, 0.99f)
+        assertNull(sm.onFrame(ScreenState.RESULT, 90_000L, lose).completedMatch)
+        val completed = sm.onFrame(ScreenState.RESULT, 90_500L, lose).completedMatch
+        assertNotNull(completed)
+        assertEquals(BattleResult.LOSE, completed?.result)
+        assertEquals(listOf(448, 380, 908, 130, 902, 479), completed?.opponents?.map { it.speciesId })
+        assertEquals(listOf(812, 768, 730), completed?.picks?.map { it.speciesId })
     }
 
     @Test

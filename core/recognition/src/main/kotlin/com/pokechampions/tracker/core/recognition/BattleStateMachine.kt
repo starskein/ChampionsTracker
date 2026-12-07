@@ -20,6 +20,8 @@ data class StateMachineConfig(
     val minResultVotes: Int = 2,
     /** RESULT 오탐 시 다른 화면이 연속 감지되면 이전 상태로 복귀할 프레임 수 */
     val resultExitFrames: Int = 3,
+    /** 활성 배틀(상대/선출 기록 완료) 직후 배틀 중 교체/정보 화면이 TEAM_PREVIEW로 오탐되는 것을 차단할 쿨다운 */
+    val battleToTeamPreviewCooldownMs: Long = 20_000L,
 )
 
 data class MatchCompletedEvent(
@@ -56,6 +58,7 @@ class BattleStateMachine(
     private var pendingState: ScreenState? = null
     private var pendingCount = 0
     private var lastActiveAt = 0L
+    private var lastBattleFrameAt = 0L
     private var matchStartedAt = 0L
     private var lastCommittedAt = Long.MIN_VALUE
     private var currentSessionUuid: String = UUID.randomUUID().toString()
@@ -106,6 +109,9 @@ class BattleStateMachine(
     ): StateUpdate {
         if (detectedState != ScreenState.IDLE) {
             lastActiveAt = timestampMs
+        }
+        if (detectedState == ScreenState.BATTLE) {
+            lastBattleFrameAt = timestampMs
         }
         return when {
             currentState == ScreenState.RESULT ->
@@ -170,7 +176,11 @@ class BattleStateMachine(
     ): StateUpdate {
         val isUnconfirmedResult = detectedState == ScreenState.RESULT &&
             (resultPrediction == null || resultPrediction.result == BattleResult.UNKNOWN)
-        if (detectedState == currentState || isUnconfirmedResult) {
+        if (
+            detectedState == currentState ||
+            isUnconfirmedResult ||
+            isRecentBattleFalsePreview(detectedState, timestampMs)
+        ) {
             resetPending()
             return StateUpdate(currentState)
         }
@@ -204,6 +214,14 @@ class BattleStateMachine(
         return StateUpdate(currentState)
     }
 
+    private fun isRecentBattleFalsePreview(detectedState: ScreenState, timestampMs: Long): Boolean {
+        val hasRecordedMatchData = detectedOpponents.isNotEmpty() || detectedMyPicks.isNotEmpty()
+        return currentState == ScreenState.BATTLE &&
+            detectedState == ScreenState.TEAM_PREVIEW &&
+            hasRecordedMatchData &&
+            timestampMs - lastBattleFrameAt < config.battleToTeamPreviewCooldownMs
+    }
+
     private fun requiredTransitionFrames(detectedState: ScreenState): Int {
         val isFast = (currentState == ScreenState.TEAM_PREVIEW && detectedState == ScreenState.BATTLE) ||
             (currentState == ScreenState.BATTLE && detectedState == ScreenState.RESULT)
@@ -219,6 +237,7 @@ class BattleStateMachine(
         detectedOpponents.clear()
         detectedMyPicks = emptyList()
         matchStartedAt = 0L
+        lastBattleFrameAt = 0L
     }
 
     private fun isValidTransition(from: ScreenState, to: ScreenState): Boolean = when (from) {
