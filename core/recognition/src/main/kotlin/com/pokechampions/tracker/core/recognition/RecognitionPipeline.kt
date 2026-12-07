@@ -114,6 +114,19 @@ class RecognitionPipeline @Inject constructor(
 
         if (classification.state == ScreenState.TEAM_PREVIEW && update.currentState != ScreenState.BATTLE) {
             handleTeamPreviewFrame(frame, rgb, profile, bounds, prefs.gameLanguage)
+        } else if (update.currentState == ScreenState.TEAM_PREVIEW) {
+            // '준비완료' 화면에서 하단 3마리를 선출하면 좌측 파란 비율이 낮아져 IDLE로 분류될 수 있으므로
+            // TEAM_PREVIEW 상태가 유지되는 동안 선출 인식을 별도로 실행합니다.
+            val canDetectReadyPicks = !picksRecordedInCurrentPreview &&
+                !CaptureSession.stats.value.isOverlayExpanded &&
+                IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds)
+            if (canDetectReadyPicks) {
+                val poolCandidates = speciesRepository.observeCurrentPoolSpecies().first()
+                val signatures = iconSignatureStore.allSignatures()
+                if (signatures.isNotEmpty() && poolCandidates.isNotEmpty()) {
+                    detectMyPicksFromReadyScreen(frame, rgb, profile, bounds, poolCandidates, signatures)
+                }
+            }
         } else if (update.currentState == ScreenState.IDLE) {
             partySyncedInCurrentPreview = false
             picksRecordedInCurrentPreview = false

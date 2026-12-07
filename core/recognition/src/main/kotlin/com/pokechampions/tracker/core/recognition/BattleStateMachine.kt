@@ -20,8 +20,8 @@ data class StateMachineConfig(
     val minResultVotes: Int = 2,
     /** RESULT 오탐 시 다른 화면이 연속 감지되면 이전 상태로 복귀할 프레임 수 */
     val resultExitFrames: Int = 3,
-    /** 활성 배틀(상대/선출 기록 완료) 직후 배틀 중 교체/정보 화면이 TEAM_PREVIEW로 오탐되는 것을 차단할 쿨다운 */
-    val battleToTeamPreviewCooldownMs: Long = 20_000L,
+    /** 활성 배틀(상대/선출 기록 완료) 중 교체/정보 화면이 TEAM_PREVIEW로 오탐되는 것을 차단할 쿨다운 (60초) */
+    val battleToTeamPreviewCooldownMs: Long = 60_000L,
 )
 
 data class MatchCompletedEvent(

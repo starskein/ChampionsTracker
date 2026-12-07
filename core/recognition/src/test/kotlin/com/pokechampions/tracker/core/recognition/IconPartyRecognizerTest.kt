@@ -323,4 +323,58 @@ class IconPartyRecognizerTest {
             assertEquals("Expected 6/6 on $filename ($oppStr)", 6, correct)
         }
     }
+
+    @Test
+    fun `identifies Rillaboom and Regieleki instead of Simisage and Ampharos on sample 7`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 상대: 라티아스(380), 한카리아스(445), 갑주무사(768), 고릴타(812), 히드런(485), 레지에레키(894)
+        val expectedOppIds = listOf(380, 445, 768, 812, 485, 894)
+        listOf("매칭완료_준비단계_7.jpg", "매칭완료_준비완료_7.jpg").forEach { filename ->
+            val rgb = readPng(File("../../samples/team-preview/$filename"))
+            val bounds = LetterboxDetector.detectGameBounds(rgb)
+            val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+            val opps = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+            val correct = opps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+            val oppStr = opps.joinToString(", ") {
+                "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+            }
+            println("[$filename] OPP ($correct/6): $oppStr")
+            assertEquals("Expected Rillaboom(812) at slot 3 on $filename ($oppStr)", 812, opps[3].speciesId)
+            assertEquals("Expected Regieleki(894) at slot 5 on $filename ($oppStr)", 894, opps[5].speciesId)
+            assertTrue(
+                "Expected Regieleki confidence >= 0.75 on $filename (${opps[5].confidence})",
+                opps[5].confidence >= 0.75f,
+            )
+            assertEquals("Expected 6/6 on $filename ($oppStr)", 6, correct)
+        }
+    }
+
+    @Test
+    fun `identifies all 6 opponents on sample 8 select and ready`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 상대: 히드런(485), 팬텀(94), 누리레느(730), 한카리아스(445), 갑주무사(768), 라티오스(381)
+        val expectedOppIds = listOf(485, 94, 730, 445, 768, 381)
+        listOf("매칭완료_준비단계_8.jpg", "매칭완료_준비완료_8.jpg").forEach { filename ->
+            val rgb = readPng(File("../../samples/team-preview/$filename"))
+            val bounds = LetterboxDetector.detectGameBounds(rgb)
+            val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+            val opps = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+            val correct = opps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+            val oppStr = opps.joinToString(", ") {
+                "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+            }
+            println("[$filename] OPP ($correct/6): $oppStr")
+            assertEquals("Expected 6/6 on $filename ($oppStr)", 6, correct)
+        }
+    }
 }

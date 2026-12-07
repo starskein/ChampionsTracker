@@ -28,10 +28,13 @@ object IconPartyRecognizer {
     private const val MISSING_HUE_OBS_MAX = 15
     private const val DOMINANT_HUE_SIG_MIN = 350
     private const val DOMINANT_HUE_OBS_MAX = 100
+    private const val OBS_ACHROMATIC_DOMINANT_MIN = 400
+    private const val SIG_ACHROMATIC_ABSENT_MAX = 100
     private const val MISSING_HUE_PENALTY = 0.14f
     private const val WIDE_OBS_ASPECT_MIN = 185
     private const val COMPACT_SIG_ASPECT_MAX = 130
     private const val WIDE_ASPECT_PENALTY = 0.35f
+    private const val WIDE_ASPECT_BONUS = 0.25f
     private const val CASTFORM_SPECIES_ID = 351
     private const val CRIMSON_BLEED_MAX_DELTA = 0.28f
     private const val CRIMSON_BLEED_MAX_SAT = 0.58f
@@ -167,12 +170,15 @@ object IconPartyRecognizer {
             val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
             val histSim = histogramIntersection(obsHist, sig.hist15, isLeftBlueCard)
             val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
-            val aspectPenalty = if (obsAspect100 >= WIDE_OBS_ASPECT_MIN && sig.aspect100 < COMPACT_SIG_ASPECT_MAX) {
-                WIDE_ASPECT_PENALTY
-            } else {
-                0f
-            }
-            val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT - aspectPenalty
+            val aspectAdjustment = computeAspectAdjustment(
+                obsAspect100 = obsAspect100,
+                sigAspect100 = sig.aspect100,
+                wideMin = WIDE_OBS_ASPECT_MIN,
+                compactMax = COMPACT_SIG_ASPECT_MAX,
+                penalty = WIDE_ASPECT_PENALTY,
+                bonus = WIDE_ASPECT_BONUS,
+            )
+            val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT + aspectAdjustment
             val spSet = setOfNotNull(species.type1, species.type2)
             val typeBonus = when {
                 expectedSet.isEmpty() -> 0f
@@ -331,8 +337,27 @@ object IconPartyRecognizer {
                 penalty += MISSING_HUE_PENALTY
             }
         }
+        if (!isLeftBlueCard &&
+            obs[12] + obs[13] >= OBS_ACHROMATIC_DOMINANT_MIN &&
+            sig[12] + sig[13] < SIG_ACHROMATIC_ABSENT_MAX
+        ) {
+            penalty += MISSING_HUE_PENALTY
+        }
         return ((sum / 1000f).coerceIn(0f, 1f) - penalty).coerceAtLeast(0f)
     }
+}
+
+private fun computeAspectAdjustment(
+    obsAspect100: Int,
+    sigAspect100: Int,
+    wideMin: Int,
+    compactMax: Int,
+    penalty: Float,
+    bonus: Float,
+): Float = when {
+    obsAspect100 >= wideMin && sigAspect100 < compactMax -> -penalty
+    obsAspect100 >= wideMin && sigAspect100 >= wideMin -> bonus
+    else -> 0f
 }
 
 private fun computeRobustAspect100(rowCounts: IntArray, colCounts: IntArray): Int {

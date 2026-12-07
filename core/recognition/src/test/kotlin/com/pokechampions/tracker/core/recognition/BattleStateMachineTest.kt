@@ -112,17 +112,18 @@ class BattleStateMachineTest {
         sm.onFrame(ScreenState.BATTLE, 10_000L)
         assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.BATTLE, 10_500L).currentState)
 
-        // 3) Mid-battle switch/status screen misclassified as TEAM_PREVIEW for 3+ frames right after BATTLE
+        // 3) Mid-battle switch/status screen misclassified as TEAM_PREVIEW even 25s after last BATTLE frame
         sm.onFrame(ScreenState.BATTLE, 60_000L)
-        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 60_500L).currentState)
-        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 61_000L).currentState)
-        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 61_500L).currentState)
-        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 62_000L).currentState)
+        sm.onFrame(ScreenState.IDLE, 75_000L)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 85_000L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 85_500L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 86_000L).currentState)
+        assertEquals(ScreenState.BATTLE, sm.onFrame(ScreenState.TEAM_PREVIEW, 86_500L).currentState)
 
         // 4) Match ends with LOSE: original 6 opponents and 3 picks must be preserved intact
         val lose = ResultPrediction(BattleResult.LOSE, 0.99f)
-        assertNull(sm.onFrame(ScreenState.RESULT, 90_000L, lose).completedMatch)
-        val completed = sm.onFrame(ScreenState.RESULT, 90_500L, lose).completedMatch
+        assertNull(sm.onFrame(ScreenState.RESULT, 110_000L, lose).completedMatch)
+        val completed = sm.onFrame(ScreenState.RESULT, 110_500L, lose).completedMatch
         assertNotNull(completed)
         assertEquals(BattleResult.LOSE, completed?.result)
         assertEquals(listOf(448, 380, 908, 130, 902, 479), completed?.opponents?.map { it.speciesId })
