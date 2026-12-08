@@ -70,9 +70,21 @@ class IconSignatureStore @Inject constructor(
         }.getOrDefault(emptyMap())
     }
 
+    private val cachedShiny: Map<Pair<Int, Int>, IconSignature> by lazy {
+        runCatching {
+            val csv = context.assets.open(SHINY_ASSET_PATH).bufferedReader().use { it.readText() }
+            IconSignatureParser.parse(csv).associateBy { it.speciesId to it.formId }
+        }.onFailure {
+            Timber.w(it, "Failed to load shiny icon signatures asset")
+        }.getOrDefault(emptyMap())
+    }
+
     fun allSignatures(): Map<Pair<Int, Int>, IconSignature> = cached
+
+    fun allShinySignatures(): Map<Pair<Int, Int>, IconSignature> = cachedShiny
 
     companion object {
         const val ASSET_PATH = "recognition/species_icon_signatures.csv"
+        const val SHINY_ASSET_PATH = "recognition/species_icon_signatures_shiny.csv"
     }
 }

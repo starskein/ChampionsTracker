@@ -212,8 +212,9 @@ class RecognitionPipeline @Inject constructor(
     ) {
         val poolCandidates = speciesRepository.observeCurrentPoolSpecies().first()
         val signatures = iconSignatureStore.allSignatures()
+        val shinySignatures = iconSignatureStore.allShinySignatures()
 
-        // 1) 상대 파티 6마리 (타입 배지 + 아이콘 매칭 — 닉네임/조기 항복 무관, 프레임 단위 원자적 갱신)
+        // 1) 상대 파티 6마리 (타입 배지 + 일반/이로치 아이콘 매칭 — 닉네임/조기 항복 무관, 프레임 단위 원자적 갱신)
         if (signatures.isNotEmpty() && poolCandidates.isNotEmpty()) {
             val opponents = IconPartyRecognizer.identifyOpponentParty(
                 image = rgb,
@@ -221,6 +222,7 @@ class RecognitionPipeline @Inject constructor(
                 bounds = bounds,
                 candidates = poolCandidates,
                 signatures = signatures,
+                shinySignatures = shinySignatures,
             )
             if (stateMachine.recordOpponentParty(opponents)) {
                 val nameMap = poolCandidates.associate { (it.speciesId to it.formId) to it.nameKo }
@@ -283,6 +285,7 @@ class RecognitionPipeline @Inject constructor(
             bounds = bounds,
             candidates = restrictedCandidates,
             signatures = signatures,
+            shinySignatures = iconSignatureStore.allShinySignatures(),
         ).associate { it.slot to it.species.speciesId }
 
         val orderBySlot = mutableMapOf<Int, Int>()
@@ -318,8 +321,14 @@ class RecognitionPipeline @Inject constructor(
         val isReadyLayout = IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds)
         val merged = if (isReadyLayout) {
             // '준비완료' 화면: 좌측 타입 배지 + 아이콘으로 닉네임과 무관하게 6마리 식별
-            IconPartyRecognizer.identifyMyPartyByIcons(rgb, profile, bounds, poolCandidates, signatures)
-                .map { it.species }
+            IconPartyRecognizer.identifyMyPartyByIcons(
+                rgb,
+                profile,
+                bounds,
+                poolCandidates,
+                signatures,
+                iconSignatureStore.allShinySignatures(),
+            ).map { it.species }
         } else {
             // '준비단계' 화면: 이름 OCR로만 식별 (닉네임 등으로 6마리 미만이면 준비완료 화면에서 타입+아이콘으로 확정)
             val lines = resultRecognizer.recognizeLines(frame, profile.myPartyTextArea.toPixelRect(bounds), language)

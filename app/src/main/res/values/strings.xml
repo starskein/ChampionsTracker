@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PokeChampions Tracker</string>
+    <string name="app_name">Champions Tracker</string>
     <string name="overlay_permission_denied">다른 앱 위에 표시 권한이 없어 위젯을 띄울 수 없어요</string>
     <string name="capture_permission_denied">화면 캡처가 허용되지 않았어요</string>
 </resources>

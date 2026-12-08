@@ -406,4 +406,41 @@ class IconPartyRecognizerTest {
         println("[매칭완료_16x9_1.png] OPP ($correct/6): $oppStr")
         assertEquals("Expected 6/6 on 16:9 sample ($oppStr)", 6, correct)
     }
+
+    @Test
+    fun `identifies all 6 shiny opponents using shiny icon signatures`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val shinySigFile = File("src/main/assets/recognition/species_icon_signatures_shiny.csv")
+        assertTrue("Shiny signature DB missing at ${shinySigFile.absolutePath}", shinySigFile.exists())
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val shinySignatures = IconSignatureParser.parse(shinySigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 전원 이로치 상대: 마릴리(184), 밀로틱(350), 입치트(303), 마스카나(908), 마폭시(655), 가디안(282)
+        val expectedOppIds = listOf(184, 350, 303, 908, 655, 282)
+        val rgb = readPng(File("../../samples/team-preview/매칭완료_이로치_1.jpg"))
+        val bounds = LetterboxDetector.detectGameBounds(rgb)
+        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+
+        val opps = IconPartyRecognizer.identifyOpponentParty(
+            image = rgb,
+            profile = profile,
+            bounds = bounds,
+            candidates = pool,
+            signatures = signatures,
+            shinySignatures = shinySignatures,
+        )
+        val correct = opps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+        val oppStr = opps.joinToString(", ") {
+            "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+        }
+        println("[매칭완료_이로치_1.jpg] OPP ($correct/6): $oppStr")
+        assertEquals("Expected Shiny Azumarill(184) at slot 0 ($oppStr)", 184, opps[0].speciesId)
+        assertEquals("Expected Shiny Mawile(303) at slot 2 ($oppStr)", 303, opps[2].speciesId)
+        assertEquals("Expected Shiny Delphox(655) at slot 4 ($oppStr)", 655, opps[4].speciesId)
+        assertTrue("Expected >= 5/6 on full-shiny sample ($oppStr)", correct >= 5)
+    }
 }

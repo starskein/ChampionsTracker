@@ -33,14 +33,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pokechampions.tracker.core.designsystem.theme.PokeBlue
-import com.pokechampions.tracker.core.designsystem.theme.PokeRed
 import com.pokechampions.tracker.core.designsystem.theme.PokeYellow
 import com.pokechampions.tracker.core.designsystem.theme.StatusLoseRed
 import com.pokechampions.tracker.core.designsystem.theme.StatusNeutralGray
@@ -113,45 +114,67 @@ private fun OverlayBubble(
             .clickable(onClick = onTap),
         contentAlignment = Alignment.Center,
     ) {
-        PokeballIcon(modifier = Modifier.size(30.dp))
+        TrophySparkIcon(modifier = Modifier.size(32.dp))
     }
 }
 
 @Composable
-private fun PokeballIcon(modifier: Modifier = Modifier) {
+private fun TrophySparkIcon(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val diameter = size.minDimension
-        val radius = diameter / 2f
-        val center = Offset(size.width / 2f, size.height / 2f)
+        val w = size.width
+        val h = size.height
+        val handleStroke = Stroke(width = w * 0.08f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-        // 상단 빨간 반원
-        drawArc(
-            color = PokeRed,
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(diameter, diameter),
-        )
-        // 하단 흰색 반원
-        drawArc(
-            color = Color.White,
-            startAngle = 0f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(diameter, diameter),
-        )
-        // 중앙 띠
-        drawLine(
-            color = Color(0xFF1C1C1E),
-            start = Offset(center.x - radius, center.y),
-            end = Offset(center.x + radius, center.y),
-            strokeWidth = diameter * 0.14f,
-        )
-        // 중앙 버튼
-        drawCircle(color = Color(0xFF1C1C1E), radius = radius * 0.38f, center = center)
-        drawCircle(color = Color.White, radius = radius * 0.22f, center = center)
+        // 상단 골드 4각 스파크
+        val spark = Path().apply {
+            moveTo(w * 0.50f, h * 0.04f)
+            quadraticTo(w * 0.53f, h * 0.14f, w * 0.62f, h * 0.16f)
+            quadraticTo(w * 0.53f, h * 0.18f, w * 0.50f, h * 0.28f)
+            quadraticTo(w * 0.47f, h * 0.18f, w * 0.38f, h * 0.16f)
+            quadraticTo(w * 0.47f, h * 0.14f, w * 0.50f, h * 0.04f)
+            close()
+        }
+        drawPath(path = spark, color = Color(0xFFF5B82E))
+
+        // 좌/우 손잡이
+        val leftHandle = Path().apply {
+            moveTo(w * 0.28f, h * 0.39f)
+            lineTo(w * 0.12f, h * 0.39f)
+            cubicTo(w * 0.10f, h * 0.56f, w * 0.19f, h * 0.67f, w * 0.35f, h * 0.69f)
+        }
+        val rightHandle = Path().apply {
+            moveTo(w * 0.72f, h * 0.39f)
+            lineTo(w * 0.88f, h * 0.39f)
+            cubicTo(w * 0.90f, h * 0.56f, w * 0.81f, h * 0.67f, w * 0.65f, h * 0.69f)
+        }
+        drawPath(path = leftHandle, color = Color.White, style = handleStroke)
+        drawPath(path = rightHandle, color = Color.White, style = handleStroke)
+
+        // 컵 본체 + 기둥 + 받침대
+        val cup = Path().apply {
+            moveTo(w * 0.26f, h * 0.33f)
+            lineTo(w * 0.74f, h * 0.33f)
+            cubicTo(w * 0.74f, h * 0.58f, w * 0.65f, h * 0.74f, w * 0.50f, h * 0.76f)
+            cubicTo(w * 0.35f, h * 0.74f, w * 0.26f, h * 0.58f, w * 0.26f, h * 0.33f)
+            close()
+        }
+        val stem = Path().apply {
+            moveTo(w * 0.45f, h * 0.73f)
+            lineTo(w * 0.55f, h * 0.73f)
+            lineTo(w * 0.59f, h * 0.89f)
+            lineTo(w * 0.41f, h * 0.89f)
+            close()
+        }
+        val base = Path().apply {
+            moveTo(w * 0.30f, h * 0.88f)
+            lineTo(w * 0.70f, h * 0.88f)
+            lineTo(w * 0.72f, h * 0.95f)
+            lineTo(w * 0.28f, h * 0.95f)
+            close()
+        }
+        drawPath(path = cup, color = Color.White)
+        drawPath(path = stem, color = Color.White)
+        drawPath(path = base, color = Color.White)
     }
 }
 

@@ -95,7 +95,7 @@ fun TrackerScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "PokeChampions Tracker",
+                text = "Champions Tracker",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )

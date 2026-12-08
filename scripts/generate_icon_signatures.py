@@ -26,9 +26,15 @@ POKEAPI_POKEMON_CSV = "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/
 CHAMPIONS_SPRITE_URL = (
     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ix/champions/{pid}.webp"
 )
+CHAMPIONS_SHINY_URL = (
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ix/champions/shiny/{pid}.webp"
+)
 HOME_SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/{pid}.png"
+HOME_SHINY_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/{pid}.png"
 FALLBACK_SPRITE_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pid}.png"
+FALLBACK_SHINY_URL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/{pid}.png"
 OUTPUT_PATH = Path("core/recognition/src/main/assets/recognition/species_icon_signatures.csv")
+SHINY_OUTPUT_PATH = Path("core/recognition/src/main/assets/recognition/species_icon_signatures_shiny.csv")
 
 
 def fetch_bytes(url: str) -> bytes:
@@ -215,13 +221,22 @@ def decode_image_rgba(data: bytes) -> tuple[int, int, bytearray]:
         return rgba_img.width, rgba_img.height, bytearray(rgba_img.tobytes())
 
 
-def process_one(item: tuple[int, int, int]) -> tuple[list[str], str] | None:
-    sid, fid, pid = item
-    for source_name, template in (
-        ("champions", CHAMPIONS_SPRITE_URL),
-        ("home", HOME_SPRITE_URL),
-        ("default", FALLBACK_SPRITE_URL),
-    ):
+def process_one(item: tuple[int, int, int, bool]) -> tuple[list[str], str] | None:
+    sid, fid, pid, shiny = item
+    urls = (
+        (
+            ("champions_shiny", CHAMPIONS_SHINY_URL),
+            ("home_shiny", HOME_SHINY_URL),
+            ("default_shiny", FALLBACK_SHINY_URL),
+        )
+        if shiny
+        else (
+            ("champions", CHAMPIONS_SPRITE_URL),
+            ("home", HOME_SPRITE_URL),
+            ("default", FALLBACK_SPRITE_URL),
+        )
+    )
+    for source_name, template in urls:
         try:
             raw = fetch_bytes(template.format(pid=pid))
             w, h, rgba = decode_image_rgba(raw)
@@ -233,19 +248,23 @@ def process_one(item: tuple[int, int, int]) -> tuple[list[str], str] | None:
 
 
 def main() -> None:
+    import sys
+
+    shiny = "--shiny" in sys.argv
+    out_path = SHINY_OUTPUT_PATH if shiny else OUTPUT_PATH
     seed_rows = list(csv.DictReader(SEED_CSV.open("r", encoding="utf-8")))
     pool_rows = [r for r in seed_rows if r.get("inCurrentPool") == "1"]
-    print(f"Loaded {len(pool_rows)} Champions-pool species from {SEED_CSV}")
+    print(f"Loaded {len(pool_rows)} Champions-pool species from {SEED_CSV} (shiny={shiny})")
 
     pid_map = build_species_to_pokeapi_ids()
-    tasks: list[tuple[int, int, int]] = []
+    tasks: list[tuple[int, int, int, bool]] = []
     for r in pool_rows:
         sid, fid = int(r["speciesId"]), int(r["formId"])
         pid = pid_map.get((sid, fid)) or pid_map.get((sid, 0))
         if pid is not None:
-            tasks.append((sid, fid, pid))
+            tasks.append((sid, fid, pid, shiny))
 
-    print(f"Downloading & hashing {len(tasks)} official Champions sprites in parallel...")
+    print(f"Downloading & hashing {len(tasks)} sprites in parallel...")
     results: list[list[str]] = []
     source_counts: dict[str, int] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
@@ -256,14 +275,14 @@ def main() -> None:
                 source_counts[src] = source_counts.get(src, 0) + 1
 
     results.sort(key=lambda x: (int(x[0]), int(x[1])))
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT_PATH.open("w", encoding="utf-8", newline="") as f:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["speciesId", "formId", "dhashHex", "hist15", "aspect100"])
         writer.writerows(results)
 
-    size_kb = OUTPUT_PATH.stat().st_size / 1024
-    print(f"Wrote {len(results)} icon signatures to {OUTPUT_PATH} ({size_kb:.1f} KB), sources={source_counts}")
+    size_kb = out_path.stat().st_size / 1024
+    print(f"Wrote {len(results)} icon signatures to {out_path} ({size_kb:.1f} KB), sources={source_counts}")
 
 
 if __name__ == "__main__":

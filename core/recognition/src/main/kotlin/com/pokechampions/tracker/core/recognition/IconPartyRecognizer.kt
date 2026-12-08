@@ -21,8 +21,8 @@ object IconPartyRecognizer {
 
     private const val HIST_BINS = 15
     private const val HUE_BINS = 12
-    private const val HIST_WEIGHT = 0.72f
-    private const val DHASH_WEIGHT = 0.28f
+    internal const val HIST_WEIGHT = 0.72f
+    internal const val DHASH_WEIGHT = 0.28f
     private const val SOFT_GRAY_WEIGHT = 0.80f
     private const val MISSING_HUE_SIG_MIN = 120
     private const val MISSING_HUE_OBS_MAX = 15
@@ -31,10 +31,10 @@ object IconPartyRecognizer {
     private const val OBS_ACHROMATIC_DOMINANT_MIN = 400
     private const val SIG_ACHROMATIC_ABSENT_MAX = 100
     private const val MISSING_HUE_PENALTY = 0.14f
-    private const val WIDE_OBS_ASPECT_MIN = 185
-    private const val COMPACT_SIG_ASPECT_MAX = 130
-    private const val WIDE_ASPECT_PENALTY = 0.35f
-    private const val WIDE_ASPECT_BONUS = 0.25f
+    internal const val WIDE_OBS_ASPECT_MIN = 185
+    internal const val COMPACT_SIG_ASPECT_MAX = 130
+    internal const val WIDE_ASPECT_PENALTY = 0.35f
+    internal const val WIDE_ASPECT_BONUS = 0.25f
     private const val CASTFORM_SPECIES_ID = 351
     private const val CRIMSON_BLEED_MAX_DELTA = 0.28f
     private const val CRIMSON_BLEED_MAX_SAT = 0.58f
@@ -65,6 +65,7 @@ object IconPartyRecognizer {
         bounds: PixelRect,
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
+        shinySignatures: Map<Pair<Int, Int>, IconSignature> = emptyMap(),
     ): List<OpponentPokemon> {
         val slots = if (isReadyPreviewLayout(image, bounds)) {
             profile.readyOpponentSlotRois
@@ -80,6 +81,7 @@ object IconPartyRecognizer {
                 detectedTypes = listOfNotNull(t1, t2),
                 candidates = candidates,
                 signatures = signatures,
+                shinySignatures = shinySignatures,
                 isLeftBlueCard = false,
             )
         }
@@ -99,6 +101,7 @@ object IconPartyRecognizer {
         bounds: PixelRect,
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
+        shinySignatures: Map<Pair<Int, Int>, IconSignature> = emptyMap(),
     ): List<SlotIconMatch> {
         if (isReadyPreviewLayout(image, bounds)) {
             val slotTopMatches = profile.readyMyPartySlotRois.mapIndexed { slot, slotRoi ->
@@ -110,6 +113,7 @@ object IconPartyRecognizer {
                     detectedTypes = listOfNotNull(t1, t2),
                     candidates = candidates,
                     signatures = signatures,
+                    shinySignatures = shinySignatures,
                     isLeftBlueCard = true,
                 )
             }
@@ -122,6 +126,7 @@ object IconPartyRecognizer {
                 detectedTypes = emptyList(),
                 candidates = candidates,
                 signatures = signatures,
+                shinySignatures = shinySignatures,
                 isLeftBlueCard = true,
             )
         }
@@ -135,12 +140,14 @@ object IconPartyRecognizer {
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
         isLeftBlueCard: Boolean,
+        shinySignatures: Map<Pair<Int, Int>, IconSignature> = emptyMap(),
     ): SlotIconMatch? = rankIconSlot(
         image = image,
         iconRect = iconRect,
         detectedTypes = detectedTypes,
         candidates = candidates,
         signatures = signatures,
+        shinySignatures = shinySignatures,
         isLeftBlueCard = isLeftBlueCard,
     ).firstOrNull()
 
@@ -150,6 +157,7 @@ object IconPartyRecognizer {
         detectedTypes: List<String>,
         candidates: List<PokemonSpecies>,
         signatures: Map<Pair<Int, Int>, IconSignature>,
+        shinySignatures: Map<Pair<Int, Int>, IconSignature>,
         isLeftBlueCard: Boolean,
     ): List<SlotIconMatch> {
         val (obsHash, obsHist, obsAspect100) = extractForegroundSignature(image, iconRect, isLeftBlueCard)
@@ -168,18 +176,15 @@ object IconPartyRecognizer {
         val expectedSet = detectedTypes.toSet()
 
         return previewEligible.mapNotNull { species ->
-            val sig = signatures[species.speciesId to species.formId] ?: return@mapNotNull null
-            val histSim = histogramIntersection(obsHist, sig.hist15, isLeftBlueCard)
-            val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
-            val aspectAdjustment = computeAspectAdjustment(
-                obsAspect100 = obsAspect100,
-                sigAspect100 = sig.aspect100,
-                wideMin = WIDE_OBS_ASPECT_MIN,
-                compactMax = COMPACT_SIG_ASPECT_MAX,
-                penalty = WIDE_ASPECT_PENALTY,
-                bonus = WIDE_ASPECT_BONUS,
-            )
-            val visualScore = histSim * HIST_WEIGHT + hashSim * DHASH_WEIGHT + aspectAdjustment
+            val key = species.speciesId to species.formId
+            val sig = signatures[key] ?: return@mapNotNull null
+            val normalScore = scoreSignature(obsHash, obsHist, obsAspect100, sig, isLeftBlueCard)
+            val shinySig = shinySignatures[key]
+            val visualScore = if (shinySig != null) {
+                max(normalScore, scoreSignature(obsHash, obsHist, obsAspect100, shinySig, isLeftBlueCard))
+            } else {
+                normalScore
+            }
             val spSet = setOfNotNull(species.type1, species.type2)
             val typeBonus = when {
                 expectedSet.isEmpty() -> 0f
@@ -315,7 +320,7 @@ object IconPartyRecognizer {
         return if (isCrimsonBleed) achromaticBin else bin
     }
 
-    private fun histogramIntersection(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
+    internal fun histogramIntersection(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
         var sum = 0f
         var m12 = 0
         var m13 = 0
@@ -346,6 +351,28 @@ object IconPartyRecognizer {
         }
         return ((sum / 1000f).coerceIn(0f, 1f) - penalty).coerceAtLeast(0f)
     }
+}
+
+private fun scoreSignature(
+    obsHash: Long,
+    obsHist: IntArray,
+    obsAspect100: Int,
+    sig: IconSignature,
+    isLeftBlueCard: Boolean,
+): Float {
+    val histSim = IconPartyRecognizer.histogramIntersection(obsHist, sig.hist15, isLeftBlueCard)
+    val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
+    val aspectAdjustment = computeAspectAdjustment(
+        obsAspect100 = obsAspect100,
+        sigAspect100 = sig.aspect100,
+        wideMin = IconPartyRecognizer.WIDE_OBS_ASPECT_MIN,
+        compactMax = IconPartyRecognizer.COMPACT_SIG_ASPECT_MAX,
+        penalty = IconPartyRecognizer.WIDE_ASPECT_PENALTY,
+        bonus = IconPartyRecognizer.WIDE_ASPECT_BONUS,
+    )
+    return histSim * IconPartyRecognizer.HIST_WEIGHT +
+        hashSim * IconPartyRecognizer.DHASH_WEIGHT +
+        aspectAdjustment
 }
 
 private fun computeAspectAdjustment(
