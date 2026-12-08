@@ -24,6 +24,7 @@ data class TrackerUiState(
     val isOverlayRunning: Boolean = false,
     val captureStats: CaptureStats = CaptureStats(),
     val saveDebugSnapshots: Boolean = false,
+    val showDebugLog: Boolean = false,
     val todayWins: Int = 0,
     val todayLosses: Int = 0,
 ) {
@@ -52,6 +53,7 @@ class TrackerViewModel @Inject constructor(
             isOverlayRunning = overlayRunning,
             captureStats = captureStats,
             saveDebugSnapshots = prefs.saveDebugSnapshots,
+            showDebugLog = prefs.showDebugLog,
             todayWins = todayMatches.count { it.result == BattleResult.WIN },
             todayLosses = todayMatches.count { it.result == BattleResult.LOSE },
         )

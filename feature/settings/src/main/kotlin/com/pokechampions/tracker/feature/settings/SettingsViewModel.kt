@@ -46,6 +46,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setSaveDebugSnapshots(enabled) }
     }
 
+    fun setShowDebugLog(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setShowDebugLog(enabled) }
+    }
+
     fun exportCsv(writeContent: (String) -> Unit) {
         viewModelScope.launch {
             runCatching {

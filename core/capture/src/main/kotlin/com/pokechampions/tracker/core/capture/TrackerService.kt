@@ -57,6 +57,7 @@ class TrackerService : Service() {
     private var densityDpi = 0
     private var lastAnalyzedAt = 0L
     private var lastSavedSignature: IntArray? = null
+    private var lastNotificationText: String? = null
     private var saveSnapshots = false
 
     @Volatile private var started = false
@@ -256,13 +257,9 @@ class TrackerService : Service() {
     }
 
     private fun updateNotification() {
-        val stats = CaptureSession.stats.value
-        val text = getString(
-            R.string.capture_notification_stats,
-            stats.screenState.labelKo,
-            stats.analyzedFrames,
-            stats.savedFrames,
-        )
+        val text = CaptureSession.stats.value.screenState.labelKo
+        if (text == lastNotificationText) return
+        lastNotificationText = text
         notificationManager.notify(NOTIFICATION_ID, buildNotification(text))
     }
 

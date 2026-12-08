@@ -5,6 +5,7 @@ data class UserPreferences(
     val gameLanguage: GameLanguage = GameLanguage.KOREAN,
     val roiProfile: RoiProfileType = RoiProfileType.AUTO,
     val saveDebugSnapshots: Boolean = false,
+    val showDebugLog: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val activeTeamId: Long? = null,
 ) {

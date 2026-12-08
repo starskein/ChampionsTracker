@@ -29,6 +29,7 @@ class UserPreferencesDataSource @Inject constructor(
                 ?.let { name -> RoiProfileType.entries.firstOrNull { it.name == name } }
                 ?: RoiProfileType.AUTO,
             saveDebugSnapshots = prefs[KEY_SAVE_DEBUG_SNAPSHOTS] ?: false,
+            showDebugLog = prefs[KEY_SHOW_DEBUG_LOG] ?: false,
             onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
             activeTeamId = prefs[KEY_ACTIVE_TEAM_ID],
         )
@@ -54,6 +55,10 @@ class UserPreferencesDataSource @Inject constructor(
         dataStore.edit { it[KEY_SAVE_DEBUG_SNAPSHOTS] = enabled }
     }
 
+    suspend fun setShowDebugLog(enabled: Boolean) {
+        dataStore.edit { it[KEY_SHOW_DEBUG_LOG] = enabled }
+    }
+
     suspend fun setSpeciesSeedVersion(version: Int) {
         dataStore.edit { it[KEY_SPECIES_SEED_VERSION] = version }
     }
@@ -73,6 +78,7 @@ class UserPreferencesDataSource @Inject constructor(
         val KEY_GAME_LANGUAGE = stringPreferencesKey("game_language")
         val KEY_ROI_PROFILE = stringPreferencesKey("roi_profile")
         val KEY_SAVE_DEBUG_SNAPSHOTS = booleanPreferencesKey("save_debug_snapshots")
+        val KEY_SHOW_DEBUG_LOG = booleanPreferencesKey("show_debug_log")
         val KEY_SPECIES_SEED_VERSION = intPreferencesKey("species_seed_version")
         val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val KEY_ACTIVE_TEAM_ID = longPreferencesKey("active_team_id")

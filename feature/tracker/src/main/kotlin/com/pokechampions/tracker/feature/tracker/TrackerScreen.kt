@@ -124,7 +124,7 @@ fun TrackerScreen(
             onStop = onStopCapture,
         )
 
-        if (BuildConfig.DEBUG) {
+        if (BuildConfig.DEBUG && uiState.showDebugLog) {
             DebugLogCard()
         }
     }

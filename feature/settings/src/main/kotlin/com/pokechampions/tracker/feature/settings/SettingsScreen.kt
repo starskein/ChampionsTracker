@@ -77,6 +77,7 @@ fun SettingsRoute(
         onSelectLanguage = viewModel::setGameLanguage,
         onSelectRoiProfile = viewModel::setRoiProfile,
         onToggleDebugSnapshots = viewModel::setSaveDebugSnapshots,
+        onToggleDebugLog = viewModel::setShowDebugLog,
         onExportCsv = { exportCsvLauncher.launch("poke_champions_matches.csv") },
         onExportJson = { exportJsonLauncher.launch("poke_champions_backup.json") },
         onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "text/plain")) },
@@ -91,6 +92,7 @@ fun SettingsScreen(
     onSelectLanguage: (GameLanguage) -> Unit,
     onSelectRoiProfile: (RoiProfileType) -> Unit,
     onToggleDebugSnapshots: (Boolean) -> Unit,
+    onToggleDebugLog: (Boolean) -> Unit,
     onExportCsv: () -> Unit,
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
@@ -161,9 +163,11 @@ fun SettingsScreen(
         )
 
         if (BuildConfig.DEBUG) {
-            DebugSnapshotsCard(
-                enabled = preferences.saveDebugSnapshots,
-                onToggle = onToggleDebugSnapshots,
+            DebugOptionsCard(
+                saveSnapshots = preferences.saveDebugSnapshots,
+                showDebugLog = preferences.showDebugLog,
+                onToggleSnapshots = onToggleDebugSnapshots,
+                onToggleDebugLog = onToggleDebugLog,
             )
         }
 
@@ -172,34 +176,63 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun DebugSnapshotsCard(
-    enabled: Boolean,
-    onToggle: (Boolean) -> Unit,
+private fun DebugOptionsCard(
+    saveSnapshots: Boolean,
+    showDebugLog: Boolean,
+    onToggleSnapshots: (Boolean) -> Unit,
+    onToggleDebugLog: (Boolean) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = "디버그 스냅샷 보관",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "캡처된 프레임을 갤러리에 저장해 인식 정확도 개선에 활용합니다",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "개발자 인식 로그 표시",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "트래커 메인 화면 하단에 실시간 인식 진단 로그를 표시합니다",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = showDebugLog,
+                    onCheckedChange = onToggleDebugLog,
                 )
             }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onToggle,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "디버그 스냅샷 보관",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "캡처된 프레임을 갤러리에 저장해 인식 정확도 개선에 활용합니다",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = saveSnapshots,
+                    onCheckedChange = onToggleSnapshots,
+                )
+            }
         }
     }
 }
