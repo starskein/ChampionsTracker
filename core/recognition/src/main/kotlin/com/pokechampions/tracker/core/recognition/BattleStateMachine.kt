@@ -274,10 +274,15 @@ class BattleStateMachine(
 
         val avgConfidence = votes.map { it.confidence }.average().toFloat()
         val started = if (matchStartedAt > 0L) matchStartedAt else timestampMs
+        val detectedFormat = if (detectedMyPicks.size >= DOUBLE_PICK_COUNT) {
+            BattleFormat.DOUBLE
+        } else {
+            BattleFormat.SINGLE
+        }
         val event = MatchCompletedEvent(
             sessionUuid = currentSessionUuid,
             result = winnerResult,
-            format = BattleFormat.SINGLE,
+            format = detectedFormat,
             startedAt = started,
             endedAt = timestampMs,
             confidence = avgConfidence,
@@ -296,5 +301,9 @@ class BattleStateMachine(
         pendingState = null
         pendingCount = 0
         pendingResultVotes.clear()
+    }
+
+    private companion object {
+        const val DOUBLE_PICK_COUNT = 4
     }
 }

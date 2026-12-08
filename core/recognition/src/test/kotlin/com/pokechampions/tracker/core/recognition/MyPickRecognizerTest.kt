@@ -165,4 +165,33 @@ class MyPickRecognizerTest {
         )
         assertEquals(listOf(1, 2, 3), picks.map { it.order })
     }
+
+    @Test
+    fun `detects all 4 double battle picks and order digits 1 to 4`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val team6Ids = setOf(908, 381, 373, 485, 768, 730)
+        val team6 = loadChampionsPoolSpecies().filter { it.speciesId in team6Ids && it.formId == 0 }
+
+        val rgb = readPng(File("../../samples/team-preview/매칭완료_더블_준비완료_1.jpg"))
+        val bounds = LetterboxDetector.detectGameBounds(rgb)
+        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+
+        assertTrue("Expected READY layout on double sample", IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds))
+        val selectedSlots = MyPickRecognizer.detectSelectedSlots(rgb, bounds)
+        assertEquals(listOf(1, 3, 4, 5), selectedSlots)
+
+        val myBySlot = IconPartyRecognizer.identifyMyPartyByIcons(rgb, profile, bounds, team6, signatures)
+            .associate { it.slot to it.species.speciesId }
+        val orderBySlot = selectedSlots.mapNotNull { slot ->
+            MyPickRecognizer.detectOrderDigit(rgb, slot, bounds)?.let { slot to it }
+        }.toMap()
+        // 실제 더블 선출: 1.갑주무사(768, slot 4) -> 2.누리레느(730, slot 5) -> 3.라티오스(381, slot 1) -> 4.히드런(485, slot 3)
+        assertEquals(mapOf(1 to 3, 3 to 4, 4 to 1, 5 to 2), orderBySlot)
+
+        val picks = MyPickRecognizer.buildMyPicks(selectedSlots, myBySlot, orderBySlot)
+        assertEquals(listOf(768, 730, 381, 485), picks.map { it.speciesId })
+        assertEquals(listOf(1, 2, 3, 4), picks.map { it.order })
+    }
 }

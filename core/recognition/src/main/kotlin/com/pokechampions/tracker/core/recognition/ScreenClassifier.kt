@@ -20,7 +20,7 @@ object ScreenClassifier {
 
     private const val GRID_SAMPLES = 12
     private const val RESULT_BANNER_MIN = 0.80f
-    private const val RESULT_OPPOSITE_MAX = 0.05f
+    private const val RESULT_OPPOSITE_MAX = 0.15f
     private const val RESULT_CENTER_DIVIDER_MIN = 0.90f
     private const val VS_BANNER_MIN = 0.45f
     private const val VS_OPPOSITE_MAX = 0.12f
