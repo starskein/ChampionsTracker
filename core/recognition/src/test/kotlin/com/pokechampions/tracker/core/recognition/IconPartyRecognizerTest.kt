@@ -377,4 +377,33 @@ class IconPartyRecognizerTest {
             assertEquals("Expected 6/6 on $filename ($oppStr)", 6, correct)
         }
     }
+
+    @Test
+    fun `identifies all 6 opponents on real 16x9 team preview sample`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val nameByKey = pool.associate { (it.speciesId to it.formId) to it.nameKo }
+
+        // 실제 16:9 상대: 하마돈(450), 알로라 나인테일(38), 싸리용(978), 히드런(485), 라티오스(381), 갑주무사(768)
+        val expectedOppIds = listOf(450, 38, 978, 485, 381, 768)
+        val rgb = readPng(File("../../samples/team-preview/매칭완료_16x9_1.png"))
+        val bounds = LetterboxDetector.detectGameBounds(rgb)
+        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+        assertEquals(
+            "Expected TEAM_PREVIEW on 16:9 sample",
+            com.pokechampions.tracker.core.model.ScreenState.TEAM_PREVIEW,
+            ScreenClassifier.classify(rgb, RoiProfileType.AUTO).state,
+        )
+        assertEquals("Expected SELECT layout on 16:9 sample", false, IconPartyRecognizer.isReadyPreviewLayout(rgb, bounds))
+
+        val opps = IconPartyRecognizer.identifyOpponentParty(rgb, profile, bounds, pool, signatures)
+        val correct = opps.count { p -> expectedOppIds.getOrNull(p.slot) == p.speciesId }
+        val oppStr = opps.joinToString(", ") {
+            "${nameByKey[it.speciesId to it.formId]}(${(it.confidence * 100).toInt()}%)"
+        }
+        println("[매칭완료_16x9_1.png] OPP ($correct/6): $oppStr")
+        assertEquals("Expected 6/6 on 16:9 sample ($oppStr)", 6, correct)
+    }
 }

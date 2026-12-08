@@ -11,6 +11,7 @@ data class PixelRect(
 ) {
     val width: Int get() = (right - left).coerceAtLeast(0)
     val height: Int get() = (bottom - top).coerceAtLeast(0)
+    fun aspectRatio(): Float = if (height > 0) width.toFloat() / height.toFloat() else 20f / 9f
 }
 
 /** 0.0 ~ 1.0 정규화 좌표 ROI */
@@ -26,13 +27,34 @@ data class NormalizedRoi(
         right = bounds.left + (right * bounds.width).toInt(),
         bottom = bounds.top + (bottom * bounds.height).toInt(),
     )
+
+    /**
+     * 포켓몬 챔피언스 UI는 세로 높이 기준 스케일 + 영역별 앵커(SELECT=0.50, READY 좌=0.25 / 우=0.75)로 배치되므로
+     * 20:9 기준 정규화 X 좌표를 임의 화면 비율(16:9, 19.5:9, 20:9, 21:9 등)로 정확히 변환합니다.
+     */
+    fun scaleHorizontalFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f): NormalizedRoi {
+        if (aspectRatio <= 0f) return this
+        val scale = ((20f / 9f) / aspectRatio).coerceIn(0.70f, 1.35f)
+        return NormalizedRoi(
+            left = (anchorX + (left - anchorX) * scale).coerceIn(0f, 1f),
+            top = top,
+            right = (anchorX + (right - anchorX) * scale).coerceIn(0f, 1f),
+            bottom = bottom,
+        )
+    }
 }
 
 data class OpponentSlotRoi(
     val icon: NormalizedRoi,
     val type1: NormalizedRoi,
     val type2: NormalizedRoi,
-)
+) {
+    fun scaleHorizontalFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f): OpponentSlotRoi = OpponentSlotRoi(
+        icon = icon.scaleHorizontalFrom20x9(aspectRatio, anchorX),
+        type1 = type1.scaleHorizontalFrom20x9(aspectRatio, anchorX),
+        type2 = type2.scaleHorizontalFrom20x9(aspectRatio, anchorX),
+    )
+}
 
 data class RoiProfile(
     val type: RoiProfileType,
@@ -98,19 +120,33 @@ object RoiProfiles {
         oppResultBadge = NormalizedRoi(0.61f, 0.48f, 0.86f, 0.82f),
     )
 
-    val profile16x9 = profile20x9.copy(
-        type = RoiProfileType.RATIO_16_9,
-        teamPreviewLeftParty = NormalizedRoi(0.12f, 0.15f, 0.30f, 0.82f),
-        teamPreviewRightParty = NormalizedRoi(0.72f, 0.15f, 0.88f, 0.82f),
-        myPartyTextArea = NormalizedRoi(0.08f, 0.14f, 0.26f, 0.84f),
-    )
+    val profile16x9: RoiProfile = forAspectRatio(16f / 9f, RoiProfileType.RATIO_16_9)
+
+    fun forAspectRatio(aspectRatio: Float, type: RoiProfileType = RoiProfileType.AUTO): RoiProfile =
+        profile20x9.copy(
+            type = type,
+            teamPreviewLeftParty = profile20x9.teamPreviewLeftParty.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
+            teamPreviewRightParty = profile20x9.teamPreviewRightParty.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
+            myPartyTextArea = profile20x9.myPartyTextArea.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
+            myPartyIconSlots = profile20x9.myPartyIconSlots.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
+            readyMyPartySlotRois = profile20x9.readyMyPartySlotRois.map {
+                it.scaleHorizontalFrom20x9(aspectRatio, 0.25f)
+            },
+            opponentSlots = profile20x9.opponentSlots.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
+            opponentSlotRois = profile20x9.opponentSlotRois.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
+            readyOpponentSlotRois = profile20x9.readyOpponentSlotRois.map {
+                it.scaleHorizontalFrom20x9(aspectRatio, 0.75f)
+            },
+        )
 
     fun resolve(preferred: RoiProfileType, width: Int, height: Int): RoiProfile = when (preferred) {
         RoiProfileType.RATIO_16_9 -> profile16x9
-        RoiProfileType.RATIO_20_9, RoiProfileType.RATIO_19_5_9, RoiProfileType.RATIO_4_3 -> profile20x9
+        RoiProfileType.RATIO_19_5_9 -> forAspectRatio(19.5f / 9f, RoiProfileType.RATIO_19_5_9)
+        RoiProfileType.RATIO_20_9 -> profile20x9
+        RoiProfileType.RATIO_4_3 -> forAspectRatio(4f / 3f, RoiProfileType.RATIO_4_3)
         RoiProfileType.AUTO -> {
-            val ratio = if (height > 0) width.toFloat() / height.toFloat() else 2.22f
-            if (abs(ratio - 16f / 9f) < abs(ratio - 20f / 9f)) profile16x9 else profile20x9
+            val ratio = if (height > 0) width.toFloat() / height.toFloat() else 20f / 9f
+            if (abs(ratio - 20f / 9f) < 0.02f) profile20x9 else forAspectRatio(ratio, RoiProfileType.AUTO)
         }
     }
 }

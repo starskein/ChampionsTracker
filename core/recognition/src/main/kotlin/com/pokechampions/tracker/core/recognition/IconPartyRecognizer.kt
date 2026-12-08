@@ -54,7 +54,8 @@ object IconPartyRecognizer {
      * 팀 프리뷰가 '준비단계'(우측 카드가 0.872까지 확장)인지 '준비완료'(카드가 중앙쪽으로 이동)인지 판별합니다.
      */
     fun isReadyPreviewLayout(image: RgbImage, bounds: PixelRect): Boolean {
-        val ratios = ScreenClassifier.measureColorRatios(image, selectRightCardEdgeProbe.toPixelRect(bounds))
+        val probe = selectRightCardEdgeProbe.scaleHorizontalFrom20x9(bounds.aspectRatio()).toPixelRect(bounds)
+        val ratios = ScreenClassifier.measureColorRatios(image, probe)
         return ratios.redRatio < 0.12f
     }
 
