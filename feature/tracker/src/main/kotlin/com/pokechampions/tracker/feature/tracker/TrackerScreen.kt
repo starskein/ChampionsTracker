@@ -63,7 +63,7 @@ fun TrackerRoute(
         uiState = uiState,
         onStartOverlay = onStartOverlay,
         onStopOverlay = onStopOverlay,
-        onStartCapture = { onStartCapture(uiState.saveDebugSnapshots) },
+        onStartCapture = { onStartCapture(BuildConfig.DEBUG && uiState.saveDebugSnapshots) },
         onStopCapture = onStopCapture,
         onRecordManual = viewModel::recordManualResult,
         onOpenOnboarding = onOpenOnboarding,
@@ -119,12 +119,14 @@ fun TrackerScreen(
 
         CaptureControlCard(
             stats = uiState.captureStats,
-            saveSnapshots = uiState.saveDebugSnapshots,
+            saveSnapshots = BuildConfig.DEBUG && uiState.saveDebugSnapshots,
             onStart = onStartCapture,
             onStop = onStopCapture,
         )
 
-        DebugLogCard()
+        if (BuildConfig.DEBUG) {
+            DebugLogCard()
+        }
     }
 }
 

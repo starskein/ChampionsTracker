@@ -6,6 +6,10 @@ plugins {
 
 android {
     namespace = "com.pokechampions.tracker.feature.settings"
+
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {

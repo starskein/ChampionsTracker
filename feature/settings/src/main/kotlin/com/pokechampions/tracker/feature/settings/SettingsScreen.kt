@@ -160,31 +160,70 @@ fun SettingsScreen(
             onImportJson = onImportJson,
         )
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "디버그 스냅샷 보관",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "캡처된 프레임을 갤러리에 저장해 인식 정확도 개선에 활용합니다",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = preferences.saveDebugSnapshots,
-                    onCheckedChange = onToggleDebugSnapshots,
+        if (BuildConfig.DEBUG) {
+            DebugSnapshotsCard(
+                enabled = preferences.saveDebugSnapshots,
+                onToggle = onToggleDebugSnapshots,
+            )
+        }
+
+        DisclaimerCard()
+    }
+}
+
+@Composable
+private fun DebugSnapshotsCard(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "디버그 스냅샷 보관",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "캡처된 프레임을 갤러리에 저장해 인식 정확도 개선에 활용합니다",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onToggle,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DisclaimerCard() {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "앱 정보 및 면책 조항",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "본 앱은 인터넷 권한 없이 100% 기기 내부에서만 동작하는 비공식 팬 제작 전적 기록 도구입니다. " +
+                    "화면 캡처 데이터는 외부로 전송되거나 공유되지 않습니다.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "Nintendo, Creatures Inc., GAME FREAK Inc., The Pokémon Company와 공식적인 제휴·후원·승인 관계가 없습니다.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
