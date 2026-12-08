@@ -29,17 +29,40 @@ data class NormalizedRoi(
     )
 
     /**
-     * 포켓몬 챔피언스 UI는 세로 높이 기준 스케일 + 영역별 앵커(SELECT=0.50, READY 좌=0.25 / 우=0.75)로 배치되므로
-     * 20:9 기준 정규화 X 좌표를 임의 화면 비율(16:9, 19.5:9, 20:9, 21:9 등)로 정확히 변환합니다.
+     * 포켓몬 챔피언스 UI는 Unity CanvasScaler(Expand, 16:9 기준) 규칙을 따릅니다:
+     * - aspect >= 16:9 (스마트폰): 높이 기준 스케일 + 영역별 가로 앵커(SELECT=0.50, READY 좌=0.25/우=0.75)
+     * - aspect < 16:9 (태블릿·폴더블 4:3 등): 16:9 가로 고정(1.25x) + 세로 축소(aspect / (16/9))
      */
-    fun scaleHorizontalFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f): NormalizedRoi {
+    fun scaleFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f, anchorY: Float = 0.5f): NormalizedRoi {
         if (aspectRatio <= 0f) return this
-        val scale = ((20f / 9f) / aspectRatio).coerceIn(0.70f, 1.35f)
+        val ref16x9 = 16f / 9f
+        val scaleX = if (aspectRatio >= ref16x9) {
+            ((20f / 9f) / aspectRatio).coerceIn(0.70f, 1.35f)
+        } else {
+            (20f / 9f) / ref16x9
+        }
+        val scaleY = if (aspectRatio >= ref16x9) {
+            1f
+        } else {
+            (aspectRatio / ref16x9).coerceIn(0.55f, 1f)
+        }
         return NormalizedRoi(
-            left = (anchorX + (left - anchorX) * scale).coerceIn(0f, 1f),
-            top = top,
-            right = (anchorX + (right - anchorX) * scale).coerceIn(0f, 1f),
-            bottom = bottom,
+            left = (anchorX + (left - anchorX) * scaleX).coerceIn(0f, 1f),
+            top = (anchorY + (top - anchorY) * scaleY).coerceIn(0f, 1f),
+            right = (anchorX + (right - anchorX) * scaleX).coerceIn(0f, 1f),
+            bottom = (anchorY + (bottom - anchorY) * scaleY).coerceIn(0f, 1f),
+        )
+    }
+
+    fun scaleVerticalForNarrow(aspectRatio: Float, anchorY: Float = 1f): NormalizedRoi {
+        val ref16x9 = 16f / 9f
+        if (aspectRatio <= 0f || aspectRatio >= ref16x9) return this
+        val scaleY = (aspectRatio / ref16x9).coerceIn(0.55f, 1f)
+        return NormalizedRoi(
+            left = left,
+            top = (anchorY + (top - anchorY) * scaleY).coerceIn(0f, 1f),
+            right = right,
+            bottom = (anchorY + (bottom - anchorY) * scaleY).coerceIn(0f, 1f),
         )
     }
 }
@@ -49,11 +72,12 @@ data class OpponentSlotRoi(
     val type1: NormalizedRoi,
     val type2: NormalizedRoi,
 ) {
-    fun scaleHorizontalFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f): OpponentSlotRoi = OpponentSlotRoi(
-        icon = icon.scaleHorizontalFrom20x9(aspectRatio, anchorX),
-        type1 = type1.scaleHorizontalFrom20x9(aspectRatio, anchorX),
-        type2 = type2.scaleHorizontalFrom20x9(aspectRatio, anchorX),
-    )
+    fun scaleFrom20x9(aspectRatio: Float, anchorX: Float = 0.5f, anchorY: Float = 0.5f): OpponentSlotRoi =
+        OpponentSlotRoi(
+            icon = icon.scaleFrom20x9(aspectRatio, anchorX, anchorY),
+            type1 = type1.scaleFrom20x9(aspectRatio, anchorX, anchorY),
+            type2 = type2.scaleFrom20x9(aspectRatio, anchorX, anchorY),
+        )
 }
 
 data class RoiProfile(
@@ -125,18 +149,22 @@ object RoiProfiles {
     fun forAspectRatio(aspectRatio: Float, type: RoiProfileType = RoiProfileType.AUTO): RoiProfile =
         profile20x9.copy(
             type = type,
-            teamPreviewLeftParty = profile20x9.teamPreviewLeftParty.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
-            teamPreviewRightParty = profile20x9.teamPreviewRightParty.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
-            myPartyTextArea = profile20x9.myPartyTextArea.scaleHorizontalFrom20x9(aspectRatio, 0.5f),
-            myPartyIconSlots = profile20x9.myPartyIconSlots.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
+            teamPreviewLeftParty = profile20x9.teamPreviewLeftParty.scaleFrom20x9(aspectRatio, 0.5f),
+            teamPreviewRightParty = profile20x9.teamPreviewRightParty.scaleFrom20x9(aspectRatio, 0.5f),
+            myPartyTextArea = profile20x9.myPartyTextArea.scaleFrom20x9(aspectRatio, 0.5f),
+            myPartyIconSlots = profile20x9.myPartyIconSlots.map { it.scaleFrom20x9(aspectRatio, 0.5f) },
             readyMyPartySlotRois = profile20x9.readyMyPartySlotRois.map {
-                it.scaleHorizontalFrom20x9(aspectRatio, 0.25f)
+                it.scaleFrom20x9(aspectRatio, 0.25f)
             },
-            opponentSlots = profile20x9.opponentSlots.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
-            opponentSlotRois = profile20x9.opponentSlotRois.map { it.scaleHorizontalFrom20x9(aspectRatio, 0.5f) },
+            opponentSlots = profile20x9.opponentSlots.map { it.scaleFrom20x9(aspectRatio, 0.5f) },
+            opponentSlotRois = profile20x9.opponentSlotRois.map { it.scaleFrom20x9(aspectRatio, 0.5f) },
             readyOpponentSlotRois = profile20x9.readyOpponentSlotRois.map {
-                it.scaleHorizontalFrom20x9(aspectRatio, 0.75f)
+                it.scaleFrom20x9(aspectRatio, 0.75f)
             },
+            resultLeftBanner = profile20x9.resultLeftBanner.scaleVerticalForNarrow(aspectRatio, anchorY = 1f),
+            resultRightBanner = profile20x9.resultRightBanner.scaleVerticalForNarrow(aspectRatio, anchorY = 1f),
+            myResultBadge = profile20x9.myResultBadge.scaleVerticalForNarrow(aspectRatio, anchorY = 1f),
+            oppResultBadge = profile20x9.oppResultBadge.scaleVerticalForNarrow(aspectRatio, anchorY = 1f),
         )
 
     fun resolve(preferred: RoiProfileType, width: Int, height: Int): RoiProfile = when (preferred) {

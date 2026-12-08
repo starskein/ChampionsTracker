@@ -51,8 +51,25 @@ object ScreenClassifier {
         val tpRight = measureColorRatios(image, profile.teamPreviewRightParty.toPixelRect(bounds))
         val isLeftPartyBlue = tpLeft.blueRatio >= TP_LEFT_BLUE_MIN && tpLeft.redRatio <= TP_OPPOSITE_MAX
         val isRightPartyRed = tpRight.redRatio >= TP_RIGHT_RED_MIN && tpRight.blueRatio <= TP_OPPOSITE_MAX
-        val hasBottomPreviewButton = resLeft.blueRatio >= TP_BOTTOM_BUTTON_MIN ||
-            resRight.redRatio >= TP_BOTTOM_BUTTON_MIN
+        val aspect = bounds.aspectRatio()
+        val previewBottomLeft = if (aspect < 16f / 9f) {
+            measureColorRatios(
+                image,
+                RoiProfiles.profile20x9.resultLeftBanner.scaleFrom20x9(aspect, 0.5f, 0.5f).toPixelRect(bounds),
+            )
+        } else {
+            resLeft
+        }
+        val previewBottomRight = if (aspect < 16f / 9f) {
+            measureColorRatios(
+                image,
+                RoiProfiles.profile20x9.resultRightBanner.scaleFrom20x9(aspect, 0.5f, 0.5f).toPixelRect(bounds),
+            )
+        } else {
+            resRight
+        }
+        val hasBottomPreviewButton = previewBottomLeft.blueRatio >= TP_BOTTOM_BUTTON_MIN ||
+            previewBottomRight.redRatio >= TP_BOTTOM_BUTTON_MIN
         if (isLeftPartyBlue && isRightPartyRed && hasBottomPreviewButton) {
             return ClassificationResult(
                 ScreenState.TEAM_PREVIEW,

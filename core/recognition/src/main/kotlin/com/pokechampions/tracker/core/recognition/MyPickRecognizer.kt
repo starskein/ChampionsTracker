@@ -89,7 +89,7 @@ object MyPickRecognizer {
     fun detectSelectedSlots(image: RgbImage, bounds: PixelRect): List<Int> =
         (0 until SLOT_COUNT).filter { slot ->
             val rect = selectedProbeRoi(slot)
-                .scaleHorizontalFrom20x9(bounds.aspectRatio(), anchorX = 0.25f)
+                .scaleFrom20x9(bounds.aspectRatio(), anchorX = 0.25f)
                 .toPixelRect(bounds)
             measureBrightRatio(image, rect) >= SELECTED_BRIGHT_MIN
         }.take(MAX_PICKS)
@@ -100,7 +100,7 @@ object MyPickRecognizer {
             top = 0.208f + slot * 0.116f,
             right = 0.216f,
             bottom = 0.262f + slot * 0.116f,
-        ).scaleHorizontalFrom20x9(bounds.aspectRatio(), anchorX = 0.25f).toPixelRect(bounds)
+        ).scaleFrom20x9(bounds.aspectRatio(), anchorX = 0.25f).toPixelRect(bounds)
 
     /**
      * 준비완료 화면의 흰색-초록색 배경 위 이탤릭 외곽선 순번 숫자(1~4)를
