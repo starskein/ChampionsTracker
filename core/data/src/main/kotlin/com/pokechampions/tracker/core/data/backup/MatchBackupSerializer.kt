@@ -4,31 +4,63 @@ import com.pokechampions.tracker.core.model.BattleFormat
 import com.pokechampions.tracker.core.model.BattleResult
 import com.pokechampions.tracker.core.model.Match
 import com.pokechampions.tracker.core.model.OpponentPokemon
+import com.pokechampions.tracker.core.model.PickSide
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 /**
- * 외부 라이브러리 의존성 없는 순수 Kotlin CSV/JSON 전적 백업 직렬화기.
- * JVM 단위 테스트와 Android 런타임 모두에서 동일하게 동작합니다.
+ * 외부 라이브러리 의존성 없는 순수 Kotlin 전적 직렬화기.
+ * - JSON: 전체 전적 백업/복원용
+ * - CSV: 특정 파티 전적 내보내기용 (엑셀·스프레드시트 한글 호환 UTF-8 BOM 포함)
  */
 object MatchBackupSerializer {
 
-    private const val CSV_HEADER =
-        "sessionUuid,result,format,opponentName,startedAt,endedAt,confidence,manuallyEdited,memo,opponents"
+    private const val UTF8_BOM = "\uFEFF"
+    private const val TEAM_CSV_HEADER = "일시,포맷,결과,내 파티,내 선출,상대 파티,상대 닉네임,메모"
 
-    fun toCsv(matches: List<Match>): String = buildString {
-        appendLine(CSV_HEADER)
-        matches.forEach { m ->
-            val opponentsStr = m.opponents.joinToString(";") { "${it.slot}:${it.speciesId}:${it.formId}" }
-            append(csvEscape(m.sessionUuid)).append(',')
-            append(m.result.name).append(',')
-            append(m.format.name).append(',')
-            append(csvEscape(m.opponentName.orEmpty())).append(',')
-            append(m.startedAt).append(',')
-            append(m.endedAt ?: "").append(',')
-            append(m.recognitionConfidence).append(',')
-            append(m.manuallyEdited).append(',')
-            append(csvEscape(m.memo.orEmpty())).append(',')
-            appendLine(csvEscape(opponentsStr))
+    fun toTeamCsv(
+        matches: List<Match>,
+        teamName: String,
+        speciesNameOf: (speciesId: Int, formId: Int) -> String,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
+            this.timeZone = timeZone
+        }
+        return buildString {
+            append(UTF8_BOM)
+            appendLine(TEAM_CSV_HEADER)
+            matches.forEach { m ->
+                val formatLabel = when (m.format) {
+                    BattleFormat.SINGLE -> "싱글"
+                    BattleFormat.DOUBLE -> "더블"
+                }
+                val resultLabel = when (m.result) {
+                    BattleResult.WIN -> "승리"
+                    BattleResult.LOSE -> "패배"
+                    BattleResult.DRAW -> "무승부"
+                    BattleResult.UNKNOWN -> "미확정"
+                }
+                val myPicksStr = m.picks
+                    .filter { it.side == PickSide.MINE }
+                    .sortedBy { it.order }
+                    .joinToString(" → ") { speciesNameOf(it.speciesId, 0) }
+                val opponentsStr = m.opponents
+                    .sortedBy { it.slot }
+                    .joinToString(" / ") { speciesNameOf(it.speciesId, it.formId) }
+
+                append(dateFormat.format(Date(m.startedAt))).append(',')
+                append(formatLabel).append(',')
+                append(resultLabel).append(',')
+                append(csvEscape(teamName)).append(',')
+                append(csvEscape(myPicksStr)).append(',')
+                append(csvEscape(opponentsStr)).append(',')
+                append(csvEscape(m.opponentName.orEmpty())).append(',')
+                appendLine(csvEscape(m.memo.orEmpty()))
+            }
         }
     }
 

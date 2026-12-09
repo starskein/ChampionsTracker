@@ -41,16 +41,6 @@ fun SettingsRoute(
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val backupStatus by viewModel.backupStatus.collectAsStateWithLifecycle()
 
-    val exportCsvLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/csv"),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.exportCsv { content ->
-                context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
-            }
-        }
-    }
-
     val exportJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
@@ -79,8 +69,7 @@ fun SettingsRoute(
         onSelectRoiProfile = viewModel::setRoiProfile,
         onToggleDebugSnapshots = viewModel::setSaveDebugSnapshots,
         onToggleDebugLog = viewModel::setShowDebugLog,
-        onExportCsv = { exportCsvLauncher.launch("poke_champions_matches.csv") },
-        onExportJson = { exportJsonLauncher.launch("poke_champions_backup.json") },
+        onExportJson = { exportJsonLauncher.launch("champions_tracker_backup.json") },
         onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "text/plain")) },
         modifier = modifier,
     )
@@ -94,7 +83,6 @@ fun SettingsScreen(
     onSelectRoiProfile: (RoiProfileType) -> Unit,
     onToggleDebugSnapshots: (Boolean) -> Unit,
     onToggleDebugLog: (Boolean) -> Unit,
-    onExportCsv: () -> Unit,
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
     modifier: Modifier = Modifier,
@@ -164,7 +152,6 @@ fun SettingsScreen(
 
         BackupSectionCard(
             backupStatus = backupStatus,
-            onExportCsv = onExportCsv,
             onExportJson = onExportJson,
             onImportJson = onImportJson,
         )
@@ -290,32 +277,23 @@ private fun DisclaimerCard() {
 @Composable
 private fun BackupSectionCard(
     backupStatus: String?,
-    onExportCsv: () -> Unit,
     onExportJson: () -> Unit,
     onImportJson: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "전적 백업 · 내보내기",
+                text = "전적 백업 · 복원",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "모든 전적 데이터는 기기 내부에만 저장됩니다. CSV 또는 JSON으로 직접 백업·복원할 수 있습니다.",
+                text = "모든 전적 데이터는 기기 내부에만 저장됩니다. JSON으로 전체 백업·복원할 수 있으며, 파티별 CSV 내보내기는 통계 탭의 파티 상세 화면에서 지원합니다.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f)) {
-                    Text("CSV 내보내기")
-                }
-                OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
-                    Text("JSON 백업")
-                }
+            OutlinedButton(onClick = onExportJson, modifier = Modifier.fillMaxWidth()) {
+                Text("JSON 백업 내보내기")
             }
             OutlinedButton(onClick = onImportJson, modifier = Modifier.fillMaxWidth()) {
                 Text("JSON 백업 가져오기 (중복 자동 제외)")

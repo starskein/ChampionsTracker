@@ -2,6 +2,7 @@ package com.pokechampions.tracker.feature.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pokechampions.tracker.core.data.backup.MatchBackupSerializer
 import com.pokechampions.tracker.core.data.repository.MatchRepository
 import com.pokechampions.tracker.core.data.repository.SpeciesRepository
 import com.pokechampions.tracker.core.data.repository.TeamRepository
@@ -16,8 +17,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class TeamWinRateItem(
@@ -86,20 +90,50 @@ data class StatsUiState(
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
-    matchRepository: MatchRepository,
-    speciesRepository: SpeciesRepository,
-    teamRepository: TeamRepository,
-    preferencesRepository: UserPreferencesRepository,
+    private val matchRepository: MatchRepository,
+    private val speciesRepository: SpeciesRepository,
+    private val teamRepository: TeamRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     private val openedTeamId = MutableStateFlow<Long?>(null)
+    private val _exportStatus = MutableStateFlow<String?>(null)
+    val exportStatus: StateFlow<String?> = _exportStatus.asStateFlow()
 
     fun openTeamDetail(teamId: Long) {
+        _exportStatus.value = null
         openedTeamId.value = teamId
     }
 
     fun closeTeamDetail() {
+        _exportStatus.value = null
         openedTeamId.value = null
+    }
+
+    fun exportTeamCsv(teamId: Long, writeContent: (String) -> Unit) {
+        viewModelScope.launch {
+            runCatching {
+                val team = teamRepository.observeActiveTeams().first().firstOrNull { it.id == teamId }
+                    ?: error("파티 정보를 찾을 수 없습니다.")
+                val teamMatches = matchRepository.observeMatches().first().filter { it.myTeamId == teamId }
+                val speciesMap = speciesRepository.observeAllSpecies().first()
+                    .associateBy { it.speciesId to it.formId }
+                val language = preferencesRepository.userPreferences.first().gameLanguage
+                val csv = MatchBackupSerializer.toTeamCsv(
+                    matches = teamMatches,
+                    teamName = team.name,
+                    speciesNameOf = { speciesId, formId ->
+                        speciesMap[speciesId to formId]?.localizedName(language) ?: "#$speciesId"
+                    },
+                )
+                writeContent(csv)
+                teamMatches.size
+            }.onSuccess { count ->
+                _exportStatus.value = "CSV 내보내기 완료 (${count}건)"
+            }.onFailure {
+                _exportStatus.value = "CSV 내보내기 실패: ${it.localizedMessage}"
+            }
+        }
     }
 
     val uiState: StateFlow<StatsUiState> = combine(

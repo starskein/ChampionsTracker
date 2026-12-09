@@ -1,6 +1,8 @@
 package com.pokechampions.tracker.feature.stats
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,13 +52,31 @@ fun StatsRoute(
     modifier: Modifier = Modifier,
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportStatus by viewModel.exportStatus.collectAsStateWithLifecycle()
     val detail = uiState.selectedTeamDetail
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        val teamId = detail?.teamId
+        if (uri != null && teamId != null) {
+            viewModel.exportTeamCsv(teamId) { content ->
+                context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+            }
+        }
+    }
+
     if (detail != null) {
         BackHandler { viewModel.closeTeamDetail() }
         TeamStatsDetailScreen(
             detail = detail,
+            exportStatus = exportStatus,
             onBack = viewModel::closeTeamDetail,
+            onExportCsv = {
+                exportCsvLauncher.launch(buildTeamCsvFileName(detail.teamName))
+            },
             modifier = modifier,
         )
     } else {
@@ -63,6 +86,14 @@ fun StatsRoute(
             modifier = modifier,
         )
     }
+}
+
+private fun buildTeamCsvFileName(teamName: String): String {
+    val sanitized = teamName
+        .trim()
+        .replace(Regex("[\\\\/:*?\"<>|\\s]+"), "_")
+        .trim('_')
+    return if (sanitized.isEmpty()) "champions_team_matches.csv" else "champions_${sanitized}.csv"
 }
 
 @Composable
@@ -105,7 +136,9 @@ fun StatsOverviewScreen(
 @Composable
 private fun TeamStatsDetailScreen(
     detail: TeamDetailStats,
+    exportStatus: String?,
     onBack: () -> Unit,
+    onExportCsv: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -118,6 +151,7 @@ private fun TeamStatsDetailScreen(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             IconButton(onClick = onBack) {
                 Icon(
@@ -129,6 +163,23 @@ private fun TeamStatsDetailScreen(
                 text = detail.teamName,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(
+                onClick = onExportCsv,
+                enabled = detail.totalMatches > 0,
+            ) {
+                Text("CSV 내보내기")
+            }
+        }
+
+        if (exportStatus != null) {
+            Text(
+                text = exportStatus,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
 

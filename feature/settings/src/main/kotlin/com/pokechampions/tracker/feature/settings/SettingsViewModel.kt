@@ -50,20 +50,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setShowDebugLog(enabled) }
     }
 
-    fun exportCsv(writeContent: (String) -> Unit) {
-        viewModelScope.launch {
-            runCatching {
-                val matches = matchRepository.observeMatches().first()
-                writeContent(MatchBackupSerializer.toCsv(matches))
-                matches.size
-            }.onSuccess { count ->
-                _backupStatus.value = "CSV 내보내기 완료 (${count}건)"
-            }.onFailure {
-                _backupStatus.value = "CSV 내보내기 실패: ${it.localizedMessage}"
-            }
-        }
-    }
-
     fun exportJson(writeContent: (String) -> Unit) {
         viewModelScope.launch {
             runCatching {
