@@ -21,7 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PokeChampionsTracker"
+rootProject.name = "ChampionsTracker"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
