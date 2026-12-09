@@ -1,6 +1,6 @@
 # 🏆 Champions Tracker
 
-[![Android CI](https://github.com/starskein/PokeChampionsTracker/actions/workflows/android-ci.yml/badge.svg)](https://github.com/starskein/PokeChampionsTracker/actions/workflows/android-ci.yml)
+[![Android CI](https://github.com/starskein/ChampionsTracker/actions/workflows/android-ci.yml/badge.svg)](https://github.com/starskein/ChampionsTracker/actions/workflows/android-ci.yml)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-minSdk%2026%20%7C%20targetSdk%2035-3DDC84?logo=android&logoColor=white)
@@ -44,7 +44,7 @@
 ### 1. 멀티 모듈 구조 (16개 모듈 + Convention Plugins)
 
 ```text
-PokeChampionsTracker/
+ChampionsTracker/
 ├── app/                         # Application, MainActivity, Navigation, Release R8 설정
 ├── build-logic/convention/      # Android / Compose / Hilt / Detekt 공통 Gradle Convention Plugins
 ├── core/
