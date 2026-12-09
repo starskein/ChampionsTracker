@@ -71,6 +71,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     var editingMatch by remember { mutableStateOf<Match?>(null) }
+    var deletingMatch by remember { mutableStateOf<Match?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -109,7 +110,7 @@ fun HistoryScreen(
                         speciesNames = uiState.speciesNames,
                         onEdit = { editingMatch = match },
                         onToggleResult = { onToggleResult(match) },
-                        onDelete = { onDeleteMatch(match.id) },
+                        onDelete = { deletingMatch = match },
                     )
                 }
             }
@@ -123,6 +124,29 @@ fun HistoryScreen(
             onSave = { updated ->
                 onUpdateMatch(updated)
                 editingMatch = null
+            },
+        )
+    }
+
+    deletingMatch?.let { match ->
+        AlertDialog(
+            onDismissRequest = { deletingMatch = null },
+            title = { Text("전적 삭제") },
+            text = { Text("이 전적 기록을 삭제할까요? 삭제한 기록은 복구할 수 없습니다.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteMatch(match.id)
+                        deletingMatch = null
+                    },
+                ) {
+                    Text("삭제", color = StatusLoseRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingMatch = null }) {
+                    Text("취소")
+                }
             },
         )
     }
@@ -167,7 +191,7 @@ private fun MatchHistoryCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = match.result.name,
+                        text = match.result.labelKo(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = resultColor,
@@ -197,7 +221,7 @@ private fun MatchHistoryCard(
                 }
             }
             Text(
-                text = "${match.format.name} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
+                text = "${match.format.labelKo()} · ${dateFormat.format(Date(match.endedAt ?: match.startedAt))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -298,7 +322,7 @@ private fun MatchEditDialog(
                         FilterChip(
                             selected = selectedResult == res,
                             onClick = { selectedResult = res },
-                            label = { Text(res.name) },
+                            label = { Text(res.labelKo()) },
                         )
                     }
                 }
@@ -307,7 +331,7 @@ private fun MatchEditDialog(
                         FilterChip(
                             selected = selectedFormat == fmt,
                             onClick = { selectedFormat = fmt },
-                            label = { Text(fmt.name) },
+                            label = { Text(fmt.labelKo()) },
                         )
                     }
                 }
@@ -349,4 +373,16 @@ private fun MatchEditDialog(
             }
         },
     )
+}
+
+private fun BattleResult.labelKo(): String = when (this) {
+    BattleResult.WIN -> "승리"
+    BattleResult.LOSE -> "패배"
+    BattleResult.DRAW -> "무승부"
+    BattleResult.UNKNOWN -> "미확인"
+}
+
+private fun BattleFormat.labelKo(): String = when (this) {
+    BattleFormat.SINGLE -> "싱글"
+    BattleFormat.DOUBLE -> "더블"
 }

@@ -291,19 +291,24 @@ private fun CaptureControlCard(
                 StatusDot(isActive = stats.isRunning)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "화면 캡처 엔진 (적응형 FPS)",
+                    text = "자동 전적 인식",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
             Spacer(Modifier.height(4.dp))
+            val statusSubtitle = when {
+                BuildConfig.DEBUG -> "현재 상태: ${stats.screenState.labelKo} (${stats.screenState.targetFps} FPS)"
+                stats.isRunning -> "현재 상태: ${stats.screenState.labelKo}"
+                else -> "게임 화면에서 팀 미리보기·선출·승패를 자동으로 기록합니다."
+            }
             Text(
-                text = "현재 상태: ${stats.screenState.labelKo} (${stats.screenState.targetFps} FPS)",
+                text = statusSubtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (stats.isRunning || stats.analyzedFrames > 0) {
+            if (BuildConfig.DEBUG && (stats.isRunning || stats.analyzedFrames > 0)) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "분석 ${stats.analyzedFrames} · 저장 ${stats.savedFrames} · 검은 화면 ${stats.blackFrames}",
@@ -322,11 +327,11 @@ private fun CaptureControlCard(
             Spacer(Modifier.height(12.dp))
             if (stats.isRunning) {
                 OutlinedButton(onClick = onStop, modifier = Modifier.fillMaxWidth()) {
-                    Text("화면 캡처 중지")
+                    Text("자동 인식 중지")
                 }
             } else {
                 Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
-                    Text("화면 캡처 시작")
+                    Text("자동 인식 시작")
                 }
             }
 
