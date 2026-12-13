@@ -20,17 +20,21 @@ data class SlotIconMatch(
 object IconPartyRecognizer {
 
     private const val HIST_BINS = 15
-    private const val HUE_BINS = 12
+    internal const val HUE_BINS = 12
     internal const val HIST_WEIGHT = 0.72f
     internal const val DHASH_WEIGHT = 0.28f
     private const val SOFT_GRAY_WEIGHT = 0.80f
-    private const val MISSING_HUE_SIG_MIN = 120
-    private const val MISSING_HUE_OBS_MAX = 15
-    private const val DOMINANT_HUE_SIG_MIN = 350
-    private const val DOMINANT_HUE_OBS_MAX = 100
-    private const val OBS_ACHROMATIC_DOMINANT_MIN = 400
-    private const val SIG_ACHROMATIC_ABSENT_MAX = 100
-    private const val MISSING_HUE_PENALTY = 0.14f
+    internal const val MISSING_HUE_SIG_MIN = 120
+    internal const val MISSING_HUE_OBS_MAX = 15
+    internal const val DOMINANT_HUE_SIG_MIN = 350
+    internal const val DOMINANT_HUE_OBS_MAX = 100
+    internal const val OBS_ACHROMATIC_DOMINANT_MIN = 400
+    internal const val SIG_ACHROMATIC_ABSENT_MAX = 100
+    internal const val MISSING_HUE_PENALTY = 0.14f
+    internal const val OBS_DISTINCT_HUE_MIN = 55
+    internal const val SIG_ACHROMATIC_CANDIDATE_MIN = 750
+    internal const val SIG_HUE_ABSENT_MAX = 10
+    internal const val ABSENT_OBS_HUE_PENALTY = 0.16f
     internal const val WIDE_OBS_ASPECT_MIN = 185
     internal const val COMPACT_SIG_ASPECT_MAX = 130
     internal const val WIDE_ASPECT_PENALTY = 0.35f
@@ -38,7 +42,8 @@ object IconPartyRecognizer {
     private const val CASTFORM_SPECIES_ID = 351
     private const val CRIMSON_BLEED_MAX_DELTA = 0.28f
     private const val CRIMSON_BLEED_MAX_SAT = 0.58f
-    private val CRIMSON_BLEED_BINS = setOf(0, 11)
+    internal val CRIMSON_BLEED_BINS = setOf(0, 11)
+    internal val BLUE_CARD_BLEED_BINS = setOf(7, 8)
     private const val MIN_SLOT_CONFIDENCE = 0.20f
     private const val EXACT_TYPE_BONUS = 0.65f
     private const val PARTIAL_TYPE_BONUS = 0.15f
@@ -332,25 +337,54 @@ object IconPartyRecognizer {
         }
         val softGray = min(obs[12] - m12, sig[13] - m13) + min(obs[13] - m13, sig[12] - m12)
         sum += softGray * SOFT_GRAY_WEIGHT
-        var penalty = 0f
-        for (i in 0 until HUE_BINS) {
-            val neighborSum = obs[i] + obs[(i + HUE_BINS - 1) % HUE_BINS] + obs[(i + 1) % HUE_BINS]
-            val isMissing = sig[i] >= MISSING_HUE_SIG_MIN && neighborSum < MISSING_HUE_OBS_MAX
-            val isDominantMismatch = !isLeftBlueCard &&
-                sig[i] >= DOMINANT_HUE_SIG_MIN &&
-                neighborSum < DOMINANT_HUE_OBS_MAX
-            if (isMissing || isDominantMismatch) {
-                penalty += MISSING_HUE_PENALTY
-            }
-        }
-        if (!isLeftBlueCard &&
-            obs[12] + obs[13] >= OBS_ACHROMATIC_DOMINANT_MIN &&
-            sig[12] + sig[13] < SIG_ACHROMATIC_ABSENT_MAX
-        ) {
-            penalty += MISSING_HUE_PENALTY
-        }
+        val penalty = computeHueMismatchPenalty(obs, sig, isLeftBlueCard)
         return ((sum / 1000f).coerceIn(0f, 1f) - penalty).coerceAtLeast(0f)
     }
+}
+
+private fun computeHueMismatchPenalty(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
+    var penalty = 0f
+    val hueBins = IconPartyRecognizer.HUE_BINS
+    for (i in 0 until hueBins) {
+        val prev = (i + hueBins - 1) % hueBins
+        val next = (i + 1) % hueBins
+        val obsNeighborSum = obs[i] + obs[prev] + obs[next]
+        val isMissing = sig[i] >= IconPartyRecognizer.MISSING_HUE_SIG_MIN &&
+            obsNeighborSum < IconPartyRecognizer.MISSING_HUE_OBS_MAX
+        val isDominantMismatch = !isLeftBlueCard &&
+            sig[i] >= IconPartyRecognizer.DOMINANT_HUE_SIG_MIN &&
+            obsNeighborSum < IconPartyRecognizer.DOMINANT_HUE_OBS_MAX
+        if (isMissing || isDominantMismatch) {
+            penalty += IconPartyRecognizer.MISSING_HUE_PENALTY
+        }
+    }
+    if (!isLeftBlueCard &&
+        obs[12] + obs[13] >= IconPartyRecognizer.OBS_ACHROMATIC_DOMINANT_MIN &&
+        sig[12] + sig[13] < IconPartyRecognizer.SIG_ACHROMATIC_ABSENT_MAX
+    ) {
+        penalty += IconPartyRecognizer.MISSING_HUE_PENALTY
+    }
+    return penalty + computeAbsentObservedHuePenalty(obs, sig, isLeftBlueCard)
+}
+
+private fun computeAbsentObservedHuePenalty(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
+    if (sig[12] + sig[13] + sig[14] < IconPartyRecognizer.SIG_ACHROMATIC_CANDIDATE_MIN) return 0f
+    val hueBins = IconPartyRecognizer.HUE_BINS
+    val bleedBins = if (isLeftBlueCard) {
+        IconPartyRecognizer.BLUE_CARD_BLEED_BINS
+    } else {
+        IconPartyRecognizer.CRIMSON_BLEED_BINS
+    }
+    var penalty = 0f
+    for (i in 0 until hueBins) {
+        if (i in bleedBins || obs[i] < IconPartyRecognizer.OBS_DISTINCT_HUE_MIN) continue
+        val prev = (i + hueBins - 1) % hueBins
+        val next = (i + 1) % hueBins
+        if (sig[i] + sig[prev] + sig[next] < IconPartyRecognizer.SIG_HUE_ABSENT_MAX) {
+            penalty += IconPartyRecognizer.ABSENT_OBS_HUE_PENALTY
+        }
+    }
+    return penalty
 }
 
 private fun scoreSignature(

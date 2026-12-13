@@ -443,4 +443,31 @@ class IconPartyRecognizerTest {
         assertEquals("Expected Shiny Delphox(655) at slot 4 ($oppStr)", 655, opps[4].speciesId)
         assertTrue("Expected >= 5/6 on full-shiny sample ($oppStr)", correct >= 5)
     }
+
+    @Test
+    fun `sylveon cyan ribbon hue penalizes alcremie on red opponent card`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val sylveonSig = signatures[700 to 0]!!
+        val alcremieSig = signatures[869 to 0]!!
+
+        // 붉은 상대 카드에서 연분홍 일부가 무채색으로 흡수되고 하늘색 리본/눈(bin 6)이 관측된 님피아 히스토그램
+        val sylveonObs = intArrayOf(0, 0, 0, 0, 0, 0, 60, 20, 0, 0, 0, 140, 0, 300, 480)
+        val sylveonScore = IconPartyRecognizer.histogramIntersection(sylveonObs, sylveonSig.hist15, isLeftBlueCard = false)
+        val alcremieScore = IconPartyRecognizer.histogramIntersection(sylveonObs, alcremieSig.hist15, isLeftBlueCard = false)
+        assertTrue(
+            "Expected Sylveon ($sylveonScore) > Alcremie ($alcremieScore) when cyan/blue hue is observed",
+            sylveonScore > alcremieScore,
+        )
+
+        // 반대로 하늘색이 전혀 없는 마휘핑 관측에서는 마휘핑이 우세해야 함
+        val alcremieObs = intArrayOf(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 360, 555)
+        val sylveonOnAlcremie = IconPartyRecognizer.histogramIntersection(alcremieObs, sylveonSig.hist15, isLeftBlueCard = false)
+        val alcremieOnAlcremie = IconPartyRecognizer.histogramIntersection(alcremieObs, alcremieSig.hist15, isLeftBlueCard = false)
+        assertTrue(
+            "Expected Alcremie ($alcremieOnAlcremie) > Sylveon ($sylveonOnAlcremie) when no blue hue is observed",
+            alcremieOnAlcremie > sylveonOnAlcremie,
+        )
+    }
 }
