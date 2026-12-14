@@ -557,4 +557,25 @@ class IconPartyRecognizerTest {
             gogoatOnGogoat > rillaboomOnGogoat,
         )
     }
+
+    @Test
+    fun `shiny meganium outscores shiny rillaboom when golden yellow falls in bin 1`() {
+        val shinySigFile = File("src/main/assets/recognition/species_icon_signatures_shiny.csv")
+        val shinySignatures = IconSignatureParser.parse(shinySigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val shinyMeganium = shinySignatures[154 to 0]!!
+        val shinyRillaboom = shinySignatures[812 to 0]!!
+
+        // 실제 이로치 메가니움 관측 히스토그램 (준비단계 / 준비완료)
+        val selectObs = intArrayOf(230, 547, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 95, 23)
+        val readyObs = intArrayOf(125, 550, 37, 0, 0, 0, 0, 0, 0, 0, 0, 6, 181, 75, 25)
+        listOf("select" to selectObs, "ready" to readyObs).forEach { (label, obs) ->
+            val megScore = IconPartyRecognizer.histogramIntersection(obs, shinyMeganium.hist15, isLeftBlueCard = false)
+            val rilScore = IconPartyRecognizer.histogramIntersection(obs, shinyRillaboom.hist15, isLeftBlueCard = false)
+            assertTrue(
+                "Expected Shiny Meganium ($megScore) > Shiny Rillaboom ($rilScore) on $label",
+                megScore > rilScore,
+            )
+        }
+    }
 }
