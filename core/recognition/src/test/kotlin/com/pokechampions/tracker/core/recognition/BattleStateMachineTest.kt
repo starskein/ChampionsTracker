@@ -191,4 +191,28 @@ class BattleStateMachineTest {
         // 전환/화이트 플래시 단일 프레임에서 완전히 다른 6마리가 더 높은 점수로 들어와도 덮어쓰지 않아야 함
         assertEquals(false, sm.recordOpponentParty(rogueWhiteFlashParty))
     }
+
+    @Test
+    fun `slot majority voting prevents single laser-glitched frame from flipping one slot`() {
+        val sm = BattleStateMachine()
+        val cleanParty = listOf(381, 38, 903, 485, 768, 149).mapIndexed { idx, id ->
+            OpponentPokemon(slot = idx, speciesId = id, formId = 0, confidence = 0.78f)
+        }
+        val laserGlitchedParty = listOf(381, 38, 849, 485, 768, 149).mapIndexed { idx, id ->
+            OpponentPokemon(slot = idx, speciesId = id, formId = 0, confidence = 0.85f)
+        }
+
+        // 정상 프레임 3회 (슬롯 2 = 포푸니크 903)
+        repeat(3) { sm.recordOpponentParty(cleanParty) }
+        // 레이저 스침 1회 (슬롯 2 = 스트린더 849, 평균 신뢰도는 더 높음)
+        sm.recordOpponentParty(laserGlitchedParty)
+
+        // 매치 커밋 시 다수결(3표 vs 1표)로 포푸니크(903)가 유지되어야 함
+        val win = ResultPrediction(BattleResult.WIN, 0.99f)
+        sm.onFrame(ScreenState.RESULT, 1_000L, win)
+        sm.onFrame(ScreenState.RESULT, 1_500L, win)
+        val done = sm.onFrame(ScreenState.RESULT, 2_000L, win)
+        assertNotNull(done.completedMatch)
+        assertEquals(903, done.completedMatch?.opponents?.get(2)?.speciesId)
+    }
 }

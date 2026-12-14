@@ -66,9 +66,14 @@ class BattleStateMachine(
     private val resultVotes = mutableListOf<ResultPrediction>()
     private val pendingResultVotes = mutableListOf<ResultPrediction>()
     private val detectedOpponents = LinkedHashMap<Int, OpponentPokemon>()
+    private val slotVotes = Array(FULL_PARTY_SIZE) { mutableMapOf<Pair<Int, Int>, SlotVote>() }
     private var opponentPartyConfirmations = 0
     private var pendingOutlierSpecies: Set<Int> = emptySet()
     private var detectedMyPicks: List<MatchPick> = emptyList()
+
+    private data class SlotVote(val count: Int, val confidenceSum: Float) {
+        val avgConfidence: Float get() = confidenceSum / count
+    }
 
     fun recordDetectedOpponent(slot: Int, opponent: OpponentPokemon) {
         val existing = detectedOpponents[slot]
@@ -78,28 +83,16 @@ class BattleStateMachine(
     }
 
     /**
-     * 프레임 단위 전체 상대 파티(최대 6마리, 중복 제거 완료)를 원자적으로 갱신합니다.
-     * - 서로 다른 프레임의 슬롯이 섞여 동일 포켓몬이 중복 기록되는 현상을 방지합니다.
-     * - 2프레임 이상 확인된 6마리 파티는 화면 전환·화이트 플래시 등 단일 이상 프레임에 의해 덮어씌워지지 않도록 보호합니다.
+     * 프레임 단위 전체 상대 파티(최대 6마리)를 슬롯별 다수결 투표로 집계합니다.
+     * - 레이저·애니메이션이 특정 슬롯을 1~2프레임 스쳐도 나머지 다수 프레임의 정상 인식이 유지됩니다.
+     * - 2프레임 이상 확인된 6마리 파티는 화면 전환·화이트 플래시 등 단일 이상 프레임에 의해 오염되지 않습니다.
      */
     fun recordOpponentParty(opponents: List<OpponentPokemon>): Boolean {
         if (opponents.isEmpty()) return false
         val currentSize = detectedOpponents.size
-        val currentAvg = if (currentSize == 0) {
-            0f
-        } else {
-            detectedOpponents.values.map { it.confidence }.average().toFloat()
-        }
-        val nextAvg = opponents.map { it.confidence }.average().toFloat()
         val nextSpecies = opponents.map { it.speciesId }.toSet()
         val currentSpecies = detectedOpponents.values.map { it.speciesId }.toSet()
         val overlap = currentSpecies.intersect(nextSpecies).size
-
-        if (currentSpecies.isNotEmpty() && overlap >= SAME_PARTY_OVERLAP_MIN) {
-            opponentPartyConfirmations++
-            pendingOutlierSpecies = emptySet()
-            return replaceOpponentsIfBetter(opponents, currentSize, currentAvg, nextAvg)
-        }
 
         if (isProtectedConfirmedParty(currentSize, overlap)) {
             val outlierRepeated = pendingOutlierSpecies.intersect(nextSpecies).size >= SAME_PARTY_OVERLAP_MIN
@@ -107,14 +100,18 @@ class BattleStateMachine(
                 pendingOutlierSpecies = nextSpecies
                 return false
             }
+            clearOpponentTracking()
         }
 
-        val replaced = replaceOpponentsIfBetter(opponents, currentSize, currentAvg, nextAvg)
-        if (replaced) {
-            opponentPartyConfirmations = 1
+        if (currentSpecies.isNotEmpty() && overlap >= SAME_PARTY_OVERLAP_MIN) {
+            opponentPartyConfirmations++
             pendingOutlierSpecies = emptySet()
+        } else if (currentSize == 0) {
+            opponentPartyConfirmations = 1
         }
-        return replaced
+
+        accumulateSlotVotes(opponents)
+        return rebuildOpponentsFromVotes()
     }
 
     private fun isProtectedConfirmedParty(currentSize: Int, overlap: Int): Boolean =
@@ -122,17 +119,61 @@ class BattleStateMachine(
             opponentPartyConfirmations >= CONFIRMED_PARTY_FRAMES &&
             overlap < DISJOINT_PARTY_OVERLAP_MAX
 
-    private fun replaceOpponentsIfBetter(
-        opponents: List<OpponentPokemon>,
-        currentSize: Int,
-        currentAvg: Float,
-        nextAvg: Float,
-    ): Boolean {
-        val isBetter = opponents.size > currentSize || (opponents.size == currentSize && nextAvg > currentAvg)
-        if (!isBetter) return false
+    private fun accumulateSlotVotes(opponents: List<OpponentPokemon>) {
+        opponents.forEach { opp ->
+            if (opp.slot in slotVotes.indices) {
+                val key = opp.speciesId to opp.formId
+                val prev = slotVotes[opp.slot][key]
+                slotVotes[opp.slot][key] = if (prev == null) {
+                    SlotVote(1, opp.confidence)
+                } else {
+                    SlotVote(prev.count + 1, prev.confidenceSum + opp.confidence)
+                }
+            }
+        }
+    }
+
+    private fun rebuildOpponentsFromVotes(): Boolean {
+        val rankedPerSlot = slotVotes.mapIndexedNotNull { slot, votes ->
+            if (votes.isEmpty()) return@mapIndexedNotNull null
+            val sorted = votes.entries.sortedWith(
+                compareByDescending<Map.Entry<Pair<Int, Int>, SlotVote>> { it.value.count }
+                    .thenByDescending { it.value.avgConfidence },
+            )
+            slot to sorted
+        }.sortedWith(
+            compareByDescending<Pair<Int, List<Map.Entry<Pair<Int, Int>, SlotVote>>>> { it.second.first().value.count }
+                .thenByDescending { it.second.first().value.avgConfidence },
+        )
+
+        val usedSpeciesIds = mutableSetOf<Int>()
+        val rebuilt = LinkedHashMap<Int, OpponentPokemon>()
+        for ((slot, entries) in rankedPerSlot) {
+            val pick = entries.firstOrNull { it.key.first !in usedSpeciesIds } ?: entries.first()
+            usedSpeciesIds.add(pick.key.first)
+            rebuilt[slot] = OpponentPokemon(
+                slot = slot,
+                speciesId = pick.key.first,
+                formId = pick.key.second,
+                confidence = pick.value.avgConfidence,
+            )
+        }
+
+        val changed = rebuilt.size != detectedOpponents.size ||
+            rebuilt.any { (slot, opp) ->
+                val prev = detectedOpponents[slot]
+                prev == null || prev.speciesId != opp.speciesId || prev.formId != opp.formId
+            }
         detectedOpponents.clear()
-        opponents.forEach { detectedOpponents[it.slot] = it }
-        return true
+        rebuilt.entries.sortedBy { it.key }.forEach { (slot, opp) -> detectedOpponents[slot] = opp }
+        return changed
+    }
+
+    private fun clearOpponentTracking() {
+        detectedOpponents.clear()
+        slotVotes.forEach { it.clear() }
+        opponentPartyConfirmations = 0
+        pendingOutlierSpecies = emptySet()
     }
 
     fun recordMyPicks(picks: List<MatchPick>) {
@@ -273,9 +314,7 @@ class BattleStateMachine(
         nonResultStreak = 0
         resetPending()
         resultVotes.clear()
-        detectedOpponents.clear()
-        opponentPartyConfirmations = 0
-        pendingOutlierSpecies = emptySet()
+        clearOpponentTracking()
         detectedMyPicks = emptyList()
         matchStartedAt = 0L
         lastBattleFrameAt = 0L
@@ -297,9 +336,7 @@ class BattleStateMachine(
             currentSessionUuid = UUID.randomUUID().toString()
             matchStartedAt = timestampMs
             if (next == ScreenState.TEAM_PREVIEW) {
-                detectedOpponents.clear()
-                opponentPartyConfirmations = 0
-                pendingOutlierSpecies = emptySet()
+                clearOpponentTracking()
                 detectedMyPicks = emptyList()
             }
             resultVotes.clear()
@@ -334,9 +371,7 @@ class BattleStateMachine(
         )
         lastCommittedAt = timestampMs
         resultVotes.clear()
-        detectedOpponents.clear()
-        opponentPartyConfirmations = 0
-        pendingOutlierSpecies = emptySet()
+        clearOpponentTracking()
         detectedMyPicks = emptyList()
         matchStartedAt = 0L
         return event
