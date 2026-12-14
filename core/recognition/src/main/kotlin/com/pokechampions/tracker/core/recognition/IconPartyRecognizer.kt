@@ -46,6 +46,8 @@ object IconPartyRecognizer {
     internal val CRIMSON_BLEED_BINS = setOf(0, 11)
     internal val BLUE_CARD_BLEED_BINS = setOf(7, 8)
     private const val MIN_SLOT_CONFIDENCE = 0.20f
+    private const val MIN_OPP_CARD_BG_RATIO = 0.12f
+    private const val MIN_VALID_OPP_CARD_SLOTS = 4
     internal const val LOW_HIST_THRESHOLD = 0.08f
     internal const val EXACT_TYPE_BONUS = 0.65f
     internal const val PARTIAL_TYPE_BONUS = 0.15f
@@ -79,6 +81,12 @@ object IconPartyRecognizer {
         } else {
             profile.opponentSlotRois
         }
+        val validCardSlots = slots.count { slotRoi ->
+            measureSlotBackgroundRatio(image, slotRoi.icon.toPixelRect(bounds), isLeftBlueCard = false) >=
+                MIN_OPP_CARD_BG_RATIO
+        }
+        if (validCardSlots < MIN_VALID_OPP_CARD_SLOTS) return emptyList()
+
         val slotTopMatches = slots.mapIndexed { slot, slotRoi ->
             val t1 = TypeBadgeClassifier.classify(image, slotRoi.type1.toPixelRect(bounds), isLeftCard = false)
             val t2 = TypeBadgeClassifier.classify(image, slotRoi.type2.toPixelRect(bounds), isLeftCard = false)
@@ -293,7 +301,7 @@ object IconPartyRecognizer {
             val isWhiteBorder = r > 246 && g > 246 && b > 246
             isBlueCard || isGreenSelected || isWhiteBorder
         } else {
-            r in 35..185 && g <= 52 && b in 8..110 && r >= g + 30 && r >= b + 15
+            isOpponentCardBackground(r, g, b)
         }
 
     private fun classifyColorBin(r: Int, g: Int, b: Int, isLeftBlueCard: Boolean): Int {
@@ -426,6 +434,35 @@ private fun computeTypeBonus(
         spSet.intersect(expectedSet).isNotEmpty() -> IconPartyRecognizer.PARTIAL_TYPE_BONUS
         else -> IconPartyRecognizer.MISMATCH_TYPE_PENALTY
     }
+}
+
+private fun isOpponentCardBackground(r: Int, g: Int, b: Int): Boolean =
+    r in 35..185 && g <= 52 && b in 8..110 && r >= g + 30 && r >= b + 15
+
+private fun measureSlotBackgroundRatio(
+    image: RgbImage,
+    rect: PixelRect,
+    isLeftBlueCard: Boolean,
+): Float {
+    if (rect.width <= 2 || rect.height <= 2 || isLeftBlueCard) return 1f
+    val stepX = (rect.width / 16).coerceAtLeast(1)
+    val stepY = (rect.height / 16).coerceAtLeast(1)
+    var bgCount = 0
+    var total = 0
+    var y = rect.top
+    while (y < rect.bottom) {
+        var x = rect.left
+        while (x < rect.right) {
+            val rgb = image.getRgb(x, y)
+            if (isOpponentCardBackground(rgbRed(rgb), rgbGreen(rgb), rgbBlue(rgb))) {
+                bgCount++
+            }
+            total++
+            x += stepX
+        }
+        y += stepY
+    }
+    return if (total == 0) 0f else bgCount.toFloat() / total
 }
 
 private fun computeAspectAdjustment(

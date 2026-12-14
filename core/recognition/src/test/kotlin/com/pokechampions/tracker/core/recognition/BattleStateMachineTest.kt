@@ -173,4 +173,22 @@ class BattleStateMachineTest {
         assertEquals(1f, PerceptualHash.similarity(h1, h1))
         assertTrue(PerceptualHash.similarity(h1, h2) < 0.2f)
     }
+
+    @Test
+    fun `single rogue high-confidence transition frame does not overwrite confirmed opponent party`() {
+        val sm = BattleStateMachine()
+        val realParty = listOf(700, 500, 812, 983, 381, 94).mapIndexed { idx, id ->
+            OpponentPokemon(slot = idx, speciesId = id, formId = 0, confidence = 0.80f)
+        }
+        val rogueWhiteFlashParty = listOf(925, 745, 676, 351, 335, 934).mapIndexed { idx, id ->
+            OpponentPokemon(slot = idx, speciesId = id, formId = 0, confidence = 0.94f)
+        }
+
+        // 정상 파티가 2프레임 이상 관측되어 확정됨
+        assertTrue(sm.recordOpponentParty(realParty))
+        sm.recordOpponentParty(realParty.map { it.copy(confidence = 0.81f) })
+
+        // 전환/화이트 플래시 단일 프레임에서 완전히 다른 6마리가 더 높은 점수로 들어와도 덮어쓰지 않아야 함
+        assertEquals(false, sm.recordOpponentParty(rogueWhiteFlashParty))
+    }
 }

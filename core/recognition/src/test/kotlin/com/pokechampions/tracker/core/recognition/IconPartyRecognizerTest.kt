@@ -452,14 +452,31 @@ class IconPartyRecognizerTest {
         val sylveonSig = signatures[700 to 0]!!
         val alcremieSig = signatures[869 to 0]!!
 
-        // 붉은 상대 카드에서 연분홍 일부가 무채색으로 흡수되고 하늘색 리본/눈(bin 6)이 관측된 님피아 히스토그램
-        val sylveonObs = intArrayOf(0, 0, 0, 0, 0, 0, 60, 20, 0, 0, 0, 140, 0, 300, 480)
-        val sylveonScore = IconPartyRecognizer.histogramIntersection(sylveonObs, sylveonSig.hist15, isLeftBlueCard = false)
-        val alcremieScore = IconPartyRecognizer.histogramIntersection(sylveonObs, alcremieSig.hist15, isLeftBlueCard = false)
-        assertTrue(
-            "Expected Sylveon ($sylveonScore) > Alcremie ($alcremieScore) when cyan/blue hue is observed",
-            sylveonScore > alcremieScore,
-        )
+        // 붉은 상대 카드에서 실제 3D 인게임 님피아 관측 히스토그램 (준비단계 / 준비완료)
+        val sylveonSelectObs = intArrayOf(0, 0, 0, 0, 0, 0, 16, 27, 10, 0, 81, 21, 0, 367, 475)
+        val sylveonReadyObs = intArrayOf(0, 0, 0, 0, 0, 0, 2, 35, 5, 16, 56, 24, 2, 389, 467)
+        val shinySigFile = File("src/main/assets/recognition/species_icon_signatures_shiny.csv")
+        val shinySignatures = IconSignatureParser.parse(shinySigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val shinyClefableSig = shinySignatures[36 to 0]!!
+
+        listOf("select" to sylveonSelectObs, "ready" to sylveonReadyObs).forEach { (label, obs) ->
+            val sylveonScore = IconPartyRecognizer.histogramIntersection(obs, sylveonSig.hist15, isLeftBlueCard = false)
+            val alcremieScore = IconPartyRecognizer.histogramIntersection(obs, alcremieSig.hist15, isLeftBlueCard = false)
+            val shinyClefableScore = IconPartyRecognizer.histogramIntersection(
+                obs,
+                shinyClefableSig.hist15,
+                isLeftBlueCard = false,
+            )
+            assertTrue(
+                "Expected Sylveon ($sylveonScore) > Alcremie ($alcremieScore) on $label",
+                sylveonScore > alcremieScore,
+            )
+            assertTrue(
+                "Expected Sylveon ($sylveonScore) > Shiny Clefable ($shinyClefableScore) on $label",
+                sylveonScore > shinyClefableScore,
+            )
+        }
 
         // 반대로 하늘색이 전혀 없는 마휘핑 관측에서는 마휘핑이 우세해야 함
         val alcremieObs = intArrayOf(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 360, 555)
@@ -577,5 +594,22 @@ class IconPartyRecognizerTest {
                 megScore > rilScore,
             )
         }
+    }
+
+    @Test
+    fun `white-washed transition frame without red opponent cards is rejected`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val pool = loadChampionsPoolSpecies()
+        val whiteWash = object : RgbImage {
+            override val width = 1024
+            override val height = 460
+            override fun getRgb(x: Int, y: Int): Int = 0xE6E6E6
+        }
+        val bounds = PixelRect(0, 0, 1024, 460)
+        val profile = RoiProfiles.resolve(RoiProfileType.AUTO, bounds.width, bounds.height)
+        val opps = IconPartyRecognizer.identifyOpponentParty(whiteWash, profile, bounds, pool, signatures)
+        assertEquals("White-washed transition frame must not produce fake NORMAL/ROCK party", 0, opps.size)
     }
 }

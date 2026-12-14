@@ -66,6 +66,8 @@ class BattleStateMachine(
     private val resultVotes = mutableListOf<ResultPrediction>()
     private val pendingResultVotes = mutableListOf<ResultPrediction>()
     private val detectedOpponents = LinkedHashMap<Int, OpponentPokemon>()
+    private var opponentPartyConfirmations = 0
+    private var pendingOutlierSpecies: Set<Int> = emptySet()
     private var detectedMyPicks: List<MatchPick> = emptyList()
 
     fun recordDetectedOpponent(slot: Int, opponent: OpponentPokemon) {
@@ -77,7 +79,8 @@ class BattleStateMachine(
 
     /**
      * 프레임 단위 전체 상대 파티(최대 6마리, 중복 제거 완료)를 원자적으로 갱신합니다.
-     * 서로 다른 프레임의 슬롯이 섞여 동일 포켓몬이 중복 기록되는 현상을 방지합니다.
+     * - 서로 다른 프레임의 슬롯이 섞여 동일 포켓몬이 중복 기록되는 현상을 방지합니다.
+     * - 2프레임 이상 확인된 6마리 파티는 화면 전환·화이트 플래시 등 단일 이상 프레임에 의해 덮어씌워지지 않도록 보호합니다.
      */
     fun recordOpponentParty(opponents: List<OpponentPokemon>): Boolean {
         if (opponents.isEmpty()) return false
@@ -88,12 +91,48 @@ class BattleStateMachine(
             detectedOpponents.values.map { it.confidence }.average().toFloat()
         }
         val nextAvg = opponents.map { it.confidence }.average().toFloat()
-        if (opponents.size > currentSize || (opponents.size == currentSize && nextAvg > currentAvg)) {
-            detectedOpponents.clear()
-            opponents.forEach { detectedOpponents[it.slot] = it }
-            return true
+        val nextSpecies = opponents.map { it.speciesId }.toSet()
+        val currentSpecies = detectedOpponents.values.map { it.speciesId }.toSet()
+        val overlap = currentSpecies.intersect(nextSpecies).size
+
+        if (currentSpecies.isNotEmpty() && overlap >= SAME_PARTY_OVERLAP_MIN) {
+            opponentPartyConfirmations++
+            pendingOutlierSpecies = emptySet()
+            return replaceOpponentsIfBetter(opponents, currentSize, currentAvg, nextAvg)
         }
-        return false
+
+        if (isProtectedConfirmedParty(currentSize, overlap)) {
+            val outlierRepeated = pendingOutlierSpecies.intersect(nextSpecies).size >= SAME_PARTY_OVERLAP_MIN
+            if (!outlierRepeated) {
+                pendingOutlierSpecies = nextSpecies
+                return false
+            }
+        }
+
+        val replaced = replaceOpponentsIfBetter(opponents, currentSize, currentAvg, nextAvg)
+        if (replaced) {
+            opponentPartyConfirmations = 1
+            pendingOutlierSpecies = emptySet()
+        }
+        return replaced
+    }
+
+    private fun isProtectedConfirmedParty(currentSize: Int, overlap: Int): Boolean =
+        currentSize >= FULL_PARTY_SIZE &&
+            opponentPartyConfirmations >= CONFIRMED_PARTY_FRAMES &&
+            overlap < DISJOINT_PARTY_OVERLAP_MAX
+
+    private fun replaceOpponentsIfBetter(
+        opponents: List<OpponentPokemon>,
+        currentSize: Int,
+        currentAvg: Float,
+        nextAvg: Float,
+    ): Boolean {
+        val isBetter = opponents.size > currentSize || (opponents.size == currentSize && nextAvg > currentAvg)
+        if (!isBetter) return false
+        detectedOpponents.clear()
+        opponents.forEach { detectedOpponents[it.slot] = it }
+        return true
     }
 
     fun recordMyPicks(picks: List<MatchPick>) {
@@ -235,6 +274,8 @@ class BattleStateMachine(
         resetPending()
         resultVotes.clear()
         detectedOpponents.clear()
+        opponentPartyConfirmations = 0
+        pendingOutlierSpecies = emptySet()
         detectedMyPicks = emptyList()
         matchStartedAt = 0L
         lastBattleFrameAt = 0L
@@ -257,6 +298,8 @@ class BattleStateMachine(
             matchStartedAt = timestampMs
             if (next == ScreenState.TEAM_PREVIEW) {
                 detectedOpponents.clear()
+                opponentPartyConfirmations = 0
+                pendingOutlierSpecies = emptySet()
                 detectedMyPicks = emptyList()
             }
             resultVotes.clear()
@@ -292,6 +335,8 @@ class BattleStateMachine(
         lastCommittedAt = timestampMs
         resultVotes.clear()
         detectedOpponents.clear()
+        opponentPartyConfirmations = 0
+        pendingOutlierSpecies = emptySet()
         detectedMyPicks = emptyList()
         matchStartedAt = 0L
         return event
@@ -305,5 +350,9 @@ class BattleStateMachine(
 
     private companion object {
         const val DOUBLE_PICK_COUNT = 4
+        const val FULL_PARTY_SIZE = 6
+        const val CONFIRMED_PARTY_FRAMES = 2
+        const val SAME_PARTY_OVERLAP_MIN = 4
+        const val DISJOINT_PARTY_OVERLAP_MAX = 3
     }
 }
