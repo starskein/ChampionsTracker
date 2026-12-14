@@ -612,4 +612,32 @@ class IconPartyRecognizerTest {
         val opps = IconPartyRecognizer.identifyOpponentParty(whiteWash, profile, bounds, pool, signatures)
         assertEquals("White-washed transition frame must not produce fake NORMAL/ROCK party", 0, opps.size)
     }
+
+    @Test
+    fun `3d calibrated signatures distinguish slowking-g, shiny rillaboom, and delphox`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val shinySigFile = File("src/main/assets/recognition/species_icon_signatures_shiny.csv")
+        val sigs = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val shinySigs = IconSignatureParser.parse(shinySigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+
+        // 1) 가라르 야도킹(199,1) vs 가라르 야도란(80,2)
+        val slowkingObs = intArrayOf(0, 37, 5, 0, 0, 1, 10, 7, 113, 311, 265, 3, 0, 123, 120)
+        val slowkingScore = IconPartyRecognizer.histogramIntersection(slowkingObs, sigs[199 to 1]!!.hist15, false)
+        val slowbroScore = IconPartyRecognizer.histogramIntersection(slowkingObs, sigs[80 to 2]!!.hist15, false)
+        assertTrue("Expected Slowking-G ($slowkingScore) > Slowbro-G ($slowbroScore)", slowkingScore > slowbroScore + 0.20f)
+
+        // 2) 이로치 고릴타(812,0) vs 이로치 고고트(673,0)
+        val shinyRillaboomObs = intArrayOf(77, 389, 237, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 221, 26)
+        val rillaboomScore = IconPartyRecognizer.histogramIntersection(shinyRillaboomObs, shinySigs[812 to 0]!!.hist15, false)
+        val gogoatScore = IconPartyRecognizer.histogramIntersection(shinyRillaboomObs, shinySigs[673 to 0]!!.hist15, false)
+        assertTrue("Expected Shiny Rillaboom ($rillaboomScore) > Shiny Gogoat ($gogoatScore)", rillaboomScore > gogoatScore + 0.20f)
+
+        // 3) 마폭시(655,0) vs 카디나르마(936,0)
+        val delphoxObs = intArrayOf(601, 231, 1, 0, 0, 0, 0, 5, 7, 18, 33, 16, 25, 44, 14)
+        val delphoxScore = IconPartyRecognizer.histogramIntersection(delphoxObs, sigs[655 to 0]!!.hist15, false)
+        val armarougeScore = IconPartyRecognizer.histogramIntersection(delphoxObs, sigs[936 to 0]!!.hist15, false)
+        assertTrue("Expected Delphox ($delphoxScore) > Armarouge ($armarougeScore)", delphoxScore > armarougeScore + 0.20f)
+    }
 }
