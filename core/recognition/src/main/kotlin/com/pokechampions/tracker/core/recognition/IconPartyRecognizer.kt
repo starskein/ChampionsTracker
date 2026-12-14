@@ -24,6 +24,7 @@ object IconPartyRecognizer {
     internal const val HIST_WEIGHT = 0.72f
     internal const val DHASH_WEIGHT = 0.28f
     private const val SOFT_GRAY_WEIGHT = 0.80f
+    private const val SOFT_GREEN_WEIGHT = 0.55f
     internal const val MISSING_HUE_SIG_MIN = 120
     internal const val MISSING_HUE_OBS_MAX = 15
     internal const val DOMINANT_HUE_SIG_MIN = 350
@@ -45,9 +46,10 @@ object IconPartyRecognizer {
     internal val CRIMSON_BLEED_BINS = setOf(0, 11)
     internal val BLUE_CARD_BLEED_BINS = setOf(7, 8)
     private const val MIN_SLOT_CONFIDENCE = 0.20f
-    private const val EXACT_TYPE_BONUS = 0.65f
-    private const val PARTIAL_TYPE_BONUS = 0.15f
-    private const val MISMATCH_TYPE_PENALTY = -0.15f
+    internal const val LOW_HIST_THRESHOLD = 0.08f
+    internal const val EXACT_TYPE_BONUS = 0.65f
+    internal const val PARTIAL_TYPE_BONUS = 0.15f
+    internal const val MISMATCH_TYPE_PENALTY = -0.15f
     private const val MAX_RAW_SCORE = 1.65f
     private const val TOP_K_PER_SLOT = 6
 
@@ -183,20 +185,17 @@ object IconPartyRecognizer {
         return previewEligible.mapNotNull { species ->
             val key = species.speciesId to species.formId
             val sig = signatures[key] ?: return@mapNotNull null
-            val normalScore = scoreSignature(obsHash, obsHist, obsAspect100, sig, isLeftBlueCard)
+            val normalResult = scoreSignatureDetailed(obsHash, obsHist, obsAspect100, sig, isLeftBlueCard)
             val shinySig = shinySignatures[key]
-            val visualScore = if (shinySig != null) {
-                max(normalScore, scoreSignature(obsHash, obsHist, obsAspect100, shinySig, isLeftBlueCard))
+            val bestVisual = if (shinySig != null) {
+                val shinyResult = scoreSignatureDetailed(obsHash, obsHist, obsAspect100, shinySig, isLeftBlueCard)
+                if (shinyResult.first > normalResult.first) shinyResult else normalResult
             } else {
-                normalScore
+                normalResult
             }
-            val spSet = setOfNotNull(species.type1, species.type2)
-            val typeBonus = when {
-                expectedSet.isEmpty() -> 0f
-                spSet == expectedSet -> EXACT_TYPE_BONUS
-                spSet.intersect(expectedSet).isNotEmpty() -> PARTIAL_TYPE_BONUS
-                else -> MISMATCH_TYPE_PENALTY
-            }
+            val visualScore = bestVisual.first
+            val bestHistSim = bestVisual.second
+            val typeBonus = computeTypeBonus(species, expectedSet, bestHistSim)
             val rawScore = visualScore + typeBonus
             if (rawScore >= MIN_SLOT_CONFIDENCE) {
                 val normalizedConfidence = (rawScore / MAX_RAW_SCORE).coerceIn(0.05f, 0.99f)
@@ -208,21 +207,21 @@ object IconPartyRecognizer {
     }
 
     /**
-     * 6슬롯 간 동일 포켓몬(speciesId, formId) 중복 매칭을 줄이기 위해
-     * 최고 신뢰도 슬롯부터 우선 배정하고, 중복 시 차선 후보를 사용합니다.
+     * 6슬롯 간 동일 도감 번호(speciesId) 중복 매칭(Species Clause: 예. 히트로토무 + 일반 로토무 동시 배정)을
+     * 방지하기 위해 최고 신뢰도 슬롯부터 우선 배정하고, 중복 시 차선 후보를 사용합니다.
      */
-    private fun assignUniqueSlots(
+    internal fun assignUniqueSlots(
         slotCandidates: List<Pair<Int, List<SlotIconMatch>>>,
     ): List<SlotIconMatch> {
         val assigned = mutableMapOf<Int, SlotIconMatch>()
-        val usedKeys = mutableSetOf<Pair<Int, Int>>()
+        val usedSpeciesIds = mutableSetOf<Int>()
         val ordered = slotCandidates.sortedByDescending { it.second.firstOrNull()?.confidence ?: 0f }
 
         for ((slot, list) in ordered) {
             if (list.isEmpty()) continue
-            val pick = list.firstOrNull { (it.species.speciesId to it.species.formId) !in usedKeys }
+            val pick = list.firstOrNull { it.species.speciesId !in usedSpeciesIds }
                 ?: list.first()
-            usedKeys.add(pick.species.speciesId to pick.species.formId)
+            usedSpeciesIds.add(pick.species.speciesId)
             assigned[slot] = pick.copy(slot = slot)
         }
         return assigned.values.sortedBy { it.slot }
@@ -327,14 +326,15 @@ object IconPartyRecognizer {
 
     internal fun histogramIntersection(obs: IntArray, sig: IntArray, isLeftBlueCard: Boolean): Float {
         var sum = 0f
-        var m12 = 0
-        var m13 = 0
         for (i in 0 until HIST_BINS) {
-            val m = min(obs[i], sig[i])
-            if (i == 12) m12 = m
-            if (i == 13) m13 = m
-            sum += m
+            sum += min(obs[i], sig[i])
         }
+        val m4 = min(obs[4], sig[4])
+        val m5 = min(obs[5], sig[5])
+        val softGreen = min(obs[4] - m4, sig[5] - m5) + min(obs[5] - m5, sig[4] - m4)
+        sum += softGreen * SOFT_GREEN_WEIGHT
+        val m12 = min(obs[12], sig[12])
+        val m13 = min(obs[13], sig[13])
         val softGray = min(obs[12] - m12, sig[13] - m13) + min(obs[13] - m13, sig[12] - m12)
         sum += softGray * SOFT_GRAY_WEIGHT
         val penalty = computeHueMismatchPenalty(obs, sig, isLeftBlueCard)
@@ -387,13 +387,13 @@ private fun computeAbsentObservedHuePenalty(obs: IntArray, sig: IntArray, isLeft
     return penalty
 }
 
-private fun scoreSignature(
+private fun scoreSignatureDetailed(
     obsHash: Long,
     obsHist: IntArray,
     obsAspect100: Int,
     sig: IconSignature,
     isLeftBlueCard: Boolean,
-): Float {
+): Pair<Float, Float> {
     val histSim = IconPartyRecognizer.histogramIntersection(obsHist, sig.hist15, isLeftBlueCard)
     val hashSim = PerceptualHash.similarity(obsHash, sig.dhash)
     val aspectAdjustment = computeAspectAdjustment(
@@ -404,9 +404,28 @@ private fun scoreSignature(
         penalty = IconPartyRecognizer.WIDE_ASPECT_PENALTY,
         bonus = IconPartyRecognizer.WIDE_ASPECT_BONUS,
     )
-    return histSim * IconPartyRecognizer.HIST_WEIGHT +
+    val visualScore = histSim * IconPartyRecognizer.HIST_WEIGHT +
         hashSim * IconPartyRecognizer.DHASH_WEIGHT +
         aspectAdjustment
+    return visualScore to histSim
+}
+
+private fun computeTypeBonus(
+    species: PokemonSpecies,
+    expectedSet: Set<String>,
+    bestHistSim: Float,
+): Float {
+    if (expectedSet.isEmpty()) return 0f
+    val spSet = setOfNotNull(species.type1, species.type2)
+    return when {
+        spSet == expectedSet -> if (bestHistSim <= IconPartyRecognizer.LOW_HIST_THRESHOLD) {
+            IconPartyRecognizer.PARTIAL_TYPE_BONUS
+        } else {
+            IconPartyRecognizer.EXACT_TYPE_BONUS
+        }
+        spSet.intersect(expectedSet).isNotEmpty() -> IconPartyRecognizer.PARTIAL_TYPE_BONUS
+        else -> IconPartyRecognizer.MISMATCH_TYPE_PENALTY
+    }
 }
 
 private fun computeAspectAdjustment(

@@ -470,4 +470,91 @@ class IconPartyRecognizerTest {
             alcremieOnAlcremie > sylveonOnAlcremie,
         )
     }
+
+    @Test
+    fun `assignUniqueSlots enforces species clause across different forms of same dex number`() {
+        val pool = loadChampionsPoolSpecies()
+        val heatRotom = pool.first { it.speciesId == 479 && it.formId == 1 }
+        val baseRotom = pool.first { it.speciesId == 479 && it.formId == 0 }
+        val annihilape = pool.first { it.speciesId == 979 && it.formId == 0 }
+
+        val assigned = IconPartyRecognizer.assignUniqueSlots(
+            listOf(
+                0 to listOf(SlotIconMatch(0, heatRotom, 0.88f)),
+                1 to listOf(
+                    SlotIconMatch(0, baseRotom, 0.72f),
+                    SlotIconMatch(0, annihilape, 0.68f),
+                ),
+            ),
+        )
+        assertEquals(479, assigned[0].species.speciesId)
+        assertEquals(1, assigned[0].species.formId)
+        assertEquals(
+            "Base Rotom (479,0) must not be assigned when Heat Rotom (479,1) is already in the party",
+            979,
+            assigned[1].species.speciesId,
+        )
+    }
+
+    @Test
+    fun `annihilape histogram rejects base rotom with zero similarity`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val annihilapeSig = signatures[979 to 0]!!
+        val baseRotomSig = signatures[479 to 0]!!
+
+        // 저승갓숭(무채색 회색/흰색) 관측 히스토그램
+        val annihilapeObs = intArrayOf(0, 0, 0, 0, 0, 0, 20, 30, 0, 0, 5, 20, 40, 520, 365)
+        val rotomHist = IconPartyRecognizer.histogramIntersection(annihilapeObs, baseRotomSig.hist15, isLeftBlueCard = false)
+        val apeHist = IconPartyRecognizer.histogramIntersection(annihilapeObs, annihilapeSig.hist15, isLeftBlueCard = false)
+        assertTrue(
+            "Expected Rotom histSim <= LOW_HIST_THRESHOLD on Annihilape ($rotomHist)",
+            rotomHist <= IconPartyRecognizer.LOW_HIST_THRESHOLD,
+        )
+        assertTrue("Expected Annihilape histSim >= 0.85 ($apeHist)", apeHist >= 0.85f)
+    }
+
+    @Test
+    fun `rillaboom outscores gogoat even when green hue shifts across bin 4 and 5`() {
+        val sigFile = File("src/main/assets/recognition/species_icon_signatures.csv")
+        val signatures = IconSignatureParser.parse(sigFile.readText(Charsets.UTF_8))
+            .associateBy { it.speciesId to it.formId }
+        val rillaboomSig = signatures[812 to 0]!!
+        val gogoatSig = signatures[673 to 0]!!
+
+        // 기기 색감/조명으로 고릴타의 진녹색이 bin 5(청록) 쪽으로 치우친 관측 히스토그램
+        val shiftedRillaboomObs = intArrayOf(150, 200, 10, 0, 50, 250, 0, 0, 0, 0, 0, 5, 110, 205, 20)
+        val rillaboomScore = IconPartyRecognizer.histogramIntersection(
+            shiftedRillaboomObs,
+            rillaboomSig.hist15,
+            isLeftBlueCard = false,
+        )
+        val gogoatScore = IconPartyRecognizer.histogramIntersection(
+            shiftedRillaboomObs,
+            gogoatSig.hist15,
+            isLeftBlueCard = false,
+        )
+        assertTrue(
+            "Expected Rillaboom ($rillaboomScore) > Gogoat ($gogoatScore) when green shifts into bin 5",
+            rillaboomScore > gogoatScore,
+        )
+
+        // 실제 고고트 관측에서는 고고트가 우세해야 함
+        val gogoatObs = intArrayOf(140, 240, 5, 0, 5, 305, 0, 0, 0, 0, 0, 0, 15, 210, 80)
+        val rillaboomOnGogoat = IconPartyRecognizer.histogramIntersection(
+            gogoatObs,
+            rillaboomSig.hist15,
+            isLeftBlueCard = false,
+        )
+        val gogoatOnGogoat = IconPartyRecognizer.histogramIntersection(
+            gogoatObs,
+            gogoatSig.hist15,
+            isLeftBlueCard = false,
+        )
+        assertTrue(
+            "Expected Gogoat ($gogoatOnGogoat) > Rillaboom ($rillaboomOnGogoat) on actual Gogoat",
+            gogoatOnGogoat > rillaboomOnGogoat,
+        )
+    }
 }
